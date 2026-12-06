@@ -1,0 +1,85 @@
+/** Valores de dominio compartidos entre API y web. Única fuente de verdad. */
+
+export const USER_ROLES = ['admin', 'customer'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export const KEY_ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;
+export type KeyRoot = (typeof KEY_ROOTS)[number];
+export const KEY_MODES = ['major', 'minor'] as const;
+export type KeyMode = (typeof KEY_MODES)[number];
+
+export const BPM_MIN = 40;
+export const BPM_MAX = 300;
+
+export const FILE_TYPES = ['mp3', 'wav', 'stems'] as const;
+export type FileType = (typeof FILE_TYPES)[number];
+export const FILE_TYPE_LABELS: Record<FileType, string> = {
+  mp3: 'MP3',
+  wav: 'WAV',
+  stems: 'Stems (pistas separadas)',
+};
+
+export const BEAT_STATUSES = ['draft', 'published', 'archived'] as const;
+export type BeatStatus = (typeof BEAT_STATUSES)[number];
+
+export const BEAT_AVAILABILITY = ['available', 'reserved', 'sold_exclusive'] as const;
+export type BeatAvailability = (typeof BEAT_AVAILABILITY)[number];
+
+export const PREVIEW_STATUSES = ['none', 'processing', 'ready', 'failed'] as const;
+export type PreviewStatus = (typeof PREVIEW_STATUSES)[number];
+
+export const MESSAGE_STATUSES = ['unread', 'read', 'archived'] as const;
+export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
+
+export const ORDER_STATUSES = [
+  'pending',
+  'paid',
+  'failed',
+  'expired',
+  'cancelled',
+  'refunded',
+  'needs_review',
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const CATALOG_SORTS = ['newest', 'popular', 'price_asc', 'price_desc'] as const;
+export type CatalogSort = (typeof CATALOG_SORTS)[number];
+
+export const PASSWORD_MIN_LENGTH = 10;
+export const PASSWORD_MAX_LENGTH = 128;
+
+/** Tipos de archivo subibles y sus restricciones. */
+export const ASSET_KINDS = ['cover', 'audio', 'stems', 'voice_tag'] as const;
+export type AssetKind = (typeof ASSET_KINDS)[number];
+
+const MB = 1024 * 1024;
+export const UPLOAD_RULES: Record<AssetKind, { mimeTypes: readonly string[]; maxBytes: number; label: string }> = {
+  cover: { mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'], maxBytes: 5 * MB, label: 'Portada' },
+  audio: {
+    mimeTypes: ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/wave'],
+    maxBytes: 300 * MB,
+    label: 'Audio original',
+  },
+  stems: {
+    mimeTypes: ['application/zip', 'application/x-zip-compressed'],
+    maxBytes: 2048 * MB,
+    label: 'Stems (ZIP)',
+  },
+  voice_tag: {
+    mimeTypes: ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/wave'],
+    maxBytes: 10 * MB,
+    label: 'Voice tag',
+  },
+};
+
+/** Tipo de archivo de beat → tipo de asset y MIME aceptados. */
+export const FILE_TYPE_MIME: Record<FileType, readonly string[]> = {
+  mp3: ['audio/mpeg'],
+  wav: ['audio/wav', 'audio/x-wav', 'audio/wave'],
+  stems: UPLOAD_RULES.stems.mimeTypes,
+};
+
+export function formatKey(root: KeyRoot | null, mode: KeyMode | null): string | null {
+  if (!root) return null;
+  return mode === 'minor' ? `${root}m` : root;
+}

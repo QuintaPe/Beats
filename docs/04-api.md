@@ -1,0 +1,131 @@
+# 04 — API REST
+
+Base: `/api/v1`. JSON en todas las respuestas. Autenticación por cookie de sesión httpOnly.
+
+Leyenda: ✅ implementado (Fase 2) · 🔜 Fase 4 · 🔒 requiere sesión · 🛡️ requiere rol `admin`.
+
+## Convenciones
+
+- **Cabeceras obligatorias** en `POST/PUT/PATCH/DELETE`: `X-Requested-With: <cualquier valor>` (protección CSRF) y
+  `Content-Type: application/json`. El frontend debe usar `credentials: 'include'`.
+- **Errores** con formato único:
+  ```json
+  { "error": { "code": "BEAT_NOT_AVAILABLE", "message": "Texto para el usuario", "details": [], "requestId": "…" } }
+  ```
+  | HTTP | Cuándo | Códigos habituales |
+  |---|---|---|
+  | 400 | Validación | `VALIDATION_ERROR` (con `details: [{path, message}]`), `INVALID_JSON`, `WEAK_PASSWORD`, `INVALID_TOKEN` |
+  | 401 | Sin sesión / credenciales | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` |
+  | 403 | Sin permiso / CSRF | `FORBIDDEN`, `ACCOUNT_DISABLED`, `CSRF_HEADER`, `CSRF_ORIGIN` |
+  | 404 | No existe | `NOT_FOUND`, `ROUTE_NOT_FOUND` |
+  | 409 | Conflicto de estado | `EMAIL_IN_USE`, `DUPLICATE`, `BREAKS_PUBLISHED`, `BEAT_HAS_SALES`, `LICENSE_IN_USE`, `PREVIEW_IN_PROGRESS`… |
+  | 413 | Cuerpo > 100 kB | `PAYLOAD_TOO_LARGE` |
+  | 422 | Regla de negocio | `NOT_PUBLISHABLE` (con lista en `details`), `INVALID_ASSET`, `UPLOAD_INVALID`, `NO_VOICE_TAG`… |
+  | 429 | Rate limit | `RATE_LIMITED` |
+  | 500 | Inesperado | `INTERNAL_ERROR` (sin detalles; buscar el `requestId` en los logs) |
+- **Paginación:** `?page=1&pageSize=24` (máx. 100) → `{ items, page, pageSize, total }`.
+- **Tipos:** todas las formas de entrada y salida están en `@beats/shared` (esquemas Zod y tipos `BeatListItem`,
+  `BeatDetail`, `AdminBeat`, `LicenseDTO`, `PublicUser`…).
+- **Trazabilidad:** cada respuesta lleva `X-Request-Id` (se acepta uno entrante).
+
+## Salud
+
+| | Método | Ruta | Descripción |
+|---|---|---|---|
+| ✅ | GET | `/health` (fuera de `/api/v1`) | Comprueba la BD. Para el *health check* del hosting |
+
+## Autenticación y cuenta
+
+| | Método | Ruta | Descripción |
+|---|---|---|---|
+| ✅ | POST | `/auth/register` | `{name, email, password}` → 201 + cookie + correo de bienvenida con verificación |
+| ✅ | POST | `/auth/login` | `{email, password}` → cookie. Rate limit por IP y por correo |
+| ✅ | POST | `/auth/logout` | Borra la sesión en servidor y la cookie |
+| ✅ | GET | `/auth/me` | `{ user }` o `{ user: null }` |
+| ✅ | POST | `/auth/forgot-password` | `{email}` → siempre 200 (sin enumeración) |
+| ✅ | POST | `/auth/reset-password` | `{token, password}` → token de un solo uso; cierra todas las sesiones |
+| ✅ | POST | `/auth/verify-email` | `{token}` |
+| ✅ | POST | `/auth/resend-verification` 🔒 | Reenvía el correo de verificación |
+| ✅ | PATCH | `/account/profile` 🔒 | `{name}` |
+| ✅ | POST | `/account/password` 🔒 | `{currentPassword, newPassword}`; cierra las demás sesiones |
+| 🔜 | GET | `/account/orders` 🔒 · `/account/orders/:id` 🔒 | Historial y detalle de pedidos |
+| 🔜 | GET | `/account/licenses` 🔒 | Licencias adquiridas con archivos descargables |
+
+Enlaces que generan los correos (rutas que debe implementar el frontend): `/verificar-email?token=…`,
+`/restablecer-contrasena?token=…`, `/recuperar-contrasena`, `/admin/mensajes/:id`.
+
+## Catálogo público
+
+| | Método | Ruta | Descripción |
+|---|---|---|---|
+| ✅ | GET | `/catalog/beats` | Filtros: `q` (título o etiqueta), `genre` (slug), `tag` (slug), `bpmMin`, `bpmMax`, `keyRoot` (`C`…`B`, `C#`), `keyMode` (`major`/`minor`), `availableOnly=true`, `sort=newest\|popular\|price_asc\|price_desc`, paginación |
+| ✅ | GET | `/catalog/beats/featured` | Hasta 8 destacados disponibles |
+| ✅ | GET | `/catalog/beats/latest` | 8 últimos lanzamientos |
+| ✅ | GET | `/catalog/beats/:slug` | `BeatDetail`: licencias ofrecidas con `purchasable` calculado en servidor, forma de onda, moneda |
+| ✅ | POST | `/catalog/beats/:id/play` | Cuenta una reproducción (1 por IP, beat y 10 min; el exceso se ignora con 204) |
+| ✅ | GET | `/catalog/genres` · `/catalog/tags` · `/catalog/keys` | Valores de filtro con beats publicados (con `beatCount`) |
+| ✅ | GET | `/licenses` | Licencias activas con condiciones (página comparativa) |
+| ✅ | GET | `/site/settings` | Nombre del productor, eslogan, "Sobre nosotros", redes |
+| ✅ | POST | `/contact` | `{name, email, subject, message, website?}` (`website` = honeypot oculto) → 202 |
+| 🔜 | GET | `/sitemap.xml` | Sitemap dinámico (junto con el SEO del frontend) |
+
+`popular` ordena por `reproducciones + ventas × 25`. Los beats vendidos en exclusiva se listan (con
+`availability: "sold_exclusive"` y `priceFromCents: null`) salvo que se pida `availableOnly=true`.
+
+## Compra y descargas (Fase 4)
+
+| | Método | Ruta | Descripción |
+|---|---|---|---|
+| 🔜 | POST | `/checkout/quote` | Valida un carrito `[{beatId, licenseId}]` con precios y disponibilidad reales |
+| 🔜 | POST | `/checkout/session` 🔒 | Pedido + reserva de exclusivas + sesión de Stripe (con `idempotencyKey`) |
+| 🔜 | GET | `/checkout/orders/:id/status` 🔒 | Estado del pedido para la página de "gracias" |
+| 🔜 | POST | `/payments/webhook/stripe` | Webhook firmado (cuerpo *raw*, sin CSRF ni sesión) |
+| 🔜 | GET | `/downloads/:grantId/files/:fileType` 🔒 | Verifica licencia → registra → 302 a URL firmada (5 min) |
+| 🔜 | GET | `/downloads/link/:token` | Enlace de descarga del correo (HMAC con caducidad de 7 días) |
+
+## Administración 🛡️ — prefijo `/admin`
+
+### Beats
+| | Método | Ruta | Descripción |
+|---|---|---|---|
+| ✅ | GET | `/admin/beats` | `q`, `status`, paginación → `AdminBeat[]` |
+| ✅ | POST | `/admin/beats` | `{title, bpm, genreId?, keyRoot?, keyMode?, description?, tagIds?, isFeatured?, slug?}` → borrador con todas las licencias activas a su precio por defecto |
+| ✅ | GET | `/admin/beats/:id` | `{ beat, publishProblems }` |
+| ✅ | PATCH | `/admin/beats/:id` | Campos parciales |
+| ✅ | DELETE | `/admin/beats/:id` | Solo si nunca se vendió (si no, 409 `BEAT_HAS_SALES` → archivar) |
+| ✅ | PUT | `/admin/beats/:id/licenses` | `{licenses: [{licenseId, priceCents, isEnabled}]}` (lista completa) |
+| ✅ | PUT | `/admin/beats/:id/cover` | `{assetId}` de un asset `cover` listo |
+| ✅ | PUT/DELETE | `/admin/beats/:id/files/:fileType` | `mp3` · `wav` · `stems`; `PUT` con `{assetId}` |
+| ✅ | POST | `/admin/beats/:id/preview` | `{startSeconds?, durationSeconds?, tagIntervalSeconds?}` → 202, generación en segundo plano (consultar `previewStatus`) |
+| ✅ | POST | `/admin/beats/:id/publish` · `/unpublish` · `/archive` | Cambios de estado (publicar valida requisitos) |
+| 🔜 | POST | `/admin/beats/:id/release-reservation` | Liberar manualmente una reserva de exclusiva |
+
+### Subidas
+| | Método | Ruta | Descripción |
+|---|---|---|---|
+| ✅ | POST | `/admin/uploads` | `{kind: cover\|audio\|stems\|voice_tag, filename, contentType, size}` → `UploadTicket` (`uploadUrl` PUT, 15 min) |
+| ✅ | POST | `/admin/uploads/:assetId/complete` | Verifica tamaño y tipo en el bucket y marca el asset como listo |
+
+Límites (`UPLOAD_RULES` en `@beats/shared`): portada 5 MB (JPEG/PNG/WebP/AVIF), audio 300 MB (MP3/WAV),
+stems 2 GB (ZIP), voice tag 10 MB.
+
+### Licencias, géneros y etiquetas
+| | Método | Ruta | Descripción |
+|---|---|---|---|
+| ✅ | GET/POST | `/admin/licenses` | Listado (incluye inactivas) / crear |
+| ✅ | GET/PATCH/DELETE | `/admin/licenses/:id` | `GET` incluye `usage {offers, sold}`; `DELETE` solo si no está en uso |
+| ✅ | GET/POST | `/admin/genres` · `/admin/tags` | Listado con `beatCount` / crear (etiquetas: idempotente por nombre) |
+| ✅ | PATCH/DELETE | `/admin/genres/:id` · `/admin/tags/:id` | Editar / eliminar |
+
+### Mensajes, usuarios, correos, ajustes y resumen
+| | Método | Ruta | Descripción |
+|---|---|---|---|
+| ✅ | GET | `/admin/messages` | `status`, paginación; incluye contador `unread` |
+| ✅ | GET/PATCH | `/admin/messages/:id` | Detalle / `{status: unread\|read\|archived}` |
+| ✅ | GET | `/admin/users` · `/admin/users/:id` | Búsqueda, rol; pedidos y gasto total |
+| ✅ | GET | `/admin/emails` | Registro de correos (`status`) |
+| ✅ | POST | `/admin/emails/:id/retry` | Reenviar un correo fallido |
+| ✅ | GET/PUT | `/admin/settings` | Ajustes del sitio (+ voice tag configurado) |
+| ✅ | PUT | `/admin/settings/voice-tag` | `{assetId}` de un asset `voice_tag` |
+| ✅ | GET | `/admin/stats` | Beats por estado, ventas e ingresos 30 días, reproducciones por día, top beats, mensajes sin leer |
+| 🔜 | GET | `/admin/orders` · `/admin/orders/:id` | Ventas con items, pagos, licencias y descargas |

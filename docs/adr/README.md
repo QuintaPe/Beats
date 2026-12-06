@@ -1,0 +1,15 @@
+# Registro de decisiones arquitectónicas (ADR)
+
+Cada decisión importante se documenta en un archivo `NNNN-titulo.md` con: contexto, decisión, alternativas y consecuencias.
+Estados: **Propuesta** → **Aceptada** / **Rechazada** / **Sustituida por ADR-XXXX**.
+
+| ADR | Título | Estado |
+|---|---|---|
+| [0001](0001-monorepo-npm-workspaces.md) | Monorepo con npm workspaces y esquemas compartidos | Aceptada |
+| [0002](0002-sesiones-opacas.md) | Sesiones opacas en servidor en lugar de JWT | Aceptada |
+| [0003](0003-sql-sin-orm-y-migraciones.md) | SQL parametrizado sin ORM y runner de migraciones propio | Aceptada |
+| [0004](0004-css-modules-y-tokens.md) | CSS Modules + design tokens | Aceptada |
+| [0005](0005-almacenamiento-s3-urls-firmadas.md) | Almacenamiento S3-compatible con URLs firmadas | Aceptada |
+| [0006](0006-exclusividad-reserva-atomica.md) | Exclusividad mediante reserva atómica y confirmación por webhook | Aceptada |
+| [0007](0007-previews-ffmpeg-en-proceso.md) | Generación de previews con ffmpeg en el proceso de la API | Aceptada |
+| [0008](0008-cola-de-correo-persistente.md) | Cola de correo persistente en la base de datos | Aceptada |

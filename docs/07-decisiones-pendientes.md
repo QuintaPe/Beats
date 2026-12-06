@@ -1,0 +1,53 @@
+# 07 — Decisiones pendientes
+
+**Estado: todas las decisiones cerradas el 2026-12-06** (D-01, D-02, D-03 y D-05 respondidas explícitamente; el resto, propuesta por defecto aceptada).
+
+Preguntas que debían resolverse antes de la Fase 2. Junto a cada una, la **propuesta por defecto**
+que se aplicará si no se indica otra cosa. Al cerrarse, se anota la respuesta y, si es arquitectónica, se crea un ADR.
+
+## Bloqueantes (afectan al modelo de datos o a la arquitectura)
+
+| # | Pregunta | Propuesta por defecto | Respuesta |
+|---|---|---|---|
+| D-01 | ¿Tienda de **un solo productor/marca** o **marketplace** con varios productores que publican y cobran? | Un solo productor/marca (roles admin/cliente). Esquema preparado para añadir `producer_id` más adelante | ✅ Un solo productor/marca (2026-12-06) |
+| D-02 | ¿Pasarela de pago? (Stripe, PayPal, ambas) | Stripe Checkout (tarjeta, Apple/Google Pay; PayPal se puede activar dentro de Stripe en la UE) | ✅ Stripe Checkout (2026-12-06) |
+| D-03 | ¿Se permite comprar **sin cuenta** (como invitado)? | Cuenta obligatoria (más simple para descargas y licencias); el registro se integra en el checkout | ✅ Cuenta obligatoria (2026-12-06) |
+| D-04 | ¿Almacenamiento de archivos? | Cloudflare R2 (S3-compatible, sin coste de salida) | ✅ Propuesta por defecto (2026-12-06) |
+| D-05 | ¿Previews: las sube el admin ya preparadas o las **genera el servidor** (ffmpeg: MP3 128 kbps + *voice tag* periódico)? | Generación automática con ffmpeg (requiere ffmpeg en el servidor y subir el audio del tag) | ✅ Generadas por el servidor con ffmpeg (2026-12-06) |
+
+## Negocio y licencias
+
+| # | Pregunta | Propuesta por defecto | Respuesta |
+|---|---|---|---|
+| D-06 | Moneda(s) | Una sola: EUR | ✅ Propuesta por defecto (2026-12-06) |
+| D-07 | Impuestos (IVA de servicios digitales UE / facturas) | Stripe Tax o precios con IVA incluido; facturas/recibos emitidos por Stripe | ✅ Propuesta por defecto (2026-12-06) |
+| D-08 | Mientras una exclusiva está **reservada**, ¿se bloquean las ventas no exclusivas del beat? | Sí | ✅ Propuesta por defecto (2026-12-06) |
+| D-09 | Tras vender la exclusiva, ¿las licencias no exclusivas ya vendidas siguen vigentes? | Sí (práctica estándar) | ✅ Propuesta por defecto (2026-12-06) |
+| D-10 | ¿Carrito con varios beats o compra individual? | Carrito con varios beats | ✅ Propuesta por defecto (2026-12-06) |
+| D-11 | ¿Generar un **contrato de licencia en PDF** por compra? | Sí, con número de licencia, partes, beat y condiciones (añade 1 dependencia: `pdfkit`) | ✅ Propuesta por defecto (2026-12-06) |
+| D-12 | ¿Límite de descargas por licencia o caducidad de los enlaces? | Sin límite de descargas desde la cuenta; enlaces del correo válidos 7 días (se pueden regenerar desde la cuenta) | ✅ Propuesta por defecto (2026-12-06) |
+| D-13 | Licencias iniciales: nombres, precios, archivos y límites | Las de la tabla de [05](05-compras-y-licencias.md#1-modelo-de-licencias); editables en el panel | ✅ Propuesta por defecto (2026-12-06) |
+| D-14 | ¿Descuentos (p. ej. "compra 2, llévate 1"), cupones? | Fuera del alcance inicial; el esquema lo permite añadir | ✅ Propuesta por defecto (2026-12-06) |
+| D-15 | ¿Ofertas por la exclusiva ("make an offer") en lugar de precio fijo? | Precio fijo | ✅ Propuesta por defecto (2026-12-06) |
+
+## Producto y contenido
+
+| # | Pregunta | Propuesta por defecto | Respuesta |
+|---|---|---|---|
+| D-16 | Idioma(s) de la web | Solo español, textos centralizados para facilitar i18n futura | ✅ Propuesta por defecto (2026-12-06) |
+| D-17 | Nombre artístico/marca, logo, colores de marca, fuentes | Se definen en tokens; se necesita nombre y logo | ✅ Propuesta por defecto (2026-12-06) |
+| D-18 | Contenido de "Sobre nosotros": ¿texto fijo o editable desde el panel? | Editable desde el panel (`site_settings`) | ✅ Propuesta por defecto (2026-12-06) |
+| D-19 | SEO: ¿basta SPA con metadatos o se necesita prerender (previsualizaciones en redes)? | SPA + prerender de rutas públicas | ✅ Propuesta por defecto (2026-12-06) |
+| D-20 | ¿Verificación de email obligatoria para comprar? | No obligatoria para comprar; sí se envía el correo | ✅ Propuesta por defecto (2026-12-06) |
+| D-21 | ¿Forma de onda en el reproductor? (requiere calcular picos al subir el preview) | Sí, calculada en el servidor al procesar el preview | ✅ Propuesta por defecto (2026-12-06) |
+| D-22 | Requisitos legales: aviso legal, privacidad, cookies, términos de venta | Páginas estáticas con textos que proporcione el cliente | ✅ Propuesta por defecto (2026-12-06) |
+
+## Infraestructura
+
+| # | Pregunta | Propuesta por defecto | Respuesta |
+|---|---|---|---|
+| D-23 | Dominio | `tudominio.com` + `api.tudominio.com` | ✅ Propuesta por defecto (2026-12-06) |
+| D-24 | Hosting de la API y del frontend | API en Render/Railway/Fly.io; frontend en Cloudflare Pages | ✅ Propuesta por defecto (2026-12-06) |
+| D-25 | Proveedor SMTP | Uno transaccional (Brevo, Postmark, SES…) con SPF/DKIM/DMARC configurados | ✅ Propuesta por defecto (2026-12-06) |
+| D-26 | ¿Ya existen cuentas de Turso, Stripe, R2, SMTP? | Se crearán; en desarrollo se usan modos *test* y una BD Turso de desarrollo | ✅ Propuesta por defecto (2026-12-06) |
+| D-27 | Volumen esperado (nº de beats, tráfico) | Cientos de beats, tráfico moderado: una instancia de API es suficiente | ✅ Propuesta por defecto (2026-12-06) |

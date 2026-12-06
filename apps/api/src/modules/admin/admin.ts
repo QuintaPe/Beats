@@ -1,0 +1,154 @@
+import { Router } from 'express';
+import { adminEmailsQuerySchema, adminUsersQuerySchema, idSchema } from '@beats/shared';
+import type { AppContext } from '../../context.js';
+import { first, rows } from '../../db/client.js';
+import { notFound, unprocessable } from '../../lib/errors.js';
+import { escapeLike, parse } from '../../lib/validation.js';
+import { toPublicUser, type UserRow } from '../auth/auth.types.js';
+
+/** Usuarios, registro de correos y resumen del panel. */
+export function createAdminMiscRouter(ctx: AppContext) {
+  const r = Router();
+  const { db, mailer } = ctx;
+
+  // ── Usuarios ──────────────────────────────────────────
+  r.get('/users', async (req, res) => {
+    const q = parse(adminUsersQuerySchema, req.query);
+    const where: string[] = [];
+    const args: (string | number)[] = [];
+    if (q.q) {
+      where.push("(u.email LIKE ? ESCAPE '\\' OR u.name LIKE ? ESCAPE '\\')");
+      args.push(`%${escapeLike(q.q)}%`, `%${escapeLike(q.q)}%`);
+    }
+    if (q.role) {
+      where.push('u.role = ?');
+      args.push(q.role);
+    }
+    const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const total = first<{ n: number }>(await db.execute({ sql: `SELECT COUNT(*) AS n FROM users u ${w}`, args }))!.n;
+    const items = rows<UserRow & { paid_orders: number; total_spent_cents: number }>(
+      await db.execute({
+        sql: `SELECT u.*,
+                (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id AND o.status = 'paid') AS paid_orders,
+                (SELECT COALESCE(SUM(total_cents), 0) FROM orders o WHERE o.user_id = u.id AND o.status = 'paid') AS total_spent_cents
+              FROM users u ${w} ORDER BY u.created_at DESC LIMIT ? OFFSET ?`,
+        args: [...args, q.pageSize, (q.page - 1) * q.pageSize],
+      }),
+    );
+    res.json({
+      items: items.map((u) => ({
+        ...toPublicUser(u),
+        disabled: u.disabled_at !== null,
+        paidOrders: u.paid_orders,
+        totalSpentCents: u.total_spent_cents,
+      })),
+      page: q.page,
+      pageSize: q.pageSize,
+      total,
+    });
+  });
+
+  r.get('/users/:id', async (req, res) => {
+    const id = parse(idSchema, req.params.id);
+    const u = first<UserRow>(await db.execute({ sql: 'SELECT * FROM users WHERE id = ?', args: [id] }));
+    if (!u) throw notFound('Usuario');
+    const orders = rows<{ id: string; order_number: string; status: string; total_cents: number; currency: string; created_at: string }>(
+      await db.execute({
+        sql: `SELECT id, order_number, status, total_cents, currency, created_at FROM orders
+              WHERE user_id = ? ORDER BY created_at DESC LIMIT 100`,
+        args: [id],
+      }),
+    );
+    res.json({
+      user: { ...toPublicUser(u), disabled: u.disabled_at !== null },
+      orders: orders.map((o) => ({
+        id: o.id,
+        orderNumber: o.order_number,
+        status: o.status,
+        totalCents: o.total_cents,
+        currency: o.currency,
+        createdAt: o.created_at,
+      })),
+    });
+  });
+
+  // ── Correos ───────────────────────────────────────────
+  r.get('/emails', async (req, res) => {
+    const q = parse(adminEmailsQuerySchema, req.query);
+    const where = q.status ? 'WHERE status = ?' : '';
+    const args = q.status ? [q.status] : [];
+    const total = first<{ n: number }>(await db.execute({ sql: `SELECT COUNT(*) AS n FROM email_log ${where}`, args }))!.n;
+    const items = rows<{
+      id: string; template: string; to_email: string; subject: string; status: string; attempts: number;
+      last_error: string | null; created_at: string; sent_at: string | null; payload: string | null;
+    }>(
+      await db.execute({
+        sql: `SELECT id, template, to_email, subject, status, attempts, last_error, created_at, sent_at,
+                     CASE WHEN payload IS NULL THEN NULL ELSE 1 END AS payload
+              FROM email_log ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
+        args: [...args, q.pageSize, (q.page - 1) * q.pageSize],
+      }),
+    );
+    res.json({
+      items: items.map((e) => ({
+        id: e.id,
+        template: e.template,
+        to: e.to_email,
+        subject: e.subject,
+        status: e.status,
+        attempts: e.attempts,
+        lastError: e.last_error,
+        createdAt: e.created_at,
+        sentAt: e.sent_at,
+        retryable: e.status === 'failed' && e.payload !== null,
+      })),
+      page: q.page,
+      pageSize: q.pageSize,
+      total,
+    });
+  });
+
+  r.post('/emails/:id/retry', async (req, res) => {
+    const id = parse(idSchema, req.params.id);
+    if (!(await mailer.retry(id))) throw unprocessable('NOT_RETRYABLE', 'Solo se pueden reintentar correos fallidos');
+    res.status(202).json({ message: 'Reenvío en curso' });
+  });
+
+  // ── Resumen ───────────────────────────────────────────
+  r.get('/stats', async (_req, res) => {
+    const since30 = new Date(Date.now() - 30 * 86_400_000).toISOString();
+    const [beats, sales, messages, users, plays, top] = await Promise.all([
+      db.execute(`SELECT status, COUNT(*) AS n FROM beats GROUP BY status`),
+      db.execute({
+        sql: `SELECT COUNT(*) AS orders, COALESCE(SUM(total_cents), 0) AS revenue FROM orders
+              WHERE status = 'paid' AND paid_at >= ?`,
+        args: [since30],
+      }),
+      db.execute(`SELECT COUNT(*) AS n FROM contact_messages WHERE status = 'unread'`),
+      db.execute({ sql: `SELECT COUNT(*) AS total, SUM(created_at >= ?) AS recent FROM users WHERE role = 'customer'`, args: [since30] }),
+      db.execute({ sql: `SELECT day, SUM(plays) AS plays FROM beat_play_stats WHERE day >= ? GROUP BY day ORDER BY day`, args: [since30.slice(0, 10)] }),
+      db.execute({
+        sql: `SELECT b.id, b.title, SUM(s.plays) AS plays FROM beat_play_stats s JOIN beats b ON b.id = s.beat_id
+              WHERE s.day >= ? GROUP BY b.id ORDER BY plays DESC LIMIT 5`,
+        args: [since30.slice(0, 10)],
+      }),
+    ]);
+    const s = first<{ orders: number; revenue: number }>(sales)!;
+    const u = first<{ total: number; recent: number | null }>(users)!;
+    res.json({
+      beatsByStatus: Object.fromEntries(rows<{ status: string; n: number }>(beats).map((b) => [b.status, b.n])),
+      last30Days: {
+        paidOrders: s.orders,
+        revenueCents: s.revenue,
+        newCustomers: u.recent ?? 0,
+        playsByDay: rows<{ day: string; plays: number }>(plays),
+        topBeats: rows<{ id: string; title: string; plays: number }>(top),
+      },
+      totalCustomers: u.total,
+      unreadMessages: first<{ n: number }>(messages)!.n,
+      currency: ctx.config.commerce.currency,
+    });
+  });
+
+  return r;
+}

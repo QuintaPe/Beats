@@ -1,0 +1,62 @@
+# Beats — Plataforma de venta de instrumentales
+
+Plataforma web para publicar, escuchar y vender instrumentales (beats) con un sistema de licencias
+(incluida la exclusiva), pagos reales, descargas protegidas y panel de administración.
+
+> **Estado actual:** Fase 2 (backend) completada. Siguiente: Fase 3 (frontend).
+> Plan y progreso en [docs/09-plan-de-fases.md](docs/09-plan-de-fases.md).
+
+## Inicio rápido (API)
+
+Requisitos: Node ≥ 22, ffmpeg y un SMTP de desarrollo (p. ej. Mailpit). Detalle en [docs/10-backend.md](docs/10-backend.md).
+
+```bash
+npm install
+cp apps/api/.env.example apps/api/.env     # rellenar APP_SECRET, S3_*, SMTP…
+mkdir -p apps/api/data
+npm run db:migrate
+npm run create-admin -- --email tu@correo.com --name "Tu Nombre"
+npm run dev:api                            # http://localhost:4000/health
+npm test                                   # 58 pruebas
+```
+
+## Estructura
+
+```
+packages/shared   Esquemas Zod, constantes y tipos compartidos por API y web
+apps/api          API REST (Express + Turso)
+apps/web          Frontend (Fase 3)
+docs/             Documentación y decisiones de arquitectura
+```
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Frontend | React + TypeScript + Vite, CSS Modules + design tokens (CSS custom properties) |
+| Backend | Node.js + Express + TypeScript, API REST modular por funcionalidades |
+| Base de datos | Turso (libSQL) con `@libsql/client`, migraciones SQL versionadas |
+| Validación | Zod, esquemas compartidos entre frontend y backend |
+| Correo | Nodemailer (SMTP por variables de entorno) + plantillas HTML |
+| Archivos | Almacenamiento de objetos S3-compatible (propuesta: Cloudflare R2) |
+| Pagos | Pasarela real con webhooks (propuesta: Stripe Checkout) |
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [01 — Requisitos](docs/01-requisitos.md) | Análisis de requisitos y catálogo de funcionalidades |
+| [02 — Arquitectura](docs/02-arquitectura.md) | Arquitectura, estructura de carpetas, dependencias |
+| [03 — Base de datos](docs/03-base-de-datos.md) | Esquema relacional, índices, integridad, exclusividad |
+| [04 — API](docs/04-api.md) | Referencia de endpoints (implementados y previstos) |
+| [05 — Compras y licencias](docs/05-compras-y-licencias.md) | Flujo de compra, reservas, webhooks, descargas |
+| [06 — Seguridad](docs/06-seguridad.md) | Autenticación, autorización, protección de archivos |
+| [07 — Decisiones](docs/07-decisiones-pendientes.md) | Decisiones de producto y negocio tomadas |
+| [08 — Servicios externos](docs/08-servicios-externos.md) | Servicios de terceros y variables de entorno |
+| [09 — Plan de fases](docs/09-plan-de-fases.md) | Plan de trabajo por fases y progreso |
+| [10 — Backend](docs/10-backend.md) | Guía del backend: puesta en marcha, estructura, convenciones, pruebas |
+| [ADR](docs/adr/) | Registro de decisiones arquitectónicas |
+
+## Instalación y despliegue
+
+Se documentará en la Fase 5 (`docs/11-despliegue.md`).
