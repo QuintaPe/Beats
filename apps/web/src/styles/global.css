@@ -71,7 +71,10 @@ p {
 }
 
 :focus-visible {
-  outline: none;
+  /* Transparente: no se ve con el anillo normal, pero en alto contraste (forced-colors, que elimina los box-shadow)
+     el sistema lo pinta con su color de foco. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--focus-ring);
   border-radius: var(--r-sm);
 }

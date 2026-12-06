@@ -12,9 +12,11 @@
   --c-surface-3: #2a2825;
   --c-border: #2a2825;
   --c-border-strong: #3b3834;
+  /* Contorno de los controles de formulario: 3:1 sobre el fondo (WCAG 1.4.11). */
+  --c-border-control: #68635c;
   --c-text: #ece9e4;
   --c-text-muted: #a8a39b;
-  --c-text-faint: #77726b;
+  --c-text-faint: #8b857d; /* ≥ 4,5:1 sobre todas las superficies (WCAG AA) */
   --c-accent: #f2a93b;
   --c-accent-hover: #f7bd62;
   --c-accent-ink: #1a1205;

@@ -9,3 +9,5 @@ coverage/
 *.db-wal
 apps/api/data/
 .DS_Store
+e2e/.results/
+e2e/.report/

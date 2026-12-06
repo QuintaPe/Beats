@@ -7,6 +7,7 @@ import { BeatList } from '../features/catalog/BeatRow';
 import { useFeatured, useLatest, useLicenses } from '../features/catalog/api';
 import { useSiteSettings } from '../features/site/useSiteSettings';
 import { formatMoney } from '../lib/format';
+import { homeMeta } from '../lib/routeMeta';
 import { Seo } from '../lib/seo';
 import s from './HomePage.module.css';
 
@@ -45,12 +46,7 @@ export default function HomePage() {
 
   return (
     <>
-      <Seo
-        title={name}
-        siteName={name}
-        path="/"
-        description={settings?.heroTagline || `Instrumentales originales de ${name}. Escucha, elige tu licencia y descarga al instante.`}
-      />
+      <Seo {...homeMeta({ producerName: name, heroTagline: settings?.heroTagline ?? '', aboutBody: '' })} siteName={name} />
 
       <section className={s.hero}>
         <Spectrum />

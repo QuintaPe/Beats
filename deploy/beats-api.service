@@ -1,0 +1,49 @@
+# API de Beats (ADR-0011). Instalación y uso: docs/12-despliegue.md
+#   sudo cp deploy/beats-api.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now beats-api
+#   journalctl -u beats-api -f
+[Unit]
+Description=Beats API (Node + Express)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=beats
+Group=beats
+WorkingDirectory=/srv/beats/apps/api
+# Secretos y configuración: /etc/beats/api.env (root:beats, 640). Plantilla: apps/api/.env.example
+EnvironmentFile=/etc/beats/api.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --enable-source-maps dist/server.js
+Restart=on-failure
+RestartSec=5
+# Parada ordenada: la API espera a la cola de correo y a las previews en curso.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# Endurecimiento: el proceso no puede escribir fuera de /tmp (privado), ni ganar privilegios, ni ver otros procesos.
+# (No se usa MemoryDenyWriteExecute: rompe el compilador JIT de V8.)
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

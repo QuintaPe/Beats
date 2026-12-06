@@ -6,8 +6,10 @@
     <meta name="theme-color" content="#0d0c0b" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Beats</title>
-    <meta name="description" content="Instrumentales originales con licencias para artistas. Escucha, elige tu licencia y descarga al instante." />
+    <!-- Metadatos por defecto. En producción la Function del edge los sustituye por los de cada ruta (ADR-0012);
+         la app los retira al arrancar porque cada página declara los suyos con <Seo>. -->
+    <title data-head="static">Beats</title>
+    <meta data-head="static" name="description" content="Instrumentales originales con licencias para artistas. Escucha, elige tu licencia y descarga al instante." />
   </head>
   <body>
     <div id="root"></div>

@@ -2,8 +2,13 @@
   "name": "beats",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "apps/*"],
-  "engines": { "node": ">=22" },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build:shared": "npm run build -w @beats/shared",
     "build": "npm run build:shared && npm run build -w @beats/api && npm run build -w @beats/web",
@@ -12,6 +17,11 @@
     "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
     "test": "npm run build:shared && npm run test --workspaces --if-present",
     "db:migrate": "npm run db:migrate -w @beats/api",
-    "create-admin": "npm run create-admin -w @beats/api"
+    "create-admin": "npm run create-admin -w @beats/api",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "ci": "npm run typecheck && npm test && npm run build && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }

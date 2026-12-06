@@ -1,6 +1,6 @@
 # ADR-0009 — SEO de la SPA: metadatos por ruta, sitemap en la API y prerender en la Fase 5
 
-**Estado:** Aceptada · **Fecha:** 2026-12-06
+**Estado:** Aceptada; el punto del prerender lo sustituye [ADR-0012](0012-metadatos-seo-en-el-edge.md) · **Fecha:** 2026-12-06
 
 ## Contexto
 El frontend es una SPA (React + Vite) desplegada como estáticos. D-19 decidió "SPA + prerender de rutas públicas"

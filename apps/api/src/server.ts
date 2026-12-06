@@ -50,7 +50,7 @@ async function main() {
     logger,
   );
 
-  const server = app.listen(config.port, () => logger.info({ port: config.port, env: config.env }, 'API escuchando'));
+  const server = app.listen(config.port, config.host, () => logger.info({ host: config.host, port: config.port, env: config.env }, 'API escuchando'));
 
   let closing = false;
   const shutdown = async (signal: string) => {

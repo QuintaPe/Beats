@@ -6,6 +6,7 @@ import { Field, FormError, Input, Textarea } from '../components/Form';
 import { PageHeader, pageStyles } from '../components/Page';
 import { useSiteName } from '../features/site/useSiteSettings';
 import { api } from '../lib/api';
+import { contactMeta } from '../lib/routeMeta';
 import { Seo } from '../lib/seo';
 import { useForm } from '../lib/useForm';
 
@@ -21,7 +22,7 @@ export default function ContactPage() {
 
   return (
     <>
-      <Seo title="Contacto" siteName={siteName} path="/contacto" description="Escríbenos para beats personalizados, licencias o colaboraciones." />
+      <Seo {...contactMeta()} siteName={siteName} />
       <PageHeader eyebrow="Contacto" title="Hablemos" lead="Beats a medida, dudas sobre licencias o colaboraciones. Te respondemos por correo." />
       <div className="container">
         <form className={pageStyles.card} style={{ display: 'grid', gap: 'var(--s-5)', maxWidth: 720 }} onSubmit={form.handleSubmit} noValidate>

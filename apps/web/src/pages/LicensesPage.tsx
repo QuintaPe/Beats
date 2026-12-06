@@ -3,6 +3,7 @@ import { PageHeader } from '../components/Page';
 import { LicenseCard, licenseGridClass } from '../features/beat/LicenseCard';
 import { useLicenses } from '../features/catalog/api';
 import { useSiteName } from '../features/site/useSiteSettings';
+import { licensesMeta } from '../lib/routeMeta';
 import { Seo } from '../lib/seo';
 
 export default function LicensesPage() {
@@ -10,12 +11,7 @@ export default function LicensesPage() {
   const siteName = useSiteName();
   return (
     <>
-      <Seo
-        title="Licencias"
-        siteName={siteName}
-        path="/licencias"
-        description="Compara las licencias disponibles: archivos incluidos, límites de uso y condiciones completas."
-      />
+      <Seo {...licensesMeta()} siteName={siteName} />
       <PageHeader
         eyebrow="Licencias"
         title="Elige cómo usar cada beat"

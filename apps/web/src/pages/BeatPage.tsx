@@ -3,7 +3,8 @@ import { Alert, ErrorState, Skeleton } from '../components/Feedback';
 import { Section } from '../components/Page';
 import { ApiError } from '../lib/api';
 import { formatDuration, formatKeyLong } from '../lib/format';
-import { JsonLd, Seo, SITE_URL } from '../lib/seo';
+import { beatMeta } from '../lib/routeMeta';
+import { Seo, SITE_URL } from '../lib/seo';
 import { LicenseCard, licenseGridClass } from '../features/beat/LicenseCard';
 import { AddToCart } from '../features/cart/AddToCart';
 import { useBeat } from '../features/catalog/api';
@@ -41,35 +42,10 @@ export default function BeatPage() {
   }
 
   const key = formatKeyLong(beat.keyRoot, beat.keyMode);
-  const prices = beat.licenses.map((l) => l.priceCents);
-  const description =
-    beat.description?.slice(0, 155) ||
-    `${beat.title}: instrumental ${beat.genre?.name ?? ''} a ${beat.bpm} BPM${key ? ` en ${key}` : ''}. Escucha la preview y elige tu licencia.`;
 
   return (
     <>
-      <Seo title={`${beat.title} · ${beat.bpm} BPM`} siteName={siteName} path={`/beats/${beat.slug}`} description={description} image={beat.coverUrl} />
-      {prices.length > 0 && (
-        <JsonLd
-          data={{
-            '@context': 'https://schema.org',
-            '@type': 'Product',
-            name: beat.title,
-            description,
-            image: beat.coverUrl ?? undefined,
-            url: `${SITE_URL}/beats/${beat.slug}`,
-            brand: { '@type': 'Brand', name: siteName },
-            offers: {
-              '@type': 'AggregateOffer',
-              priceCurrency: beat.currency.toUpperCase(),
-              lowPrice: (Math.min(...prices) / 100).toFixed(2),
-              highPrice: (Math.max(...prices) / 100).toFixed(2),
-              offerCount: prices.length,
-              availability: beat.availability === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
-            },
-          }}
-        />
-      )}
+      <Seo {...beatMeta(beat, siteName, SITE_URL)} siteName={siteName} />
 
       <div className={`container ${s.top}`}>
         <div className={s.art}>{beat.coverUrl && <img src={beat.coverUrl} alt={`Portada de ${beat.title}`} width={440} height={440} />}</div>

@@ -3,7 +3,8 @@
 Plataforma web para publicar, escuchar y vender instrumentales (beats) con un sistema de licencias
 (incluida la exclusiva), pagos reales, descargas protegidas y panel de administración.
 
-> **Estado actual:** Fase 4 (compras con Stripe, licencias y descargas) completada. Siguiente: Fase 5 (pruebas E2E y producción).
+> **Estado actual:** las cinco fases completadas (Fase 5: pruebas E2E, revisión de seguridad, rendimiento,
+> accesibilidad y despliegue). Para ponerla en producción: [docs/12-despliegue.md](docs/12-despliegue.md).
 > Plan y progreso en [docs/09-plan-de-fases.md](docs/09-plan-de-fases.md).
 
 ## Inicio rápido
@@ -30,6 +31,8 @@ npm test                                   # 86 pruebas de API + 36 de web
 packages/shared   Esquemas Zod, constantes y tipos compartidos por API y web
 apps/api          API REST (Express + Turso)
 apps/web          Frontend (React + Vite): web pública, área del cliente y panel
+e2e/              Pruebas E2E (Playwright)
+deploy/           Producción: unidad systemd, Caddyfile y script de despliegue de la API
 docs/             Documentación y decisiones de arquitectura
 ```
 
@@ -60,9 +63,21 @@ docs/             Documentación y decisiones de arquitectura
 | [09 — Plan de fases](docs/09-plan-de-fases.md) | Plan de trabajo por fases y progreso |
 | [10 — Backend](docs/10-backend.md) | Guía del backend: puesta en marcha, estructura, convenciones, pruebas |
 | [11 — Frontend](docs/11-frontend.md) | Guía del frontend: rutas, datos, reproductor, panel, SEO, pruebas |
+| [12 — Despliegue](docs/12-despliegue.md) | Producción: Turso, R2, VPS (systemd + Caddy), Stripe, Vercel, operación |
+| [13 — Pruebas](docs/13-pruebas.md) | Unitarias, integración y E2E; `npm run ci` |
 | [ADR](docs/adr/) | Registro de decisiones arquitectónicas |
 
 ## Instalación y despliegue
 
-Se documentará en la Fase 5 (`docs/12-despliegue.md`). Resumen de lo que necesita la web en
-[docs/11-frontend.md §11](docs/11-frontend.md#11-despliegue-resumen-detalle-en-la-fase-5).
+Web en Vercel y API en un VPS propio con systemd y Caddy: guía completa en [docs/12-despliegue.md](docs/12-despliegue.md)
+(archivos en [`deploy/`](deploy/)).
+
+## Pruebas
+
+```bash
+npm test                                   # unitarias e integración (API + web)
+npx playwright install chromium            # una vez
+npm run ci                                 # typecheck + pruebas + build + E2E
+```
+
+Detalle en [docs/13-pruebas.md](docs/13-pruebas.md).

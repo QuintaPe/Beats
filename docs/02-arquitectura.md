@@ -167,7 +167,8 @@ React 19 para `<title>`/`<meta>` dentro de componentes.
 ## 6. SEO en una SPA
 
 Decidido (D-19, ADR-0009): metadatos por ruta con React 19, JSON-LD en las fichas, `robots.txt` en el build y
-`sitemap.xml` servido por la API; el prerender de las rutas públicas se añade en la Fase 5.
+`sitemap.xml` servido por la API. Para rastreadores y redes sociales, un middleware en el edge inyecta en el HTML
+inicial los metadatos de cada ruta, con los mismos textos que la app ([ADR-0012](adr/0012-metadatos-seo-en-el-edge.md)).
 
 ## 7. Almacenamiento de archivos
 
@@ -185,15 +186,15 @@ Dos buckets (o prefijos con políticas distintas) en almacenamiento S3-compatibl
 - **Descarga:** `GET /api/downloads/...` verifica la licencia, registra la descarga y responde con redirección 302 a una URL
   firmada de corta duración con `Content-Disposition: attachment`.
 
-## 8. Despliegue (propuesta, pendiente de confirmar)
+## 8. Despliegue (decidido en la Fase 5; guía en [12](12-despliegue.md))
 
 | Pieza | Opción |
 |---|---|
-| Frontend | Cloudflare Pages / Netlify / Vercel (estático) |
-| API | Render / Railway / Fly.io / VPS con Node 22+ (proceso persistente, necesario para jobs y webhooks) |
+| Frontend | **Vercel**: SPA estática + Routing Middleware (metadatos SEO, 404 reales, CSP) — D-32, ADR-0012 |
+| API | **VPS propio** con Node 22+, ffmpeg, systemd y Caddy (HTTPS) — D-29, ADR-0011 |
 | BD | Turso |
 | Archivos | Cloudflare R2 |
 | Correo | Proveedor SMTP transaccional (Brevo, Postmark, Amazon SES, Resend SMTP…) |
 
-Recomendación: servir web y API bajo el mismo dominio raíz (`tudominio.com` y `api.tudominio.com`) para que la cookie
+Requisito: servir web y API bajo el mismo dominio raíz (`tudominio.com` y `api.tudominio.com`) para que la cookie
 de sesión sea *same-site* y funcione con `SameSite=Lax`.

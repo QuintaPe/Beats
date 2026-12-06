@@ -154,7 +154,13 @@ Flujo completo en [05](05-compras-y-licencias.md). Piezas:
 - `services/payments.ts` — interfaz `PaymentGateway` e implementación con Stripe; `mapStripeEvent` traduce los eventos.
 - `downloads.ts` — tokens HMAC `grantId.kind.expira.firma`, comprobación de licencia, registro y 302; contrato PDF.
 
-## 5. Pruebas
+## 5. Producción
+
+API en un VPS con systemd y Caddy (ADR-0011): `HOST=127.0.0.1`, `TRUST_PROXY=1`, secretos en `/etc/beats/api.env`,
+despliegue con `deploy/deploy.sh` (compila, prueba, migra, reinicia y vuelve atrás si `/health` no responde) y
+administrador con `npm run create-admin:prod`. Guía completa en [12](12-despliegue.md).
+
+## 6. Pruebas
 
 `npm test` ejecuta 86 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
 S3 en memoria, un transporte SMTP que captura los mensajes y un doble de la pasarela que firma y verifica los webhooks
@@ -167,3 +173,5 @@ con la librería real de Stripe. La generación de previews usa **ffmpeg real** 
 | `beats.test.ts` | Subidas (validación, buckets, verificación), CRUD de beats, reglas de publicación, pipeline de preview, catálogo (filtros, orden, escape), reproducciones, precios por beat, licencias desactivadas, exclusiva vendida, archivado y borrado |
 | `contact.test.ts` | Contacto (avisos, Reply-To, honeypot, validación), bandeja de mensajes, cola de correo (backoff, fallos, reenvío, sin duplicados), ajustes del sitio |
 | `checkout.test.ts` | Presupuesto, compra completa por webhook (licencias, contadores, correos, descargas, enlaces del correo, PDF), webhook duplicado y firma falsa, idempotencia, licencia ya comprada, fallo de Stripe, **dos checkouts simultáneos de la misma exclusiva**, bloqueo durante la reserva (D-08), exclusiva con pagos pendientes ajenos, un checkout por cliente, venta exclusiva y licencias previas (D-09), caducidad (job y webhook), liberación manual, importe que no cuadra, pago duplicado, pago tardío, reembolso y disputa, volver a poner a la venta, tokens alterados o caducados, panel de ventas e historial |
+
+Las pruebas E2E de toda la plataforma (Playwright) están en [13](13-pruebas.md).

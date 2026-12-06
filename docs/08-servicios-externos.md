@@ -9,8 +9,8 @@
 | Pasarela de pago | Cobros y webhooks | Stripe | Modo test + `stripe listen` para reenviar webhooks a localhost |
 | SMTP | Correos transaccionales | Brevo / Postmark / SES | Mailpit o Ethereal (captura de correos sin enviarlos) |
 | ffmpeg | Generación de previews y forma de onda | Binario en el servidor | Instalado localmente |
-| Hosting web | SPA estática | Cloudflare Pages | `vite dev` |
-| Hosting API | Proceso Node persistente | Render / Railway / Fly.io | `tsx watch` |
+| Hosting web | SPA estática + middleware en el edge | **Vercel** (D-32) | `vite dev` |
+| Hosting API | Proceso Node persistente | **VPS propio** con systemd y Caddy (D-29) | `tsx watch` |
 
 ## Variables de entorno
 
@@ -26,7 +26,8 @@ en `apps/api/src/config/env.ts` (si falta una variable obligatoria, el proceso n
 | `RATE_LIMIT` | No | `on`/`off`; `off` está prohibido en producción |
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Sí / remoto | `libsql://…` en producción, `file:./data/dev.db` en local |
 | `APP_SECRET` | Sí | ≥ 32 caracteres. Se derivan subclaves HMAC por propósito (hash de IP, enlaces de descarga) |
-| `SESSION_COOKIE_NAME`, `COOKIE_DOMAIN` | No | Cookie de sesión; dominio raíz compartido en producción (`.tudominio.com`) |
+| `HOST` | No | Interfaz de escucha (`0.0.0.0`). En el VPS, `127.0.0.1`: solo Caddy llega a la API |
+| `SESSION_COOKIE_NAME`, `COOKIE_DOMAIN` | No | Cookie de sesión. `COOKIE_DOMAIN` puede quedar vacío (cookie del host de la API): la web solo habla con la API. Lo imprescindible es que web y API compartan dominio raíz |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Sí | Credenciales R2/S3 |
 | `S3_BUCKET_PUBLIC`, `S3_BUCKET_PRIVATE`, `PUBLIC_ASSETS_URL` | Sí | Buckets y URL pública (CDN) del bucket público |
 | `S3_FORCE_PATH_STYLE` | No | `true` para MinIO |
@@ -72,12 +73,19 @@ Solo variables públicas (acaban en el bundle). Referencia en [`apps/web/.env.ex
 | `VITE_API_URL` | `/api/v1` | Base de la API (`https://api.tudominio.com/api/v1` en producción) |
 | `VITE_SITE_URL` | origen actual | URL canónica del sitio (SEO, `robots.txt`) |
 | `VITE_DEV_API_TARGET` | `http://localhost:4000` | Solo desarrollo: destino del proxy de Vite |
+| `VITE_ASSETS_URL` | — | URL del CDN del bucket público. Producción: CSP (`img-src`, `media-src`) |
+| `VITE_UPLOAD_ORIGINS` | — | Endpoints S3 de los buckets, separados por espacios. Producción: CSP (`connect-src`) para las subidas del panel |
+| `VITE_SOURCEMAP` | `false` | `true` genera *sourcemaps* para depurar un build (no se publican por defecto) |
+
+En Vercel estas variables sirven tanto al build como al middleware del edge ([12 §6](12-despliegue.md#6-web-vercel)).
 
 ### CORS del bucket
 
 El panel sube los archivos directamente al bucket con `PUT` (URL prefirmada). Ambos buckets deben permitir `PUT`
 desde el origen de la web (`APP_URL`) con la cabecera `Content-Type`; el público, además, `GET` para portadas y previews.
 
-### Hosting del frontend
+### Hosting del frontend (Vercel)
 
-Fallback de SPA a `index.html` y reescritura de `/sitemap.xml` hacia la API (ADR-0009).
+`apps/web/vercel.json` (build del monorepo, *fallback* de la SPA, caché de `/assets`) y `apps/web/middleware.ts`
+(metadatos SEO por ruta, 404 reales, `/sitemap.xml` desde la API y cabeceras de seguridad con la CSP). Pasos en
+[12 §6](12-despliegue.md#6-web-vercel).

@@ -1,0 +1,62 @@
+import { confirmPayment, confirmRefund, createPendingOrder, db, expect, loginAdmin, register, test } from '../support/fixtures.ts';
+
+test.describe('panel de administración', () => {
+  test('venta → detalle → reembolso confirmado por Stripe → licencias anuladas', async ({ browser }) => {
+    // Un cliente compra una licencia.
+    const client = await browser.newPage();
+    const email = await register(client);
+    await client.waitForURL(/\/cuenta/);
+    const orderId = await createPendingOrder(email, 'golden-hour', 'basic');
+    const pi = await confirmPayment(orderId);
+
+    // El admin la ve en Ventas, la busca y abre el detalle.
+    const admin = await browser.newPage();
+    await loginAdmin(admin);
+    await admin.getByRole('navigation', { name: 'Administración' }).getByRole('link', { name: 'Ventas' }).click();
+    await admin.getByRole('searchbox', { name: 'Buscar pedidos' }).fill(email);
+    await admin.getByRole('link', { name: /P-E2E-/ }).first().click();
+    await expect(admin.getByText(email).first()).toBeVisible();
+    await expect(admin.getByText('Pagado').first()).toBeVisible();
+
+    // El diálogo de reembolso exige motivo. Con una clave de Stripe de prueba falsa la solicitud falla con un error claro.
+    await admin.getByRole('button', { name: 'Reembolsar' }).click();
+    const dialog = admin.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Reembolsar' }).click();
+    await expect(dialog.getByText(/motivo/i).first()).toBeVisible();
+    await admin.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    // Stripe confirma el reembolso (desde el panel o desde su dashboard): pedido reembolsado y licencia anulada.
+    await confirmRefund(pi);
+    await admin.reload();
+    await expect(admin.getByText('Reembolsado').first()).toBeVisible();
+    await client.goto('/cuenta');
+    await expect(client.getByText(/anulada|revocada/i).first()).toBeVisible();
+    await expect(client.getByRole('link', { name: /MP3/ })).toHaveCount(0);
+  });
+
+  test('liberar la reserva de una exclusiva', async ({ page }) => {
+    // Un cliente tiene abierto el pago de la exclusiva (pedido pendiente con reserva).
+    const email = await register(page);
+    await page.waitForURL(/\/cuenta/);
+    const orderId = await createPendingOrder(email, 'concrete-jungle', 'exclusive');
+    const c = db();
+    const beat = (await c.execute("SELECT id FROM beats WHERE slug = 'concrete-jungle'")).rows[0]!;
+    await c.execute({
+      sql: "UPDATE beats SET availability = 'reserved', reserved_order_id = ?, reserved_until = ? WHERE id = ?",
+      args: [orderId, new Date(Date.now() + 20 * 60_000).toISOString(), String(beat.id)],
+    });
+    c.close();
+    await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+    await page.waitForURL('/');
+    await loginAdmin(page);
+    await page.goto(`/admin/beats/${beat.id}`);
+    await page.getByRole('button', { name: /Liberar/ }).first().click();
+    await page.getByRole('dialog').getByRole('button', { name: /Liberar/ }).click();
+    await expect(page.getByText('Reserva liberada: el pago en curso se ha cancelado')).toBeVisible();
+    // El pedido del cliente queda cancelado: ya no puede pagarse.
+    const after = db();
+    expect((await after.execute({ sql: 'SELECT status FROM orders WHERE id = ?', args: [orderId] })).rows[0]!.status).toBe('cancelled');
+    after.close();
+  });
+});

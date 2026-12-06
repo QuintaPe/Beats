@@ -1,0 +1,74 @@
+/**
+ * Arranque de la API para los E2E: BD nueva con las migraciones reales, beats de prueba publicados (con sus archivos
+ * en el bucket privado simulado), un administrador y la API compilada (apps/api/dist). Lo lanza Playwright (webServer).
+ * Los datos son de PRUEBA y viven en un directorio temporal que se borra en cada ejecución.
+ */
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createClient } from '@libsql/client';
+import { apiEnv, dbUrl, E2E } from './env.ts';
+
+const dist = new URL('../../apps/api/dist/', import.meta.url);
+const { runMigrations } = await import(new URL('db/migrator.js', dist).href);
+const { hashPassword } = await import(new URL('lib/password.js', dist).href);
+
+rmSync(E2E.dir, { recursive: true, force: true });
+mkdirSync(E2E.dir, { recursive: true });
+Object.assign(process.env, apiEnv());
+
+const db = createClient({ url: dbUrl() });
+await runMigrations(db);
+
+// Fixtures del CDN (las pruebas las sirven interceptando http://cdn.e2e.test): portada PNG y, si hay ffmpeg, un MP3.
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
+writeFileSync(join(E2E.dir, 'cover.png'), Buffer.from(PNG, 'base64'));
+try {
+  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=220:duration=20', join(E2E.dir, 'preview.mp3')]);
+} catch {
+  console.warn('[e2e] ffmpeg no disponible: se omitirá la prueba del reproductor');
+}
+
+const id = () => randomUUID();
+const exec = (sql: string, args: (string | number | null)[] = []) => db.execute({ sql, args });
+const asset = async (bucket: 'public' | 'private', key: string, kind: string, mime: string) => {
+  const a = id();
+  await exec(`INSERT INTO media_assets (id, storage_bucket, storage_key, kind, mime_type, size_bytes, status) VALUES (?, ?, ?, ?, ?, 4200000, 'ready')`, [a, bucket, key, kind, mime]);
+  return a;
+};
+
+const licenses = (await exec('SELECT id, default_price_cents FROM licenses')).rows;
+const genre = async (slug: string) => (await exec('SELECT id FROM genres WHERE slug = ?', [slug])).rows[0]?.id ?? null;
+const BEATS: [string, string, number, number][] = [
+  ['Midnight Drill', 'drill', 142, 1],
+  ['Golden Hour', 'rnb', 92, 1],
+  ['Neon Rain', 'trap', 150, 0],
+  ['Concrete Jungle', 'boom-bap', 88, 0],
+  ['Lost Signal', 'trap', 138, 0],
+];
+for (const [i, [title, g, bpm, featured]] of BEATS.entries()) {
+  const b = id();
+  const slug = title.toLowerCase().replace(/\s+/g, '-');
+  const cover = await asset('public', `covers/${slug}.png`, 'cover', 'image/png');
+  const preview = await asset('public', `previews/${slug}.mp3`, 'preview', 'audio/mpeg');
+  const wave = JSON.stringify(Array.from({ length: 200 }, (_, k) => +(0.3 + 0.6 * Math.abs(Math.sin(k / 7 + i))).toFixed(3)));
+  await exec(
+    `INSERT INTO beats (id, slug, title, genre_id, bpm, key_root, key_mode, duration_seconds, cover_asset_id, preview_asset_id,
+                        preview_status, waveform, status, is_featured, published_at)
+     VALUES (?, ?, ?, ?, ?, 'A', 'minor', 20, ?, ?, 'ready', ?, 'published', ?, ?)`,
+    [b, slug, title, await genre(g), bpm, cover, preview, wave, featured, new Date(Date.now() - i * 86_400_000).toISOString()],
+  );
+  for (const [t, mime, kind] of [['mp3', 'audio/mpeg', 'audio'], ['wav', 'audio/wav', 'audio'], ['stems', 'application/zip', 'stems']]) {
+    await exec('INSERT INTO beat_files (id, beat_id, asset_id, file_type) VALUES (?, ?, ?, ?)', [id(), b, await asset('private', `beats/${b}/${t}`, kind!, mime!), t!]);
+  }
+  for (const l of licenses) {
+    await exec('INSERT INTO beat_licenses (id, beat_id, license_id, price_cents) VALUES (?, ?, ?, ?)', [id(), b, String(l.id), Number(l.default_price_cents)]);
+  }
+}
+await exec('INSERT INTO users (id, email, password_hash, name, role, email_verified_at) VALUES (?, ?, ?, ?, ?, ?)', [
+  id(), E2E.admin.email, await hashPassword(E2E.admin.password), 'Admin E2E', 'admin', new Date().toISOString(),
+]);
+db.close();
+
+await import(new URL('server.js', dist).href);

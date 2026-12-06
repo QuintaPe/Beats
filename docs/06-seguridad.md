@@ -30,14 +30,21 @@ Cookie `SameSite=Lax` + verificación de cabecera `Origin` contra la lista blanc
 - Zod en todas las entradas (`params`, `query`, `body`) con `.strict()` (rechaza campos extra) y límites de longitud.
 - SQL siempre parametrizado; los nombres de columna de ordenación salen de un mapa cerrado, nunca de la entrada.
 - `LIKE` con escape de `%` y `_`.
-- Salida: React escapa por defecto; no se usa `dangerouslySetInnerHTML` salvo para markdown renderizado con lista
-  blanca. Las plantillas de correo escapan todas las variables.
+- Salida: React escapa por defecto. `dangerouslySetInnerHTML` solo se usa para el JSON-LD de los metadatos, con `<`
+  escapado como `\u003c` (un texto con `</script>` no puede cerrar la etiqueta; probado). Las plantillas de correo y el
+  HTML que genera el edge escapan todas las variables.
 - Límite de tamaño del cuerpo JSON (100 kB).
 
 ## Cabeceras y transporte
 
-`helmet` (CSP estricta en la web, `HSTS`, `X-Content-Type-Options`, `Referrer-Policy`), CORS con lista blanca de
-orígenes y `credentials: true`, `trust proxy` configurado según el hosting para que el rate limit use la IP real.
+- **API:** `helmet` (CSP restrictiva para respuestas JSON, `HSTS`, `X-Content-Type-Options`, `Referrer-Policy`), CORS
+  con lista blanca de orígenes y `credentials: true`. Escucha solo en `127.0.0.1` detrás de Caddy (HTTPS automático,
+  límite de 1 MB por petición) con `TRUST_PROXY=1` para que el rate limit use la IP real.
+- **Web:** el middleware de Vercel añade a cada página CSP (`script-src 'self'`, sin `eval`; orígenes de imágenes,
+  audio y conexiones limitados a la API, el CDN y los buckets de subida; `frame-ancestors 'none'`, `object-src 'none'`),
+  `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` y `Cross-Origin-Opener-Policy`; `vercel.json` añade
+  HSTS. La misma CSP se aplica en los E2E: una violación hace fallar las pruebas.
+- Los *sourcemaps* no se publican en producción.
 
 ## Rate limiting
 
@@ -92,3 +99,23 @@ En memoria para una sola instancia; si se escala a varias, almacén compartido (
   no autorizado a `/admin` y descargas denegadas.
 - Se redactan campos sensibles (`password`, `token`, `authorization`, `cookie`).
 - `audit_log` para acciones de administración.
+
+## Revisión de la Fase 5
+
+Revisión de esta lista contra el código (2026-12-06). Hallazgos y cambios:
+
+| Punto | Resultado |
+|---|---|
+| Autorización del panel | ✅ `requireAuth` + `requireRole('admin')` a nivel del router `/admin`; E2E: un cliente recibe 403 en la API del panel |
+| SQL | ✅ Todo parametrizado; las únicas interpolaciones son constantes del código (columnas de ordenación de un mapa cerrado, nombres de tabla) |
+| Errores | ✅ Un 500 nunca expone el mensaje interno (mensaje genérico + `requestId`) |
+| Cookies | ✅ `httpOnly`, `Secure` en producción, `SameSite=Lax` |
+| Secretos en el bundle | ✅ Ninguno (búsqueda de `sk_`, `whsec_`, `APP_SECRET`… en `dist`) |
+| Dependencias | ✅ `npm audit`: 0 vulnerabilidades |
+| Límites de peticiones | ✅ `RATE_LIMIT=off` (solo para E2E) se rechaza en producción al validar la configuración |
+| Redirección tras el login (`?next=`) | 🔧 Aceptaba `/\evil.com`, que los navegadores tratan como `//evil.com`. React Router no llega a salir del sitio, pero ahora se rechazan `\` y caracteres de control (pruebas en `safeNext.test.ts`) |
+| Cabeceras de la web | 🔧 No había CSP (sin hosting definido). Ahora la envía el middleware de Vercel y se prueba en los E2E; detectó que Vite incrusta fuentes como `data:` (`font-src 'self' data:`) |
+| Exposición de la API | 🔧 Escuchaba en todas las interfaces: nueva variable `HOST` (`127.0.0.1` en el VPS) además del cortafuegos |
+| *Sourcemaps* | 🔧 Se publicaban; ahora solo con `VITE_SOURCEMAP=true` |
+| Proceso de la API | 🔧 Unidad systemd endurecida: usuario sin privilegios, sistema de archivos de solo lectura, sin nuevas capacidades ([deploy/beats-api.service](../deploy/beats-api.service)) |
+

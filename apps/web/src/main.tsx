@@ -10,6 +10,10 @@ import { PlayerProvider } from './features/player/PlayerProvider';
 import { queryClient } from './app/queryClient';
 import { router } from './app/router';
 
+// Metadatos del HTML inicial (por defecto o inyectados en el edge): cada página declara los suyos con <Seo>, así que
+// se retiran para no duplicar descripción ni Open Graph.
+document.head.querySelectorAll('[data-head]').forEach((el) => el.remove());
+
 // El reproductor envuelve al router: la música sigue sonando al navegar entre páginas.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

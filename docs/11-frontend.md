@@ -137,16 +137,23 @@ móvil los filtros del catálogo se pliegan y la navegación pasa a un menú.
 Accesibilidad: enlace "Saltar al contenido", foco visible, etiquetas asociadas a cada campo, errores con
 `aria-describedby`/`role=alert`, diálogos nativos `<dialog>` (foco atrapado y Escape), avisos con `aria-live`.
 
-## 8. SEO (ADR-0009)
+## 8. SEO (ADR-0009, ADR-0012)
 
-- Cada página declara su `<title>`, descripción, canonical y Open Graph con `<Seo>` (React 19 los sube al `<head>`).
+- Los textos SEO de cada ruta pública están en **`src/lib/routeMeta.ts`** (única fuente): `homeMeta`, `beatMeta`…
+  y `headTags()`, que los convierte en etiquetas. Las páginas los pintan con `<Seo {...beatMeta(…)} />` (React 19 los
+  sube al `<head>`) y el middleware del edge los inyecta en el HTML inicial.
+- Cada página declara así su `<title>`, descripción, canonical y Open Graph.
   Las páginas privadas llevan `noindex`.
 - La ficha del beat incluye JSON-LD `Product` con `AggregateOffer` (precio mínimo y máximo, disponibilidad).
 - `robots.txt` se genera en el build (bloquea `/admin` y `/cuenta` y apunta al sitemap).
 - `sitemap.xml` lo sirve **la API** (conoce los beats publicados). En producción, el hosting del frontend debe
   reescribir `https://tudominio.com/sitemap.xml` → `https://api.tudominio.com/sitemap.xml` (en desarrollo lo hace el
   proxy de Vite).
-- El prerender de las rutas públicas (D-19) se implementa en la Fase 5.
+- **Middleware de Vercel** (`middleware.ts` + `src/edge/`): para cada navegación pide los datos a la API e inyecta los
+  metadatos de la ruta (las redes sociales no ejecutan JavaScript), responde 404 a rutas y beats inexistentes y añade
+  las cabeceras de seguridad. Si la API falla, sirve la SPA tal cual. El `index.html` marca sus metadatos por defecto con
+  `data-head`; `main.tsx` retira al arrancar los que vengan en el HTML (por defecto o del edge) para no duplicarlos.
+  El código del edge se comprueba con `tsconfig.edge.json` (sin tipos del DOM).
 
 ## 9. Compra
 
@@ -165,7 +172,7 @@ Accesibilidad: enlace "Saltar al contenido", foco visible, etiquetas asociadas a
 
 ## 10. Pruebas y verificación
 
-`npm test` (36 pruebas): formateadores (incluido el análisis de importes en formato español), cliente de la API
+`npm test` (49 pruebas): formateadores (incluido el análisis de importes en formato español), cliente de la API
 (cabeceras, 204, errores y fallos de red), `useForm` (validación compartida, errores del servidor), validación de
 subidas y carrito (una licencia por beat, límite, datos corruptos, sincronización entre pestañas).
 
@@ -179,12 +186,23 @@ página de compra completada, descargas (302 a URL firmada) y contrato PDF, avis
 con compra bloqueada, ventas en el panel (reenvío, validación y error del reembolso) y liberación de una reserva, en
 escritorio y móvil, sin errores en consola. Lo único no ejercitado en local es la página de pago de Stripe, que
 requiere claves de test reales (ver [08 §Stripe](08-servicios-externos.md#stripe)).
-Las pruebas E2E automatizadas dentro del repositorio son de la Fase 5.
+Desde la Fase 5 estos flujos son pruebas E2E automatizadas en el repositorio ([13](13-pruebas.md)).
 
-## 11. Despliegue (resumen; detalle en la Fase 5)
+## 11. Despliegue
 
-`npm run build -w @beats/web` genera una SPA estática en `apps/web/dist`. El hosting debe:
-1. Servir `index.html` para cualquier ruta desconocida (fallback de SPA).
-2. Reescribir `/sitemap.xml` hacia la API.
-3. Cachear `assets/*` para siempre (llevan hash) e `index.html` sin caché.
-4. Enviar cabeceras de seguridad (CSP, HSTS…), que se definirán con el despliegue.
+En Vercel (D-32): ver [12 §6](12-despliegue.md#6-web-vercel). `vercel.json` cubre el *fallback* de la SPA y la caché
+inmutable de `/assets`; `middleware.ts`, los metadatos, los 404, `/sitemap.xml` y las cabeceras de seguridad.
+
+**CSP** (`src/edge/securityHeaders.ts`, la misma en `vite preview` para que los E2E la ejerciten): `script-src 'self'`;
+imágenes y audio solo del propio sitio y del CDN (`VITE_ASSETS_URL`); conexiones a la API y a los buckets de subida
+(`VITE_UPLOAD_ORIGINS`); `frame-ancestors 'none'`. `style-src` admite `'unsafe-inline'` por los estilos en línea de React.
+
+## 12. Rendimiento y accesibilidad
+
+- Cada página se carga bajo demanda (`lazy`); React va en un chunk propio y los assets llevan hash con caché de un año.
+  Carga inicial ≈ 120 kB gzip (React 100 + app 16). `@beats/shared` declara `sideEffects: false`, así Zod solo se
+  descarga en las páginas con formularios.
+- Imágenes con `loading="lazy"` y dimensiones o `aspect-ratio` reservados (sin saltos de diseño).
+- Contraste: texto ≥ 4,5:1 sobre todas las superficies (`--c-text-faint` incluido); contorno de los controles 3:1
+  (`--c-border-control`). Foco visible con anillo propio y un `outline` transparente que el modo de alto contraste
+  (`forced-colors`) hace visible.

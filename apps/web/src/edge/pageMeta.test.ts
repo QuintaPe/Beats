@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest';
+import type { BeatDetail } from '@beats/shared';
+import { injectHead, resolvePage, type FetchJson } from './pageMeta';
+
+const SITE = 'https://beats.example';
+const settings = { producerName: 'Nova "Beats"', heroTagline: 'Beats <oscuros>', aboutBody: 'Productor de Madrid.' };
+const beat = {
+  slug: 'noche', title: 'Noche', bpm: 140, keyRoot: 'A', keyMode: 'minor', description: null, genre: { name: 'Trap' },
+  coverUrl: 'https://cdn.example/c.webp', currency: 'eur', availability: 'available',
+  licenses: [{ priceCents: 2999 }, { priceCents: 49900 }],
+} as unknown as BeatDetail;
+
+const api =
+  (overrides: Record<string, { status: number; body: unknown }> = {}): FetchJson =>
+  async (path) =>
+    overrides[path] ??
+    (path === '/api/v1/site/settings'
+      ? { status: 200, body: { settings } }
+      : path === '/api/v1/catalog/beats/noche'
+        ? { status: 200, body: { beat } }
+        : { status: 404, body: null });
+
+const INDEX = `<html><head>
+    <title data-head="static">Beats</title>
+    <meta data-head="static" name="description" content="x" />
+  </head><body><div id="root"></div></body></html>`;
+
+const html = async (path: string, f = api()) => {
+  const page = await resolvePage(path, f, SITE);
+  return { status: page.status, html: injectHead(INDEX, page.tags) };
+};
+
+describe('metadatos en el edge', () => {
+  it('ficha de beat: título, descripción, imagen, canonical y JSON-LD', async () => {
+    const { status, html: h } = await html('/beats/noche');
+    expect(status).toBe(200);
+    expect(h).toContain('<title data-head="edge">Noche · 140 BPM · Nova &quot;Beats&quot;</title>');
+    expect(h).toContain('property="og:image" content="https://cdn.example/c.webp"');
+    expect(h).toContain('rel="canonical" href="https://beats.example/beats/noche"');
+    expect(h).toContain('A menor');
+    expect(h).toContain('"lowPrice":"29.99"');
+    // Los metadatos por defecto desaparecen: no hay títulos ni descripciones duplicados.
+    expect(h.match(/<title/g)).toHaveLength(1);
+    expect(h.match(/name="description"/g)).toHaveLength(1);
+  });
+
+  it('escapa los textos del productor', async () => {
+    const { html: h } = await html('/');
+    expect(h).toContain('content="Beats &lt;oscuros&gt;"');
+    expect(h).not.toContain('<oscuros>');
+  });
+
+  it('beat inexistente o ruta desconocida → 404 con noindex', async () => {
+    for (const path of ['/beats/no-existe', '/lo-que-sea']) {
+      const { status, html: h } = await html(path);
+      expect(status).toBe(404);
+      expect(h).toContain('content="noindex, nofollow"');
+    }
+  });
+
+  it('rutas privadas: noindex sin pedir nada más a la API', async () => {
+    const calls: string[] = [];
+    const f: FetchJson = async (p) => (calls.push(p), api()(p));
+    const { html: h } = await html('/cuenta/', f);
+    expect(h).toContain('noindex');
+    expect(calls).toEqual(['/api/v1/site/settings']);
+  });
+
+  it('si la API falla, lanza para que el middleware sirva la SPA sin tocar', async () => {
+    await expect(resolvePage('/', api({ '/api/v1/site/settings': { status: 503, body: null } }), SITE)).rejects.toThrow();
+    await expect(resolvePage('/beats/noche', api({ '/api/v1/catalog/beats/noche': { status: 500, body: null } }), SITE)).rejects.toThrow();
+  });
+
+  it('un JSON-LD con "</script>" no puede cerrar la etiqueta', async () => {
+    const evil = { ...beat, title: '</script><script>alert(1)</script>' } as BeatDetail;
+    const { html: h } = await html('/beats/noche', api({ '/api/v1/catalog/beats/noche': { status: 200, body: { beat: evil } } }));
+    expect(h).not.toContain('<script>alert(1)');
+  });
+});

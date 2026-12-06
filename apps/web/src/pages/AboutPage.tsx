@@ -2,6 +2,7 @@ import { ButtonLink } from '../components/Button';
 import { ErrorState, Skeleton } from '../components/Feedback';
 import { PageHeader, Prose } from '../components/Page';
 import { useSiteSettings } from '../features/site/useSiteSettings';
+import { aboutMeta } from '../lib/routeMeta';
 import { Seo } from '../lib/seo';
 
 export default function AboutPage() {
@@ -9,7 +10,7 @@ export default function AboutPage() {
   const name = settings?.producerName ?? 'Beats';
   return (
     <>
-      <Seo title="Sobre nosotros" siteName={name} path="/sobre-nosotros" description={settings?.aboutBody.slice(0, 155) || `Conoce a ${name}.`} />
+      <Seo {...aboutMeta({ producerName: name, heroTagline: '', aboutBody: settings?.aboutBody ?? '' })} siteName={name} />
       <PageHeader eyebrow="Sobre nosotros" title={settings?.aboutTitle || name} />
       <div className="container" style={{ display: 'grid', gap: 'var(--s-10)' }}>
         {isPending ? (

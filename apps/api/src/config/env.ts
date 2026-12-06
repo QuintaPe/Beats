@@ -12,6 +12,8 @@ const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    /** Interfaz de escucha. En el VPS, 127.0.0.1: solo Caddy (en la misma máquina) llega a la API. */
+    HOST: z.string().min(1).default('0.0.0.0'),
     APP_URL: z.url(),
     API_URL: z.url(),
     CORS_EXTRA_ORIGINS: z.string().default(''),
@@ -78,6 +80,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env) {
     isProd,
     isTest: env.NODE_ENV === 'test',
     port: env.PORT,
+    host: env.HOST,
     appUrl: env.APP_URL.replace(/\/$/, ''),
     apiUrl: env.API_URL.replace(/\/$/, ''),
     corsOrigins: [

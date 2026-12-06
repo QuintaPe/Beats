@@ -11,6 +11,7 @@ import { BeatList } from '../features/catalog/BeatRow';
 import { useCatalog, useFilterOptions, type CatalogParams } from '../features/catalog/api';
 import { useSiteName } from '../features/site/useSiteSettings';
 import { formatKeyLabel } from '../lib/format';
+import { catalogMeta } from '../lib/routeMeta';
 import { Seo } from '../lib/seo';
 import s from './CatalogPage.module.css';
 
@@ -81,12 +82,7 @@ export default function CatalogPage() {
 
   return (
     <>
-      <Seo
-        title="Catálogo de beats"
-        siteName={siteName}
-        path="/beats"
-        description="Explora todos los instrumentales: filtra por género, BPM y tonalidad y escucha las previews al instante."
-      />
+      <Seo {...catalogMeta()} siteName={siteName} />
       <PageHeader eyebrow="Catálogo" title="Todos los beats" lead="Filtra por género, tempo y tonalidad. Pulsa play para escuchar sin salir de la lista." />
 
       <div className="container">

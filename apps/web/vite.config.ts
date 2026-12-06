@@ -1,6 +1,7 @@
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { securityHeaders } from './src/edge/securityHeaders';
 
 /** robots.txt generado en el build con la URL real del sitio (el sitemap lo sirve la API). */
 function robotsTxt(siteUrl: string): Plugin {
@@ -30,9 +31,12 @@ export default defineConfig(({ mode }) => {
         '/sitemap.xml': { target: apiTarget },
       },
     },
+    // `vite preview` (E2E): mismo proxy que en desarrollo y las mismas cabeceras que en producción (middleware de Vercel).
+    preview: { port: 4173, headers: securityHeaders(env) },
     build: {
       target: 'es2022',
-      sourcemap: true,
+      // Sin sourcemaps públicos en producción; `VITE_SOURCEMAP=true` los genera para depurar un build concreto.
+      sourcemap: env.VITE_SOURCEMAP === 'true',
       rollupOptions: {
         output: {
           manualChunks: (id) => (id.includes('node_modules/react') || id.includes('node_modules/scheduler') ? 'react' : undefined),

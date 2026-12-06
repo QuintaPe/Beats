@@ -61,5 +61,6 @@ export function RedirectIfAuthenticated({ children }: { children: ReactNode }) {
 
 /** Solo permite redirecciones internas tras el login (evita open redirects). */
 export function safeNext(next: string | null, fallback: string): string {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : fallback;
+  // Solo rutas internas: ni `//host` ni `/\host` (los navegadores tratan `\` como `/`), ni caracteres de control.
+  return next && /^\/(?![/\\])/.test(next) && !/[\\\u0000-\u001f]/.test(next) ? next : fallback;
 }
