@@ -47,7 +47,8 @@ export const VOICE_TAG_KEY = 'voiceTagAssetId';
 export function createPublicSettingsRouter(ctx: AppContext) {
   const r = Router();
   r.get('/settings', async (_req, res) => {
-    res.set('Cache-Control', 'public, max-age=60').json({ settings: await settingsRepository.getPublic(ctx.db) });
+    // no-cache: el navegador revalida con ETag (304 si no ha cambiado), así un cambio del panel se ve al momento.
+    res.set('Cache-Control', 'no-cache').json({ settings: await settingsRepository.getPublic(ctx.db) });
   });
   return r;
 }

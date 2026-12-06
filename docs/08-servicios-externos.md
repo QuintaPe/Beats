@@ -36,9 +36,22 @@ en `apps/api/src/config/env.ts` (si falta una variable obligatoria, el proceso n
 | `FFMPEG_PATH` | No | Ruta de ffmpeg (por defecto `ffmpeg`) |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Fase 4 | Pagos |
 
-### Frontend (`apps/web/.env`, Fase 3)
+### Frontend (`apps/web/.env`)
 
-```bash
-VITE_API_URL=http://localhost:4000/api/v1
-VITE_SITE_URL=http://localhost:5173
-```
+Solo variables públicas (acaban en el bundle). Referencia en [`apps/web/.env.example`](../apps/web/.env.example) y
+[11-frontend.md](11-frontend.md).
+
+| Variable | Por defecto | Uso |
+|---|---|---|
+| `VITE_API_URL` | `/api/v1` | Base de la API (`https://api.tudominio.com/api/v1` en producción) |
+| `VITE_SITE_URL` | origen actual | URL canónica del sitio (SEO, `robots.txt`) |
+| `VITE_DEV_API_TARGET` | `http://localhost:4000` | Solo desarrollo: destino del proxy de Vite |
+
+### CORS del bucket
+
+El panel sube los archivos directamente al bucket con `PUT` (URL prefirmada). Ambos buckets deben permitir `PUT`
+desde el origen de la web (`APP_URL`) con la cabecera `Content-Type`; el público, además, `GET` para portadas y previews.
+
+### Hosting del frontend
+
+Fallback de SPA a `index.html` y reescritura de `/sitemap.xml` hacia la API (ADR-0009).

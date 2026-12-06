@@ -78,25 +78,24 @@ beats/
 │   │           ├── downloads/
 │   │           ├── contact/
 │   │           └── admin/       # estadísticas del panel
-│   └── web/                     # @beats/web
+│   └── web/                     # @beats/web  (detalle en 11-frontend.md)
 │       ├── index.html
-│       ├── public/              # favicon, robots.txt
+│       ├── public/              # favicon (robots.txt se genera en el build)
 │       └── src/
 │           ├── main.tsx
-│           ├── app/             # router, providers, layouts (Public, Account, Admin)
-│           ├── styles/          # tokens.css, reset.css, global.css
-│           ├── components/      # UI reutilizable: Button, Input, Badge, Modal, Skeleton, Toast…
+│           ├── app/             # router, queryClient, error de ruta, layouts (Public, Admin)
+│           ├── styles/          # tokens.css, global.css
+│           ├── components/      # UI reutilizable: Button, Form, Feedback, Dialog, Toast, Pagination, Page, Icon
 │           ├── features/
-│           │   ├── player/      # PlayerProvider, PlayerBar, usePlayer
-│           │   ├── catalog/     # BeatCard, BeatRow, Filters, useCatalogQuery
-│           │   ├── beat/        # página del beat, LicensePicker
-│           │   ├── cart/        # CartProvider (localStorage), CartDrawer
-│           │   ├── auth/
-│           │   ├── account/
-│           │   ├── contact/
-│           │   └── admin/       # beats, licenses, sales, messages, genres/tags
-│           ├── lib/             # apiClient (fetch tipado), formatters, seo
-│           └── pages/           # componentes de ruta (lazy)
+│           │   ├── player/      # PlayerProvider, PlayerBar, PlayButton, Waveform
+│           │   ├── catalog/     # consultas, BeatRow/BeatList, BeatCard/BeatGrid
+│           │   ├── beat/        # LicenseCard
+│           │   ├── cart/        # (Fase 4) carrito
+│           │   ├── auth/        # sesión y guards
+│           │   ├── site/        # ajustes públicos del sitio
+│           │   └── admin/       # consultas del panel, subidas, formularios
+│           ├── lib/             # api (fetch tipado), format, useForm, seo
+│           └── pages/           # componentes de ruta (lazy): públicas, auth/, admin/
 ```
 
 ### Capas del backend (por módulo)
@@ -137,7 +136,8 @@ propio de ~60 líneas (sin ORM). Ver ADR-0003.
 | `react`, `react-dom`, `react-router` | Requisito / enrutado |
 | `@tanstack/react-query` | Caché, estados de carga/error y reintentos sin código ad hoc |
 | `zod` (vía `@beats/shared`) | Validación de formularios con los mismos esquemas |
-| `vite`, `typescript`, `vitest`, `@testing-library/react` (dev) | Build y pruebas |
+| `@fontsource-variable/space-grotesk`, `@fontsource-variable/jetbrains-mono` | Fuentes autoalojadas (sin peticiones a terceros) |
+| `vite`, `@vitejs/plugin-react`, `typescript`, `vitest`, `jsdom`, `@testing-library/react` (dev) | Build y pruebas |
 
 Sin librería de UI ni de formularios: componentes propios con CSS Modules. Metadatos SEO con el soporte nativo de
 React 19 para `<title>`/`<meta>` dentro de componentes.
@@ -165,10 +165,8 @@ React 19 para `<title>`/`<meta>` dentro de componentes.
 
 ## 6. SEO en una SPA
 
-Una SPA pura indexa peor las páginas de beats. Opciones (decisión pendiente, ver 07):
-1. **SPA + metadatos por ruta + sitemap dinámico** (simple; Google ejecuta JS, pero las previsualizaciones en redes sociales no).
-2. **SPA + prerender de rutas públicas en el build/servidor** (recomendado si el SEO social es importante).
-3. Migrar a SSR (más complejo; fuera de alcance salvo que se pida).
+Decidido (D-19, ADR-0009): metadatos por ruta con React 19, JSON-LD en las fichas, `robots.txt` en el build y
+`sitemap.xml` servido por la API; el prerender de las rutas públicas se añade en la Fase 5.
 
 ## 7. Almacenamiento de archivos
 

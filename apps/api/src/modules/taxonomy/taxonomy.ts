@@ -33,7 +33,7 @@ export function createPublicTaxonomyRouter(ctx: AppContext) {
                         FROM genres g JOIN beats b ON b.genre_id = g.id AND b.status = 'published'
                         GROUP BY g.id ORDER BY g.sort_order, g.name`),
     );
-    res.set('Cache-Control', 'public, max-age=60').json({ items: list.map(toGenre) });
+    res.set('Cache-Control', 'no-cache').json({ items: list.map(toGenre) });
   });
 
   r.get('/tags', async (_req, res) => {
@@ -43,7 +43,7 @@ export function createPublicTaxonomyRouter(ctx: AppContext) {
                         JOIN beats b ON b.id = bt.beat_id AND b.status = 'published'
                         GROUP BY t.id ORDER BY beat_count DESC, t.name LIMIT 100`),
     );
-    res.set('Cache-Control', 'public, max-age=60').json({ items: list.map(toTag) });
+    res.set('Cache-Control', 'no-cache').json({ items: list.map(toTag) });
   });
 
   r.get('/keys', async (_req, res) => {
@@ -54,7 +54,7 @@ export function createPublicTaxonomyRouter(ctx: AppContext) {
     const order = (k: { key_root: string; key_mode: string }) =>
       KEY_MODES.indexOf(k.key_mode as never) * 100 + KEY_ROOTS.indexOf(k.key_root as never);
     res
-      .set('Cache-Control', 'public, max-age=60')
+      .set('Cache-Control', 'no-cache')
       .json({ items: list.sort((a, b) => order(a) - order(b)).map((k) => ({ keyRoot: k.key_root, keyMode: k.key_mode })) });
   });
 

@@ -185,6 +185,13 @@ describe.skipIf(!hasFfmpeg)('flujo completo: subir, generar preview, publicar y 
     expect((await request(t.app).get('/api/v1/catalog/beats?sort=DROP')).status).toBe(400);
   });
 
+  it('el sitemap incluye las páginas públicas y los beats publicados', async () => {
+    const res = await request(t.app).get('/sitemap.xml');
+    expect(res.headers['content-type']).toContain('application/xml');
+    expect(res.text).toContain(`<loc>http://localhost:5173/beats/${slug}</loc>`);
+    expect(res.text).toContain('<loc>http://localhost:5173/contacto</loc>');
+  });
+
   it('los borradores no son visibles públicamente', async () => {
     const draft = await createBeat('Borrador secreto');
     expect((await request(t.app).get(`/api/v1/catalog/beats/${draft.slug}`)).status).toBe(404);

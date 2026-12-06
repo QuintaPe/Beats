@@ -12,7 +12,7 @@ export function createPublicLicensesRouter(ctx: AppContext) {
   const r = Router();
   r.get('/', async (_req, res) => {
     const list = await repo.list(ctx.db, { activeOnly: true });
-    res.set('Cache-Control', 'public, max-age=60').json({ items: list.map(toLicenseDTO) });
+    res.set('Cache-Control', 'no-cache').json({ items: list.map(toLicenseDTO) });
   });
   return r;
 }

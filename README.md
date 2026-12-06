@@ -3,12 +3,13 @@
 Plataforma web para publicar, escuchar y vender instrumentales (beats) con un sistema de licencias
 (incluida la exclusiva), pagos reales, descargas protegidas y panel de administración.
 
-> **Estado actual:** Fase 2 (backend) completada. Siguiente: Fase 3 (frontend).
+> **Estado actual:** Fase 3 (frontend) completada. Siguiente: Fase 4 (compras, Stripe, licencias y descargas).
 > Plan y progreso en [docs/09-plan-de-fases.md](docs/09-plan-de-fases.md).
 
-## Inicio rápido (API)
+## Inicio rápido
 
-Requisitos: Node ≥ 22, ffmpeg y un SMTP de desarrollo (p. ej. Mailpit). Detalle en [docs/10-backend.md](docs/10-backend.md).
+Requisitos: Node ≥ 22, ffmpeg y un SMTP de desarrollo (p. ej. Mailpit). Detalle en
+[docs/10-backend.md](docs/10-backend.md) y [docs/11-frontend.md](docs/11-frontend.md).
 
 ```bash
 npm install
@@ -16,8 +17,9 @@ cp apps/api/.env.example apps/api/.env     # rellenar APP_SECRET, S3_*, SMTP…
 mkdir -p apps/api/data
 npm run db:migrate
 npm run create-admin -- --email tu@correo.com --name "Tu Nombre"
-npm run dev:api                            # http://localhost:4000/health
-npm test                                   # 58 pruebas
+npm run dev:api                            # API → http://localhost:4000/health
+npm run dev:web                            # Web → http://localhost:5173 (otra terminal)
+npm test                                   # 59 pruebas de API + 32 de web
 ```
 
 ## Estructura
@@ -25,7 +27,7 @@ npm test                                   # 58 pruebas
 ```
 packages/shared   Esquemas Zod, constantes y tipos compartidos por API y web
 apps/api          API REST (Express + Turso)
-apps/web          Frontend (Fase 3)
+apps/web          Frontend (React + Vite): web pública, área del cliente y panel
 docs/             Documentación y decisiones de arquitectura
 ```
 
@@ -55,8 +57,10 @@ docs/             Documentación y decisiones de arquitectura
 | [08 — Servicios externos](docs/08-servicios-externos.md) | Servicios de terceros y variables de entorno |
 | [09 — Plan de fases](docs/09-plan-de-fases.md) | Plan de trabajo por fases y progreso |
 | [10 — Backend](docs/10-backend.md) | Guía del backend: puesta en marcha, estructura, convenciones, pruebas |
+| [11 — Frontend](docs/11-frontend.md) | Guía del frontend: rutas, datos, reproductor, panel, SEO, pruebas |
 | [ADR](docs/adr/) | Registro de decisiones arquitectónicas |
 
 ## Instalación y despliegue
 
-Se documentará en la Fase 5 (`docs/11-despliegue.md`).
+Se documentará en la Fase 5 (`docs/12-despliegue.md`). Resumen de lo que necesita la web en
+[docs/11-frontend.md §11](docs/11-frontend.md#11-despliegue-resumen-detalle-en-la-fase-5).

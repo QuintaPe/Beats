@@ -1,0 +1,84 @@
+import { useEffect, useRef } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useParams } from 'react-router';
+import type { ContactMessageDTO, MessageStatus } from '@beats/shared';
+import { Button, ButtonAnchor } from '../../components/Button';
+import { Badge, ErrorState, LoadingState } from '../../components/Feedback';
+import { useToast } from '../../components/Toast';
+import a from '../../features/admin/admin.module.css';
+import { adminKeys } from '../../features/admin/api';
+import { api, errorMessage } from '../../lib/api';
+import { formatDateTime } from '../../lib/format';
+
+export default function MessageDetailPage() {
+  const { id = '' } = useParams();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const { data: m, isPending, isError, error, refetch } = useQuery({
+    queryKey: adminKeys.message(id),
+    queryFn: () => api.get<{ message: ContactMessageDTO }>(`/admin/messages/${id}`).then((r) => r.message),
+  });
+
+  const setStatus = useMutation({
+    mutationFn: (status: MessageStatus) => api.patch<{ message: ContactMessageDTO }>(`/admin/messages/${id}`, { status }),
+    onSuccess: ({ message }) => {
+      qc.setQueryData(adminKeys.message(id), message);
+      void qc.invalidateQueries({ queryKey: ['admin', 'messages'] });
+      void qc.invalidateQueries({ queryKey: adminKeys.stats });
+    },
+    onError: (err) => toast(errorMessage(err), 'error'),
+  });
+
+  // Abrir un mensaje sin leer lo marca como leído (una sola vez).
+  const marked = useRef(false);
+  useEffect(() => {
+    if (m?.status === 'unread' && !marked.current) {
+      marked.current = true;
+      setStatus.mutate('read');
+    }
+  }, [m?.status, setStatus]);
+
+  if (isPending) return <LoadingState />;
+  if (isError) return <ErrorState error={error} onRetry={() => void refetch()} />;
+
+  const reply = `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(`Re: ${m.subject}`)}`;
+
+  return (
+    <>
+      <div className={a.head}>
+        <div>
+          <Link to="/admin/mensajes" className={a.muted}>
+            ← Mensajes
+          </Link>
+          <h1 className={a.title}>{m.subject}</h1>
+          <p className={a.sub}>
+            {m.name} · {m.email} · {formatDateTime(m.createdAt)}
+          </p>
+        </div>
+        {m.status === 'archived' && <Badge>Archivado</Badge>}
+      </div>
+      <article className={a.panel} style={{ maxWidth: 820 }}>
+        <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7 }}>{m.message}</p>
+        <div className={a.actions}>
+          <ButtonAnchor href={reply} variant="primary" icon="mail">
+            Responder por correo
+          </ButtonAnchor>
+          {m.status === 'archived' ? (
+            <Button onClick={() => setStatus.mutate('read')} loading={setStatus.isPending}>
+              Desarchivar
+            </Button>
+          ) : (
+            <Button onClick={() => setStatus.mutate('archived')} loading={setStatus.isPending}>
+              Archivar
+            </Button>
+          )}
+          {m.status === 'read' && (
+            <Button variant="ghost" onClick={() => setStatus.mutate('unread')} loading={setStatus.isPending}>
+              Marcar como no leído
+            </Button>
+          )}
+        </div>
+      </article>
+    </>
+  );
+}

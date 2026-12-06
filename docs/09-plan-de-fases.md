@@ -25,33 +25,46 @@ Detalle en [10-backend.md](10-backend.md).
 - [x] Previews protegidas generadas con ffmpeg (voice tag periódico) y forma de onda
 - [x] Nodemailer: transporte SMTP, maquetación y 9 plantillas, cola persistente con reintentos
 - [x] Seguridad transversal: helmet, CORS con lista blanca, CSRF, rate limits, validación estricta, auditoría
-- [x] 58 pruebas (unitarias e integración contra libSQL real, ffmpeg real, dobles de S3 y SMTP)
+- [x] 59 pruebas (unitarias e integración contra libSQL real, ffmpeg real, dobles de S3 y SMTP)
 - [x] Prueba de humo del servidor compilado (migraciones, admin, login, panel, cierre ordenado)
 
 Trasladado a la Fase 4 por depender de los pagos: checkout, webhooks, pedidos, emisión de licencias, descargas,
 liberación de reservas y ventas en el panel (el esquema de BD y las plantillas de correo ya están listos).
 Trasladado a la Fase 3: `sitemap.xml` (va junto con el SEO del frontend).
 
-## Fase 3 — Frontend
-1. Vite + React + TS, router, React Query, `apiClient` tipado.
-2. Sistema de diseño: tokens, tipografía, componentes base.
-3. Layouts: público, cuenta, admin (lazy).
-4. Reproductor persistente.
-5. Páginas públicas: inicio, catálogo (filtros en la URL), beat, sobre nosotros, contacto, licencias.
-6. Autenticación y área del cliente.
-7. Panel de administración.
+## Fase 3 — Frontend ✅ (2026-12-06)
+Detalle en [11-frontend.md](11-frontend.md).
+- [x] Vite + React 19 + TS, React Router con todas las páginas en carga diferida, React Query, cliente de API tipado
+- [x] Sistema de diseño: tokens, tipografía autoalojada, componentes base (botones, formularios, avisos, diálogos,
+      toasts, paginación, estados de carga/vacío/error)
+- [x] Layouts público y de administración; guards de ruta (la autorización real sigue en la API)
+- [x] Reproductor persistente (cola, forma de onda, volumen, Media Session, recuento de escuchas)
+- [x] Páginas públicas: inicio, catálogo con filtros en la URL, ficha del beat, licencias, sobre nosotros, contacto
+- [x] Autenticación (login, registro, recuperación, restablecimiento, verificación) y área del cliente
+- [x] Panel: resumen con gráfico, beats (editor con subidas directas con progreso, preview, licencias y precios,
+      publicación), licencias, géneros y etiquetas, mensajes, usuarios, registro de correos, ajustes y voice tag
+- [x] SEO: metadatos por ruta, JSON-LD, `robots.txt`, `sitemap.xml` en la API (ADR-0009)
+- [x] 32 pruebas del frontend; verificación en navegador real contra la API compilada (escritorio y móvil)
+
+Ajustes en la API durante la fase: `sitemap.xml`; tipos de archivo de las licencias en orden canónico
+(MP3 · WAV · Stems); ajustes, licencias y taxonomías públicas con `Cache-Control: no-cache` (revalidación con ETag)
+para que los cambios del panel se vean al momento.
+
+Trasladado a la Fase 4 (para no mostrar botones sin función ni pagos simulados): carrito, botón de compra,
+checkout, "Mis compras"/descargas en la cuenta y ventas en el panel.
+Trasladado a la Fase 5: prerender de rutas públicas (ADR-0009).
 
 ## Fase 4 — Integración
-1. Carrito y `checkout/quote`.
+1. Carrito (interfaz y persistencia) y `checkout/quote`; botón de compra en la ficha del beat.
 2. Checkout con reservas de exclusivas y pasarela.
 3. Webhooks, emisión de licencias, correos de compra y de entrega.
-4. Descargas protegidas.
+4. Descargas protegidas; "Mis compras" en `/cuenta` y ventas en el panel.
 5. Reembolsos/disputas.
 6. Pruebas de concurrencia (dos checkouts simultáneos de la misma exclusiva → solo uno gana).
 
 ## Fase 5 — Pruebas y producción
 1. Pruebas E2E de los flujos principales.
 2. Revisión de seguridad (checklist de [06](06-seguridad.md)).
-3. Rendimiento: Lighthouse, tamaños de bundle, imágenes.
+3. Rendimiento: Lighthouse, tamaños de bundle, imágenes; prerender de rutas públicas (ADR-0009).
 4. Accesibilidad: teclado, lector de pantalla, contraste.
-5. Configuración de producción, CI y documentación de instalación/despliegue (`11-despliegue.md`).
+5. Configuración de producción, CI y documentación de instalación/despliegue (`12-despliegue.md`).

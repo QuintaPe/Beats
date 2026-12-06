@@ -1,0 +1,30 @@
+.wave {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--h, 72px);
+  width: 100%;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.wave[aria-disabled='true'] {
+  cursor: default;
+}
+
+.bar {
+  flex: 1;
+  min-width: 1px;
+  border-radius: 1px;
+  background: var(--c-surface-3);
+  transition: background-color var(--t-fast) linear;
+}
+
+.played {
+  background: var(--c-accent);
+}
+
+.wave:hover .bar:not(.played) {
+  background: var(--c-border-strong);
+}

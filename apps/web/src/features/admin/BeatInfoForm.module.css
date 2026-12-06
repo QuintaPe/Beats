@@ -1,0 +1,40 @@
+.tags {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.chip {
+  height: 32px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-full);
+  border: 1px solid var(--c-border-strong);
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.chip:hover {
+  color: var(--c-text);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--c-accent-soft);
+  border-color: var(--c-accent-line);
+  color: var(--c-accent);
+}
+
+.newTag {
+  display: flex;
+  gap: var(--s-2);
+  max-width: 360px;
+}
+
+.error {
+  color: var(--c-danger);
+  font-size: var(--fs-sm);
+}

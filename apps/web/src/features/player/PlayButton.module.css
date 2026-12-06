@@ -1,0 +1,51 @@
+.button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size, 44px);
+  height: var(--size, 44px);
+  border-radius: 50%;
+  background: var(--c-surface-3);
+  color: var(--c-text);
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.active {
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.overlay {
+  background: rgb(13 12 11 / 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--c-accent);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

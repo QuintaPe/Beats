@@ -17,6 +17,7 @@ import { createBeatsService } from './modules/beats/beats.service.js';
 import { createCatalogRouter } from './modules/catalog/catalog.js';
 import { createAdminMessagesRouter, createContactRouter } from './modules/contact/contact.js';
 import { createAdminLicensesRouter, createPublicLicensesRouter } from './modules/licenses/licenses.routes.js';
+import { createSitemapRouter } from './modules/seo/sitemap.js';
 import { createAdminSettingsRouter, createPublicSettingsRouter } from './modules/settings/settings.js';
 import { createAdminTaxonomyRouter, createPublicTaxonomyRouter } from './modules/taxonomy/taxonomy.js';
 import { createUploadsRouter } from './modules/uploads/uploads.js';
@@ -74,6 +75,8 @@ export function createApp(ctx: AppContext) {
     await db.execute('SELECT 1');
     res.set('Cache-Control', 'no-store').json({ status: 'ok' });
   });
+
+  app.use(createSitemapRouter(ctx));
 
   const api = Router();
   api.use(limits.global);

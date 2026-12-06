@@ -138,7 +138,7 @@ devuelve `publishProblems` para mostrarlos en el panel.
 
 ## 5. Pruebas
 
-`npm test` ejecuta 58 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
+`npm test` ejecuta 59 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
 S3 en memoria y un transporte SMTP que captura los mensajes. La generación de previews usa **ffmpeg real** (se omite si
 no está instalado).
 

@@ -1,0 +1,145 @@
+/* Estilos compartidos por las pantallas del panel. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+
+.title {
+  font-size: var(--fs-2xl);
+}
+
+.sub {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  margin-top: var(--s-1);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+}
+
+.toolbar > * {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+
+.panel {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: var(--s-6);
+  display: grid;
+  gap: var(--s-5);
+  align-content: start;
+}
+
+.panelTitle {
+  font-size: var(--fs-lg);
+}
+
+.panelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: var(--fs-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--c-text-muted);
+  padding: var(--s-3) var(--s-4);
+  background: var(--c-bg-raised);
+  border-bottom: 1px solid var(--c-border);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--c-border);
+  vertical-align: middle;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover {
+  background: var(--c-bg-raised);
+}
+
+.rowLink {
+  font-weight: 600;
+}
+
+.rowLink:hover {
+  color: var(--c-accent);
+}
+
+.thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  background: var(--c-surface-2);
+}
+
+.muted {
+  color: var(--c-text-muted);
+}
+
+.grid2 {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.formGrid {
+  display: grid;
+  gap: var(--s-5);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.unread td:first-child {
+  box-shadow: inset 3px 0 var(--c-accent);
+}
+
+.unread .rowLink {
+  color: var(--c-text);
+}
+
+@media (min-width: 1100px) {
+  .grid2 {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

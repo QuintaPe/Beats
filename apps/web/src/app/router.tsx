@@ -1,0 +1,97 @@
+import { lazy, type ReactNode } from 'react';
+import { createBrowserRouter } from 'react-router';
+import { RedirectIfAuthenticated, RequireAuth } from '../features/auth/session';
+import { AdminLayout } from './layouts/AdminLayout';
+import { PublicLayout } from './layouts/PublicLayout';
+import { RouteError } from './RouteError';
+
+// Cada página es un chunk propio: el visitante del catálogo nunca descarga el panel de administración.
+const HomePage = lazy(() => import('../pages/HomePage'));
+const CatalogPage = lazy(() => import('../pages/CatalogPage'));
+const BeatPage = lazy(() => import('../pages/BeatPage'));
+const LicensesPage = lazy(() => import('../pages/LicensesPage'));
+const AboutPage = lazy(() => import('../pages/AboutPage'));
+const ContactPage = lazy(() => import('../pages/ContactPage'));
+const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
+const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('../pages/auth/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('../pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('../pages/auth/VerifyEmailPage'));
+const AccountPage = lazy(() => import('../pages/AccountPage'));
+
+const DashboardPage = lazy(() => import('../pages/admin/DashboardPage'));
+const BeatsListPage = lazy(() => import('../pages/admin/BeatsListPage'));
+const NewBeatPage = lazy(() => import('../pages/admin/NewBeatPage'));
+const BeatEditPage = lazy(() => import('../pages/admin/BeatEditPage'));
+const LicensesAdminPage = lazy(() => import('../pages/admin/LicensesAdminPage'));
+const TaxonomyPage = lazy(() => import('../pages/admin/TaxonomyPage'));
+const MessagesPage = lazy(() => import('../pages/admin/MessagesPage'));
+const MessageDetailPage = lazy(() => import('../pages/admin/MessageDetailPage'));
+const UsersPage = lazy(() => import('../pages/admin/UsersPage'));
+const EmailsPage = lazy(() => import('../pages/admin/EmailsPage'));
+const SettingsPage = lazy(() => import('../pages/admin/SettingsPage'));
+
+const guest = (el: ReactNode) => <RedirectIfAuthenticated>{el}</RedirectIfAuthenticated>;
+
+/** Rutas públicas. Las URLs de correo (verificar, restablecer) las genera también la API: mantener sincronizadas. */
+export const router = createBrowserRouter([
+  {
+    element: <PublicLayout />,
+    errorElement: <RouteError />,
+    children: [
+      {
+        errorElement: <RouteError />,
+        children: [
+          { index: true, element: <HomePage /> },
+          { path: 'beats', element: <CatalogPage /> },
+          { path: 'beats/:slug', element: <BeatPage /> },
+          { path: 'licencias', element: <LicensesPage /> },
+          { path: 'sobre-nosotros', element: <AboutPage /> },
+          { path: 'contacto', element: <ContactPage /> },
+          { path: 'entrar', element: guest(<LoginPage />) },
+          { path: 'registro', element: guest(<RegisterPage />) },
+          { path: 'recuperar-contrasena', element: <ForgotPasswordPage /> },
+          { path: 'restablecer-contrasena', element: <ResetPasswordPage /> },
+          { path: 'verificar-email', element: <VerifyEmailPage /> },
+          {
+            path: 'cuenta',
+            element: (
+              <RequireAuth>
+                <AccountPage />
+              </RequireAuth>
+            ),
+          },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+    ],
+  },
+  {
+    path: 'admin',
+    element: (
+      <RequireAuth role="admin">
+        <AdminLayout />
+      </RequireAuth>
+    ),
+    errorElement: <RouteError />,
+    children: [
+      {
+        errorElement: <RouteError />,
+        children: [
+          { index: true, element: <DashboardPage /> },
+          { path: 'beats', element: <BeatsListPage /> },
+          { path: 'beats/nuevo', element: <NewBeatPage /> },
+          { path: 'beats/:id', element: <BeatEditPage /> },
+          { path: 'licencias', element: <LicensesAdminPage /> },
+          { path: 'generos', element: <TaxonomyPage /> },
+          { path: 'mensajes', element: <MessagesPage /> },
+          { path: 'mensajes/:id', element: <MessageDetailPage /> },
+          { path: 'usuarios', element: <UsersPage /> },
+          { path: 'correos', element: <EmailsPage /> },
+          { path: 'ajustes', element: <SettingsPage /> },
+        ],
+      },
+    ],
+  },
+]);

@@ -64,10 +64,14 @@ Enlaces que generan los correos (rutas que debe implementar el frontend): `/veri
 | ✅ | GET | `/catalog/beats/:slug` | `BeatDetail`: licencias ofrecidas con `purchasable` calculado en servidor, forma de onda, moneda |
 | ✅ | POST | `/catalog/beats/:id/play` | Cuenta una reproducción (1 por IP, beat y 10 min; el exceso se ignora con 204) |
 | ✅ | GET | `/catalog/genres` · `/catalog/tags` · `/catalog/keys` | Valores de filtro con beats publicados (con `beatCount`) |
-| ✅ | GET | `/licenses` | Licencias activas con condiciones (página comparativa) |
+| ✅ | GET | `/licenses` | Licencias activas con condiciones (página comparativa). `fileTypes` en orden MP3 · WAV · Stems |
 | ✅ | GET | `/site/settings` | Nombre del productor, eslogan, "Sobre nosotros", redes |
 | ✅ | POST | `/contact` | `{name, email, subject, message, website?}` (`website` = honeypot oculto) → 202 |
-| 🔜 | GET | `/sitemap.xml` | Sitemap dinámico (junto con el SEO del frontend) |
+| ✅ | GET | `/sitemap.xml` | Fuera de `/api/v1`. Páginas públicas y beats publicados (`APP_URL` como base). Caché 1 h. ADR-0009 |
+
+**Caché HTTP de las lecturas públicas:** listados del catálogo `max-age` 15–30 s (con `stale-while-revalidate`);
+ajustes del sitio, licencias, géneros, etiquetas y tonalidades `no-cache` (el navegador revalida con ETag y recibe
+304 si nada cambió), para que lo que se edita en el panel se vea al momento. Sesión y panel: `no-store`.
 
 `popular` ordena por `reproducciones + ventas × 25`. Los beats vendidos en exclusiva se listan (con
 `availability: "sold_exclusive"` y `priceFromCents: null`) salvo que se pida `availableOnly=true`.

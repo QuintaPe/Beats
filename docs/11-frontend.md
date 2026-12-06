@@ -1,0 +1,171 @@
+# 11 — Guía del frontend (`apps/web`)
+
+Estado: **Fase 3 completada** (2026-12-06). El carrito, el checkout y "Mis compras" son de la Fase 4 (ver §9).
+
+## 1. Puesta en marcha en local
+
+Requisitos: la API en marcha ([10-backend.md](10-backend.md)).
+
+```bash
+cp apps/web/.env.example apps/web/.env    # opcional: los valores por defecto sirven en local
+npm run dev:api                           # terminal 1 → http://localhost:4000
+npm run dev:web                           # terminal 2 → http://localhost:5173
+```
+
+En desarrollo Vite hace de proxy de `/api` y `/sitemap.xml` hacia la API, así que web y API comparten origen y la
+cookie de sesión funciona sin configurar CORS. En la API, `APP_URL` debe ser `http://localhost:5173`.
+
+| Script (en `apps/web`, o con `-w @beats/web` desde la raíz) | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo con recarga en caliente |
+| `npm run build` | Typecheck + bundle de producción en `dist/` (incluye `robots.txt`) |
+| `npm run preview` | Sirve `dist/` para revisarlo |
+| `npm run typecheck` | Solo TypeScript |
+| `npm test` | Pruebas (Vitest + jsdom + Testing Library) |
+
+### Variables de entorno
+
+Solo variables públicas `VITE_*`: **nunca** se pone un secreto en el frontend (acaban en el bundle).
+
+| Variable | Por defecto | Uso |
+|---|---|---|
+| `VITE_API_URL` | `/api/v1` | Base de la API. En producción, `https://api.tudominio.com/api/v1` |
+| `VITE_SITE_URL` | origen actual | URL canónica del sitio: `<link rel=canonical>`, Open Graph y `robots.txt` |
+| `VITE_DEV_API_TARGET` | `http://localhost:4000` | Solo desarrollo: destino del proxy de Vite |
+
+## 2. Estructura
+
+```
+apps/web/src/
+├── main.tsx                 # fuentes, estilos globales y proveedores
+├── app/
+│   ├── router.tsx           # rutas (todas las páginas con React.lazy)
+│   ├── queryClient.ts       # React Query: caché y política de reintentos
+│   ├── RouteError.tsx       # error de ruta (incluye "hay una versión nueva" tras un despliegue)
+│   └── layouts/             # PublicLayout (cabecera, pie, reproductor) y AdminLayout (barra lateral)
+├── styles/                  # tokens.css (diseño) y global.css (reset y utilidades)
+├── components/              # UI genérica: Button, Form, Feedback, Dialog, Toast, Pagination, Page, Icon
+├── lib/                     # api (cliente tipado), format, useForm, seo
+├── features/
+│   ├── auth/session.tsx     # sesión actual, guards de ruta, logout
+│   ├── site/                # ajustes públicos del sitio (nombre, textos, redes)
+│   ├── player/              # reproductor persistente (PlayerProvider, PlayerBar, PlayButton, Waveform, EqBars)
+│   ├── catalog/             # consultas del catálogo, BeatRow/BeatList, BeatCard/BeatGrid, disponibilidad
+│   ├── beat/                # LicenseCard (oferta y condiciones de una licencia)
+│   └── admin/               # consultas del panel, subida de archivos, formularios y piezas del panel
+└── pages/                   # una página por ruta (públicas, auth/, admin/)
+```
+
+Regla: `components/` no sabe nada del negocio; `features/` agrupa lo de un dominio; `pages/` solo compone.
+
+## 3. Rutas
+
+| Ruta | Página | Acceso |
+|---|---|---|
+| `/` | Inicio: hero, destacados, últimos lanzamientos, resumen "sobre", licencias | Público |
+| `/beats` | Catálogo con filtros (en la URL) y paginación | Público |
+| `/beats/:slug` | Ficha del beat: preview con forma de onda, datos, etiquetas, licencias y condiciones | Público |
+| `/licencias` · `/sobre-nosotros` · `/contacto` | Comparativa de licencias · texto del productor · formulario | Público |
+| `/entrar` · `/registro` | Login y registro (aceptan `?next=` interno) | Solo sin sesión |
+| `/recuperar-contrasena` · `/restablecer-contrasena?token=` · `/verificar-email?token=` | Flujos por correo | Público |
+| `/cuenta` | Perfil, contraseña, verificación de correo, cerrar sesión | Cliente |
+| `/admin` … | Resumen, Beats (lista, nuevo, editor), Licencias, Géneros y etiquetas, Mensajes, Usuarios, Correos, Ajustes | Admin |
+
+Las URLs de los correos las genera también la API (`/verificar-email`, `/restablecer-contrasena`,
+`/recuperar-contrasena`, `/admin/mensajes/:id`): si se renombran, hay que cambiarlas en los dos sitios.
+
+Los guards (`RequireAuth`, `RedirectIfAuthenticated`) solo evitan pantallas inútiles: **la autorización real la hace
+la API** en cada endpoint (`/admin/*` exige rol admin a nivel de router). `?next=` solo admite rutas internas
+(`safeNext`) para evitar redirecciones abiertas.
+
+## 4. Datos y estado
+
+- **Estado del servidor con TanStack Query.** Claves: `['session']`, `['site-settings']`, `['catalog', …]`,
+  `['licenses']` y todo lo del panel bajo `['admin', …]` (se borra entero al cerrar sesión). No se reintentan los 4xx.
+- **Estado de la interfaz en la URL** cuando debe poder compartirse o sobrevivir a una recarga: filtros y página del
+  catálogo y de los listados del panel. En el catálogo, cambiar un filtro añade una entrada al historial (el botón
+  atrás lo deshace); escribir en el buscador la reemplaza. Los parámetros se leen con el **mismo esquema Zod que usa
+  la API** (`catalogQuerySchema`); los inválidos se descartan uno a uno en lugar de romper la página.
+- **Cliente HTTP** (`lib/api.ts`): `fetch` con `credentials: 'include'` y la cabecera `X-Requested-With` que exige la
+  protección CSRF de la API. Los errores se convierten en `ApiError` (`status`, `code`, `message`, `requestId`,
+  `fieldErrors` para formularios y `detailMessages` para listas como "qué falta para publicar").
+- **Formularios** (`lib/useForm.ts`): validan en cliente con los esquemas de `@beats/shared` y muestran en el mismo
+  campo los errores que devuelva el servidor. Así las reglas no se duplican.
+- **Importes**: se escriben en formato español y se envían en céntimos (`parseMoneyInput`: `29,99`, `29.99`, `1.299`,
+  `1.299,50`).
+
+## 5. Reproductor persistente
+
+`PlayerProvider` envuelve al router con **un único `<audio>`**: la música sigue al navegar. Expone dos contextos
+separados (estado y acciones / tiempo actual) para que el avance del tiempo no vuelva a renderizar toda la página.
+
+- Solo reproduce la **preview** (`previewUrl`); los originales nunca llegan al navegador sin compra.
+- Cola: la lista desde la que se pulsó play; al terminar pasa al siguiente.
+- Volumen persistido en `localStorage`; integración con Media Session (teclas multimedia y pantalla de bloqueo).
+- Una reproducción se cuenta (`POST /catalog/beats/:id/play`) tras 10 s de escucha real.
+- Accesible: botones con `aria-label` y `aria-pressed`, progreso y volumen como `input[type=range]`, forma de onda
+  manejable con flechas.
+
+## 6. Panel de administración
+
+- **Beats:** lista con estado, preview, disponibilidad, escuchas y ventas. El editor reúne información, licencias y
+  precios por beat, portada y originales, generación de la preview y publicación.
+- **Subidas** (`features/admin/upload.ts`, ADR-0005): ticket a la API → `PUT` directo al bucket con barra de progreso
+  → confirmación. Los archivos se validan antes con las mismas `UPLOAD_RULES` que la API. Las portadas se reducen a
+  1400 px y se convierten a WebP en el navegador antes de subirlas.
+  El bucket debe permitir CORS `PUT` desde el dominio de la web (ver [08](08-servicios-externos.md)).
+- **Preview:** mientras está en `processing` el editor consulta el estado cada 2 s. Sin voice tag configurado, la
+  API responde `NO_VOICE_TAG` y el panel enlaza a Ajustes.
+- **Publicación:** la API calcula lo que falta (`publishProblems`) y el panel lo lista; publicar está deshabilitado
+  hasta que no falte nada. Archivar/eliminar piden confirmación; eliminar solo aparece si el beat no tiene ventas.
+- **Mensajes:** abrir uno sin leer lo marca como leído; "Responder" abre el cliente de correo (`mailto:`).
+- **Resumen:** ingresos, clientes, beats y mensajes; gráfico de reproducciones de 30 días (una sola serie, sin
+  leyenda, tooltip por barra y tabla equivalente para lectores de pantalla) y los más escuchados.
+
+## 7. Diseño
+
+CSS Modules + tokens (ADR-0004). Tema oscuro cálido, un único acento ámbar para estado activo y llamadas a la
+acción, Space Grotesk para la interfaz y JetBrains Mono para datos técnicos (BPM, tonalidad, tiempos, precios).
+Fuentes autoalojadas con `@fontsource-variable` (sin peticiones a terceros). Diseño responsive desde 360 px: en
+móvil los filtros del catálogo se pliegan y la navegación pasa a un menú.
+
+Accesibilidad: enlace "Saltar al contenido", foco visible, etiquetas asociadas a cada campo, errores con
+`aria-describedby`/`role=alert`, diálogos nativos `<dialog>` (foco atrapado y Escape), avisos con `aria-live`.
+
+## 8. SEO (ADR-0009)
+
+- Cada página declara su `<title>`, descripción, canonical y Open Graph con `<Seo>` (React 19 los sube al `<head>`).
+  Las páginas privadas llevan `noindex`.
+- La ficha del beat incluye JSON-LD `Product` con `AggregateOffer` (precio mínimo y máximo, disponibilidad).
+- `robots.txt` se genera en el build (bloquea `/admin` y `/cuenta` y apunta al sitemap).
+- `sitemap.xml` lo sirve **la API** (conoce los beats publicados). En producción, el hosting del frontend debe
+  reescribir `https://tudominio.com/sitemap.xml` → `https://api.tudominio.com/sitemap.xml` (en desarrollo lo hace el
+  proxy de Vite).
+- El prerender de las rutas públicas (D-19) se implementa en la Fase 5.
+
+## 9. Lo que llega en la Fase 4
+
+Para no dejar botones sin función ni simular pagos, la Fase 3 **no** muestra botones de compra: la ficha del beat
+presenta las licencias, precios y condiciones, y la compra se activa cuando exista el checkout real. Pendiente:
+carrito, checkout con Stripe, páginas de éxito/cancelación, "Mis compras" y descargas en `/cuenta`, y ventas en el
+panel.
+
+## 10. Pruebas y verificación
+
+`npm test` (32 pruebas): formateadores (incluido el análisis de importes en formato español), cliente de la API
+(cabeceras, 204, errores y fallos de red), `useForm` (validación compartida, errores del servidor) y validación de
+subidas.
+
+La Fase 3 se verificó además en un navegador real (Chromium + Playwright, fuera del repositorio) contra la API
+compilada con una base de datos desechable: navegación pública, reproducción continua al cambiar de página, filtros
+en la URL y botón atrás, contacto, registro, cuenta, bloqueo del panel a clientes, login de admin, ajustes reflejados
+en la web, etiquetas, mensajes, precios y errores de publicación, en escritorio y móvil, sin errores en consola.
+Las pruebas E2E automatizadas dentro del repositorio son de la Fase 5.
+
+## 11. Despliegue (resumen; detalle en la Fase 5)
+
+`npm run build -w @beats/web` genera una SPA estática en `apps/web/dist`. El hosting debe:
+1. Servir `index.html` para cualquier ruta desconocida (fallback de SPA).
+2. Reescribir `/sitemap.xml` hacia la API.
+3. Cachear `assets/*` para siempre (llevan hash) e `index.html` sin caché.
+4. Enviar cabeceras de seguridad (CSP, HSTS…), que se definirán con el despliegue.

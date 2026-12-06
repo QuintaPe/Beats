@@ -1,0 +1,170 @@
+.list {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--c-border);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-2);
+  border-bottom: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.row:hover,
+.current {
+  background: var(--c-bg-raised);
+}
+
+.index {
+  width: 2ch;
+  text-align: right;
+  font-size: var(--fs-xs);
+  color: var(--c-text-faint);
+  display: none;
+}
+
+.cover {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-sm);
+  background: var(--c-surface-2);
+  overflow: hidden;
+  position: relative;
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coverButton {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.info {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* El enlace cubre toda la fila; los botones quedan por encima. */
+.title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.title:focus-visible {
+  box-shadow: none;
+}
+
+.row:has(.title:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.current .title {
+  color: var(--c-accent);
+}
+
+.specs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+  gap: var(--s-1) var(--s-3);
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+.tags {
+  display: none;
+  gap: var(--s-1);
+  flex-wrap: wrap;
+}
+
+.tag {
+  position: relative;
+  z-index: 1;
+  padding: 2px var(--s-2);
+  border-radius: var(--r-full);
+  background: var(--c-surface-2);
+  font-size: var(--fs-2xs);
+  color: var(--c-text-muted);
+}
+
+.tag:hover {
+  color: var(--c-text);
+}
+
+.end {
+  display: grid;
+  justify-items: end;
+  gap: var(--s-1);
+}
+
+.price {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.from {
+  font-size: var(--fs-2xs);
+  color: var(--c-text-muted);
+  font-weight: 400;
+  margin-right: 4px;
+}
+
+.duration {
+  font-size: var(--fs-xs);
+  color: var(--c-text-faint);
+}
+
+/* En móvil solo el precio: el título necesita el ancho. */
+@media (max-width: 759px) {
+  .fromLabel,
+  .duration {
+    display: none;
+  }
+}
+
+@media (min-width: 760px) {
+  .row {
+    grid-template-columns: 2.5ch 56px minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    gap: var(--s-4);
+    padding-inline: var(--s-3);
+  }
+
+  .index {
+    display: block;
+  }
+
+  .tags {
+    display: flex;
+  }
+}

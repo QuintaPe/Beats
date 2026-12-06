@@ -1,4 +1,4 @@
-import type { FileType, LicenseDTO, LicenseInput } from '@beats/shared';
+import { FILE_TYPES, type FileType, type LicenseDTO, type LicenseInput } from '@beats/shared';
 import { bool, first, rows, toInt, type Executor } from '../../db/client.js';
 import { nowIso } from '../../lib/time.js';
 
@@ -22,7 +22,9 @@ export interface LicenseRow {
 const SELECT = `SELECT l.*, (SELECT GROUP_CONCAT(file_type) FROM license_file_types f WHERE f.license_id = l.id) AS file_types
                 FROM licenses l`;
 
-export const parseFileTypes = (s: string | null): FileType[] => (s ? (s.split(',') as FileType[]).sort() : []);
+/** Tipos de archivo en el orden canónico de FILE_TYPES (MP3 · WAV · Stems), no alfabético. */
+export const parseFileTypes = (s: string | null): FileType[] =>
+  s ? (s.split(',') as FileType[]).sort((a, b) => FILE_TYPES.indexOf(a) - FILE_TYPES.indexOf(b)) : [];
 
 export const toLicenseDTO = (l: LicenseRow): LicenseDTO => ({
   id: l.id,

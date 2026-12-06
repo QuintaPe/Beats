@@ -37,7 +37,7 @@ que se aplicará si no se indica otra cosa. Al cerrarse, se anota la respuesta y
 | D-16 | Idioma(s) de la web | Solo español, textos centralizados para facilitar i18n futura | ✅ Propuesta por defecto (2026-12-06) |
 | D-17 | Nombre artístico/marca, logo, colores de marca, fuentes | Se definen en tokens; se necesita nombre y logo | ✅ Propuesta por defecto (2026-12-06) |
 | D-18 | Contenido de "Sobre nosotros": ¿texto fijo o editable desde el panel? | Editable desde el panel (`site_settings`) | ✅ Propuesta por defecto (2026-12-06) |
-| D-19 | SEO: ¿basta SPA con metadatos o se necesita prerender (previsualizaciones en redes)? | SPA + prerender de rutas públicas | ✅ Propuesta por defecto (2026-12-06) |
+| D-19 | SEO: ¿basta SPA con metadatos o se necesita prerender (previsualizaciones en redes)? | SPA + prerender de rutas públicas | ✅ Propuesta por defecto (2026-12-06). Metadatos, JSON-LD y sitemap en la Fase 3; prerender en la Fase 5 (ADR-0009) |
 | D-20 | ¿Verificación de email obligatoria para comprar? | No obligatoria para comprar; sí se envía el correo | ✅ Propuesta por defecto (2026-12-06) |
 | D-21 | ¿Forma de onda en el reproductor? (requiere calcular picos al subir el preview) | Sí, calculada en el servidor al procesar el preview | ✅ Propuesta por defecto (2026-12-06) |
 | D-22 | Requisitos legales: aviso legal, privacidad, cookies, términos de venta | Páginas estáticas con textos que proporcione el cliente | ✅ Propuesta por defecto (2026-12-06) |

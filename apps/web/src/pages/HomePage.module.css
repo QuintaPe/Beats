@@ -1,0 +1,107 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(var(--s-16), 12vw, 9rem) clamp(var(--s-12), 8vw, var(--s-20));
+  border-bottom: 1px solid var(--c-border);
+}
+
+.heroInner {
+  position: relative;
+  display: grid;
+  gap: var(--s-6);
+  max-width: 880px;
+}
+
+.heroTitle {
+  font-size: var(--fs-display);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.heroTitle em {
+  font-style: normal;
+  color: var(--c-accent);
+}
+
+.heroLead {
+  max-width: 54ch;
+  font-size: var(--fs-lg);
+  color: var(--c-text-muted);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-6);
+  margin-top: var(--s-4);
+}
+
+/* Onda decorativa: barras de un espectro detrás del hero */
+.spectrum {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 55%;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding-inline: var(--gutter);
+  opacity: 0.16;
+  pointer-events: none;
+  mask-image: linear-gradient(to top, black 10%, transparent);
+}
+
+.spectrum span {
+  flex: 1;
+  background: var(--c-accent);
+  border-radius: 2px 2px 0 0;
+}
+
+.aboutGrid {
+  display: grid;
+  gap: var(--s-8);
+  align-items: start;
+}
+
+.licenseStrip {
+  display: grid;
+  gap: var(--s-6);
+  align-items: center;
+}
+
+.licenseList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  list-style: none;
+  padding: 0;
+}
+
+.licenseItem {
+  display: grid;
+  gap: 2px;
+  min-width: 150px;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-md);
+  background: var(--c-bg-raised);
+}
+
+.licenseItem strong {
+  font-size: var(--fs-sm);
+}
+
+@media (min-width: 900px) {
+  .aboutGrid {
+    grid-template-columns: 1fr 1.4fr;
+  }
+
+  .licenseStrip {
+    grid-template-columns: 1fr auto;
+  }
+}

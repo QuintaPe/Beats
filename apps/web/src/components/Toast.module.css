@@ -1,0 +1,44 @@
+.region {
+  position: fixed;
+  right: var(--s-4);
+  bottom: calc(var(--player-h) + var(--s-4));
+  z-index: 60;
+  display: grid;
+  gap: var(--s-2);
+  width: min(100% - 2rem, 380px);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  padding: var(--s-3) var(--s-4);
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border-strong);
+  border-left: 3px solid var(--c-success);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-sm);
+  pointer-events: auto;
+  animation: enter var(--t-base) var(--ease);
+}
+
+.error {
+  border-left-color: var(--c-danger);
+}
+
+.message {
+  flex: 1;
+}
+
+.close {
+  color: var(--c-text-muted);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

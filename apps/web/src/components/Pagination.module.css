@@ -1,0 +1,12 @@
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-4);
+  padding-block: var(--s-8);
+}
+
+.info {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
