@@ -32,7 +32,7 @@ packages/shared   Esquemas Zod, constantes y tipos compartidos por API y web
 apps/api          API REST (Express + Turso)
 apps/web          Frontend (React + Vite): web pública, área del cliente y panel
 e2e/              Pruebas E2E (Playwright)
-deploy/           Producción: unidad systemd, Caddyfile y script de despliegue de la API
+deploy/           Producción: configuración de Nginx de la API (PM2: ecosystem.config.cjs en la raíz)
 docs/             Documentación y decisiones de arquitectura
 ```
 
@@ -63,14 +63,14 @@ docs/             Documentación y decisiones de arquitectura
 | [09 — Plan de fases](docs/09-plan-de-fases.md) | Plan de trabajo por fases y progreso |
 | [10 — Backend](docs/10-backend.md) | Guía del backend: puesta en marcha, estructura, convenciones, pruebas |
 | [11 — Frontend](docs/11-frontend.md) | Guía del frontend: rutas, datos, reproductor, panel, SEO, pruebas |
-| [12 — Despliegue](docs/12-despliegue.md) | Producción: Turso, R2, VPS (systemd + Caddy), Stripe, Vercel, operación |
+| [12 — Despliegue](docs/12-despliegue.md) | Producción: Turso, R2, VPS (PM2 + Nginx), Stripe, Vercel, operación |
 | [13 — Pruebas](docs/13-pruebas.md) | Unitarias, integración y E2E; `npm run ci` |
 | [ADR](docs/adr/) | Registro de decisiones arquitectónicas |
 
 ## Instalación y despliegue
 
-Web en Vercel y API en un VPS propio con systemd y Caddy: guía completa en [docs/12-despliegue.md](docs/12-despliegue.md)
-(archivos en [`deploy/`](deploy/)).
+Web en Vercel y API en el VPS con PM2 y Nginx: guía completa en [docs/12-despliegue.md](docs/12-despliegue.md)
+([`ecosystem.config.cjs`](ecosystem.config.cjs) y [`deploy/`](deploy/)).
 
 ## Pruebas
 

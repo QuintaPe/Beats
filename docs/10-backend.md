@@ -31,8 +31,8 @@ origen del frontend para las subidas directas del panel.
 | `npm run db:migrate` | Migraciones pendientes (usa `apps/api/.env`) |
 | `npm run create-admin -- --email … --name …` | Crea/promueve un administrador (pide la contraseña sin mostrarla, o `ADMIN_PASSWORD`) |
 
-El servidor **se niega a arrancar** si hay migraciones pendientes o falta alguna variable de entorno, con un mensaje
-que indica cuál.
+Al arrancar, el servidor **aplica las migraciones pendientes** (D-33) y **se niega a arrancar** si falta alguna variable
+de entorno o una migración ya aplicada fue modificada, con un mensaje que indica cuál.
 
 ## 2. Estructura
 
@@ -156,9 +156,9 @@ Flujo completo en [05](05-compras-y-licencias.md). Piezas:
 
 ## 5. Producción
 
-API en un VPS con systemd y Caddy (ADR-0011): `HOST=127.0.0.1`, `TRUST_PROXY=1`, secretos en `/etc/beats/api.env`,
-despliegue con `deploy/deploy.sh` (compila, prueba, migra, reinicia y vuelve atrás si `/health` no responde) y
-administrador con `npm run create-admin:prod`. Guía completa en [12](12-despliegue.md).
+API en el VPS con PM2 y Nginx (ADR-0011): proceso `beats` definido en `ecosystem.config.cjs`, `HOST=127.0.0.1`,
+`PORT=4001`, `TRUST_PROXY=1`, secretos en `apps/api/.env`, despliegue con el `deploy.sh` común del VPS y administrador
+con `npm run create-admin:prod`. Guía completa en [12](12-despliegue.md).
 
 ## 6. Pruebas
 

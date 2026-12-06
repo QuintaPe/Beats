@@ -10,7 +10,7 @@
 | SMTP | Correos transaccionales | Brevo / Postmark / SES | Mailpit o Ethereal (captura de correos sin enviarlos) |
 | ffmpeg | Generación de previews y forma de onda | Binario en el servidor | Instalado localmente |
 | Hosting web | SPA estática + middleware en el edge | **Vercel** (D-32) | `vite dev` |
-| Hosting API | Proceso Node persistente | **VPS propio** con systemd y Caddy (D-29) | `tsx watch` |
+| Hosting API | Proceso Node persistente | **VPS propio** con PM2 y Nginx (D-29) | `tsx watch` |
 
 ## Variables de entorno
 
@@ -26,7 +26,7 @@ en `apps/api/src/config/env.ts` (si falta una variable obligatoria, el proceso n
 | `RATE_LIMIT` | No | `on`/`off`; `off` está prohibido en producción |
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Sí / remoto | `libsql://…` en producción, `file:./data/dev.db` en local |
 | `APP_SECRET` | Sí | ≥ 32 caracteres. Se derivan subclaves HMAC por propósito (hash de IP, enlaces de descarga) |
-| `HOST` | No | Interfaz de escucha (`0.0.0.0`). En el VPS, `127.0.0.1`: solo Caddy llega a la API |
+| `HOST` | No | Interfaz de escucha (`0.0.0.0`). En el VPS, `127.0.0.1` (y `PORT=4001`): solo Nginx llega a la API |
 | `SESSION_COOKIE_NAME`, `COOKIE_DOMAIN` | No | Cookie de sesión. `COOKIE_DOMAIN` puede quedar vacío (cookie del host de la API): la web solo habla con la API. Lo imprescindible es que web y API compartan dominio raíz |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Sí | Credenciales R2/S3 |
 | `S3_BUCKET_PUBLIC`, `S3_BUCKET_PRIVATE`, `PUBLIC_ASSETS_URL` | Sí | Buckets y URL pública (CDN) del bucket público |

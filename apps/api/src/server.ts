@@ -2,7 +2,7 @@ import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import type { AppContext } from './context.js';
 import { createDb } from './db/client.js';
-import { getMigrationStatus } from './db/migrator.js';
+import { runMigrations } from './db/migrator.js';
 import { startJobs } from './jobs/scheduler.js';
 import { createLogger } from './lib/logger.js';
 import { authRepository } from './modules/auth/auth.repository.js';
@@ -19,10 +19,10 @@ async function main() {
   const logger = createLogger(config.logLevel);
   const db = createDb(config.db);
 
-  const { pending } = await getMigrationStatus(db.client);
-  if (pending.length) {
-    throw new Error(`Hay migraciones pendientes (${pending.map((m) => m.version).join(', ')}). Ejecuta: npm run db:migrate`);
-  }
+  // Migraciones pendientes al arrancar (D-33): una sola instancia y migraciones aditivas, así que cada despliegue deja
+  // la BD al día sin pasos manuales. Si una migración ya aplicada fue modificada (checksum), no arranca.
+  const applied = await runMigrations(db.client);
+  if (applied.length) logger.info({ applied }, 'Migraciones aplicadas');
 
   const transport = createSmtpTransport(config.mail);
   const ctx: AppContext = {

@@ -1,11 +1,11 @@
 # 12 — Despliegue en producción
 
-Guía paso a paso para poner la plataforma en marcha y mantenerla. Decisiones: [ADR-0011](adr/0011-despliegue-vps-systemd-caddy.md)
+Guía paso a paso para poner la plataforma en marcha y mantenerla. Decisiones: [ADR-0011](adr/0011-despliegue-vps-pm2-nginx.md)
 (API en VPS) y [ADR-0012](adr/0012-metadatos-seo-en-el-edge.md) (web en Vercel con metadatos en el edge).
 
 ```
-                    tudominio.com (Vercel)                       api.tudominio.com (VPS)
-Navegador ──────▶  SPA + middleware (SEO, CSP) ──── fetch ────▶  Caddy (HTTPS) ─▶ Node API (127.0.0.1:4000)
+        beats.alejandroquintana.dev (Vercel)            api.beats.alejandroquintana.dev (VPS)
+Navegador ──────▶  SPA + middleware (SEO, CSP) ──── fetch ────▶  Nginx (HTTPS) ─▶ PM2: API (127.0.0.1:4001)
     │                                                                 │   │   │
     │ portadas y previews                                             │   │   └─▶ Stripe (pagos, webhooks)
     └────────────▶ CDN del bucket público (R2)  ◀── subidas ──────────┘   └─────▶ SMTP (Nodemailer)
@@ -16,8 +16,9 @@ Navegador ──────▶  SPA + middleware (SEO, CSP) ──── fetch 
 
 | Servicio | Qué hace falta |
 |---|---|
-| Dominio | `tudominio.com` (web) y `api.tudominio.com` (API). **Deben compartir dominio raíz**: la cookie de sesión es `SameSite=Lax` y solo viaja entre sitios del mismo dominio. La web en `*.vercel.app` con la API en otro dominio **no** funciona para iniciar sesión |
-| VPS | Debian 12 / Ubuntu 24.04, 1 vCPU y 1 GB de RAM bastan (ffmpeg es el pico). IP fija |
+| Dominio | `beats.alejandroquintana.dev` (web, Vercel) y `api.beats.alejandroquintana.dev` (API, registro A → `217.154.191.156`). **Deben compartir dominio raíz**: la cookie de sesión es `SameSite=Lax` y solo viaja entre sitios del mismo dominio. La web en `*.vercel.app` con la API en otro dominio **no** funciona para iniciar sesión |
+| VPS | El del cliente: AlmaLinux 10 con Node 22, PM2, Nginx + Certbot y ffmpeg ✅ |
+| GitHub | Repositorio (privado) desde el que despliegan Vercel y el VPS |
 | Turso | Base de datos y token de acceso ([08](08-servicios-externos.md)) |
 | Cloudflare R2 (o S3) | Dos buckets (público con dominio propio de CDN, privado) y una clave de acceso |
 | SMTP | Proveedor transaccional con SPF, DKIM y DMARC configurados para el dominio de `MAIL_FROM` |
@@ -32,121 +33,119 @@ turso db show beats-prod --url              # → TURSO_DATABASE_URL
 turso db tokens create beats-prod           # → TURSO_AUTH_TOKEN
 ```
 
-Las migraciones se aplican desde el VPS en cada despliegue (paso 4), no hace falta hacerlo a mano.
+Las migraciones las aplica la API al arrancar (D-33): no hace falta hacerlo a mano.
 
 **Copias de seguridad.** Turso guarda historial para restaurar a un momento anterior (la ventana depende del plan:
 compruébala en el panel). Además, una copia diaria propia fuera de Turso, en el VPS o en otro equipo:
 
 ```bash
-# /etc/cron.daily/beats-db-backup (root, 700). Requiere el CLI de turso autenticado para ese usuario.
+# ~/bin/beats-db-backup (700) + `crontab -e`: 30 3 * * * ~/bin/beats-db-backup. Requiere el CLI de turso autenticado.
 #!/bin/sh
 set -e
-dir=/var/backups/beats; mkdir -p "$dir"
+dir=$HOME/backups/beats; mkdir -p "$dir"
 turso db shell beats-prod .dump | gzip > "$dir/beats-$(date +%F).sql.gz"
 find "$dir" -name 'beats-*.sql.gz' -mtime +30 -delete
 ```
 
 Restaurar en una BD nueva: `turso db create beats-restore` y `gunzip -c copia.sql.gz | turso db shell beats-restore`;
-después se cambia `TURSO_DATABASE_URL` y se reinicia la API. **Prueba la restauración una vez** antes de necesitarla.
+después se cambia `TURSO_DATABASE_URL` y `pm2 restart beats`. **Prueba la restauración una vez** antes de necesitarla.
 
 Los archivos de audio no están en la BD: viven en los buckets. Activa el versionado o una réplica del bucket privado
 si el proveedor lo ofrece (son los originales que se venden).
 
 ## 2. Almacenamiento (R2)
 
-1. Bucket público con dominio de CDN (p. ej. `cdn.tudominio.com`) → `PUBLIC_ASSETS_URL` y `VITE_ASSETS_URL`.
+1. Bucket público con dominio de CDN (p. ej. `cdn.beats.alejandroquintana.dev`) → `PUBLIC_ASSETS_URL` y `VITE_ASSETS_URL`.
 2. Bucket privado, sin acceso público.
-3. CORS de ambos buckets: `PUT` desde `https://tudominio.com` con cabecera `Content-Type` (subidas del panel);
+3. CORS de ambos buckets: `PUT` desde `https://beats.alejandroquintana.dev` con cabecera `Content-Type` (subidas del panel);
    el público, además, `GET` ([08](08-servicios-externos.md#cors-del-bucket)).
 4. Clave con permiso de lectura/escritura solo sobre esos dos buckets.
 
 ## 3. Servidor (VPS)
 
-Una sola vez, como root:
+El VPS del cliente (`deploy@217.154.191.156`, AlmaLinux 10) ya tiene Node 22, PM2 con arranque automático
+(`pm2 startup`), Nginx + Certbot y el despliegue común `~/bin/deploy.sh`; las demás apps viven en `~/apps/<nombre>`.
+Beats se integra igual ([ADR-0011](adr/0011-despliegue-vps-pm2-nginx.md)).
+
+**ffmpeg** ✅ instalado (2026-12-06, ffmpeg 7.1.5 desde RPM Fusion free con el repositorio CRB habilitado):
 
 ```bash
-# Sistema al día, actualizaciones de seguridad automáticas y cortafuegos
-apt update && apt upgrade -y
-apt install -y unattended-upgrades ufw git curl ffmpeg debian-keyring debian-archive-keyring apt-transport-https
-ufw default deny incoming && ufw allow OpenSSH && ufw allow 80,443/tcp && ufw enable
-# SSH solo con clave: PasswordAuthentication no y PermitRootLogin prohibit-password en /etc/ssh/sshd_config
-
-# Node.js 22 LTS (NodeSource) y Caddy (repositorio oficial)
-curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt install -y nodejs
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
-apt update && apt install -y caddy
-
-# Usuario sin privilegios y código
-useradd --system --create-home --home-dir /srv/beats --shell /bin/bash beats
-sudo -u beats git clone <url-del-repositorio> /srv/beats
-
-# Configuración y secretos
-install -d -m 750 -o root -g beats /etc/beats
-install -m 640 -o root -g beats /srv/beats/apps/api/.env.example /etc/beats/api.env
-nano /etc/beats/api.env      # ver tabla siguiente
-
-# Permiso para reiniciar el servicio desde el script de despliegue
-echo 'beats ALL=(root) NOPASSWD: /usr/bin/systemctl restart beats-api, /usr/bin/systemctl is-active beats-api' > /etc/sudoers.d/beats
-chmod 440 /etc/sudoers.d/beats
-
-# Servicio y proxy
-cp /srv/beats/deploy/beats-api.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable beats-api
-cp /srv/beats/deploy/Caddyfile /etc/caddy/Caddyfile   # cambia api.tudominio.com por el dominio real
+sudo dnf config-manager --set-enabled crb
+sudo dnf install -y https://mirrors.rpmfusion.org/free/el/rpmfusion-free-release-10.noarch.rpm
+sudo dnf install -y ffmpeg
 ```
 
-El DNS de `api.tudominio.com` (registro A/AAAA) debe apuntar al VPS **antes** de recargar Caddy: así obtiene el
-certificado. Después: `systemctl reload caddy`.
+Una sola vez, como `deploy`:
 
-### Variables de producción (`/etc/beats/api.env`)
+```bash
+# 1. Código (el repositorio debe estar en GitHub; si es privado, el VPS necesita una deploy key de solo lectura)
+git clone <url-del-repositorio> ~/apps/beats
 
-Formato `CLAVE=valor`, una por línea y **sin comillas** (lo leen systemd y `node --env-file`). Referencia completa en
-[08](08-servicios-externos.md); lo específico de producción:
+# 2. Configuración y secretos (ver tabla siguiente)
+cp ~/apps/beats/apps/api/.env.example ~/apps/beats/apps/api/.env
+chmod 600 ~/apps/beats/apps/api/.env
+nano ~/apps/beats/apps/api/.env
+
+# 3. Build y primer arranque (las migraciones se aplican solas al arrancar)
+cd ~/apps/beats && npm install && npm run build
+pm2 start ecosystem.config.cjs && pm2 save
+curl -s http://127.0.0.1:4001/health        # → {"status":"ok"}
+
+# 4. Nginx y certificado (el DNS de api.beats.alejandroquintana.dev debe apuntar ya al VPS)
+sudo cp ~/apps/beats/deploy/nginx-beats-api.conf /etc/nginx/conf.d/beats-api.conf
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d api.beats.alejandroquintana.dev --redirect
+
+# 5. Rotación de logs de PM2 (recomendado: hoy no está instalada y los logs de todas las apps crecen sin límite)
+pm2 install pm2-logrotate && pm2 set pm2-logrotate:max_size 10M && pm2 set pm2-logrotate:retain 10
+
+# 6. Primer administrador
+cd ~/apps/beats/apps/api && node --env-file=.env dist/scripts/create-admin.js --email tu@correo.com --name "Tu nombre"
+```
+
+### Variables de producción (`apps/api/.env`)
+
+Referencia completa en [08](08-servicios-externos.md); lo específico de producción:
 
 | Variable | Valor en producción |
 |---|---|
-| `NODE_ENV` | `production` (también lo fija la unidad systemd) |
-| `HOST` / `PORT` | `127.0.0.1` / `4000`: solo Caddy llega a la API |
-| `APP_URL` / `API_URL` | `https://tudominio.com` / `https://api.tudominio.com` |
-| `TRUST_PROXY` | `1` (Caddy) |
+| `NODE_ENV` | `production` (también lo fija `ecosystem.config.cjs`) |
+| `HOST` / `PORT` | `127.0.0.1` / `4001` (el 4000 lo usa `panel`): solo Nginx llega a la API |
+| `APP_URL` / `API_URL` | `https://beats.alejandroquintana.dev` / `https://api.beats.alejandroquintana.dev` |
+| `TRUST_PROXY` | `1` (Nginx) |
 | `COOKIE_DOMAIN` | vacío (cookie del host de la API; basta con que web y API compartan dominio raíz) |
 | `APP_SECRET` | 32+ bytes aleatorios: `openssl rand -base64 48`. Rotarlo invalida sesiones y enlaces de descarga enviados |
 | `RATE_LIMIT` | `on` (en producción no se puede desactivar) |
+| `FFMPEG_PATH` | `ffmpeg` (por defecto) |
 | `STRIPE_SECRET_KEY` | Clave **restringida** *live* (`rk_live_…`) con escritura en Checkout Sessions y Refunds, o la secreta `sk_live_…` |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…` del endpoint del paso 5 |
 | `LOG_LEVEL` | `info` |
 
 Las variables se validan al arrancar: si falta alguna o no es válida, la API no arranca y el motivo aparece en
-`journalctl -u beats-api`.
+`pm2 logs beats`. PM2 deja de reintentar tras 10 fallos seguidos.
 
 ## 4. Desplegar la API
 
-Primer despliegue y siguientes, como `beats`:
+Con el despliegue común del VPS, igual que el resto de apps:
 
 ```bash
-sudo -iu beats
-/srv/beats/deploy/deploy.sh v1.0.0      # etiqueta, rama o commit
+npm run ci                                   # en local, antes de subir: no hay pruebas en el servidor
+git push origin main
+ssh deploy@217.154.191.156 beats             # ~/bin/deploy.sh: git reset, npm install, npm run build, pm2 restart beats
 ```
 
-El script ([deploy/deploy.sh](../deploy/deploy.sh)): descarga la versión, `npm ci`, compila, ejecuta las pruebas de la
-API, aplica las migraciones, reinicia el servicio y comprueba `/health`. Si la API no responde en 20 s, vuelve
-automáticamente a la versión anterior (las migraciones son aditivas, la versión anterior funciona con el esquema nuevo).
+La API aplica al arrancar las migraciones pendientes (D-33). Las migraciones son aditivas, así que si una versión
+falla basta con volver a la anterior: `git revert` del cambio, `git push` y desplegar de nuevo.
 
-Primer administrador (una vez):
-
-```bash
-cd /srv/beats/apps/api && node --env-file=/etc/beats/api.env dist/scripts/create-admin.js --email tu@correo.com --name "Tu nombre"
-```
-
-Comprobación: `curl https://api.tudominio.com/health` → `{"status":"ok"}`.
+Comprobación: `curl https://api.beats.alejandroquintana.dev/health` → `{"status":"ok"}`.
 
 ## 5. Stripe (modo live)
 
 1. Dashboard → Desarrolladores → Webhooks → **Añadir endpoint**:
-   `https://api.tudominio.com/api/v1/payments/webhook/stripe`, con los eventos
+   `https://api.beats.alejandroquintana.dev/api/v1/payments/webhook/stripe`, con los eventos
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`,
    `checkout.session.expired`, `charge.refunded` y `charge.dispute.created`.
-2. Copia el secreto de firma en `STRIPE_WEBHOOK_SECRET` y reinicia: `sudo systemctl restart beats-api`.
+2. Copia el secreto de firma en `STRIPE_WEBHOOK_SECRET` y reinicia: `pm2 restart beats`.
 3. Ajustes → Emails al cliente: activa los **recibos** de pagos y reembolsos (la plataforma no envía facturas propias, D-07).
 4. Datos públicos de la empresa (nombre que ve el cliente en Checkout y en el extracto bancario).
 
@@ -158,17 +157,17 @@ Comprobación: `curl https://api.tudominio.com/health` → `{"status":"ok"}`.
 
    | Variable | Valor |
    |---|---|
-   | `VITE_API_URL` | `https://api.tudominio.com/api/v1` (absoluta: el middleware la usa para pedir los metadatos) |
-   | `VITE_SITE_URL` | `https://tudominio.com` |
+   | `VITE_API_URL` | `https://api.beats.alejandroquintana.dev/api/v1` (absoluta: el middleware la usa para pedir los metadatos) |
+   | `VITE_SITE_URL` | `https://beats.alejandroquintana.dev` |
    | `VITE_ASSETS_URL` | URL del CDN del bucket público (CSP: `img-src`, `media-src`) |
    | `VITE_UPLOAD_ORIGINS` | Endpoints S3 de los dos buckets, separados por espacios (CSP: `connect-src` del panel) |
 
-3. Dominios → añade `tudominio.com` (y `www` redirigiendo a él).
+3. Dominios → añade `beats.alejandroquintana.dev` (registro CNAME que indique Vercel).
 4. Comprueba tras el despliegue:
-   - `curl -sI https://tudominio.com/beats` → cabecera `content-security-policy`.
-   - `curl -s https://tudominio.com/beats/<slug> | grep og:title` → título del beat (metadatos del edge).
-   - `curl -sI https://tudominio.com/no-existe` → `404`.
-   - `https://tudominio.com/sitemap.xml` y `/robots.txt`.
+   - `curl -sI https://beats.alejandroquintana.dev/beats` → cabecera `content-security-policy`.
+   - `curl -s https://beats.alejandroquintana.dev/beats/<slug> | grep og:title` → título del beat (metadatos del edge).
+   - `curl -sI https://beats.alejandroquintana.dev/no-existe` → `404`.
+   - `https://beats.alejandroquintana.dev/sitemap.xml` y `/robots.txt`.
    - La consola del navegador sin errores de CSP al reproducir, comprar y subir un archivo desde el panel.
    - Vista previa al compartir un beat: [opengraph.xyz](https://www.opengraph.xyz) o el depurador de cada red.
 
@@ -197,15 +196,16 @@ Para depurar webhooks en local contra la cuenta de test: `stripe listen --forwar
 
 | Tarea | Cómo |
 |---|---|
-| Logs de la API | `journalctl -u beats-api -f` (JSON; `| npx pino-pretty` para leerlos). Cada error incluye `requestId`, el mismo que ve el usuario |
-| Logs de acceso | `/var/log/caddy/beats-api.log` |
-| Estado | `systemctl status beats-api`; `/health` desde un monitor externo (UptimeRobot, Better Stack…) con aviso por correo |
-| Reiniciar | `sudo systemctl restart beats-api` (parada ordenada: termina correos y previews en curso) |
-| Volver a una versión | `deploy/deploy.sh <etiqueta-anterior>` |
+| Logs de la API | `pm2 logs beats` (JSON; `pm2 logs beats --raw \| npx pino-pretty` para leerlos). Cada error incluye `requestId`, el mismo que ve el usuario |
+| Logs de acceso | `/var/log/nginx/access.log` y `error.log` |
+| Estado | `pm2 status`, `pm2 monit`; `/health` desde un monitor externo (UptimeRobot, Better Stack…) con aviso por correo |
+| Reiniciar | `pm2 restart beats` (parada ordenada: termina correos y previews en curso, hasta 30 s) |
+| Volver a una versión | `git revert` + `git push` + `ssh deploy@217.154.191.156 beats` |
 | Correos fallidos | Panel → Correos (reintento automático con *backoff*; reenvío manual de la entrega desde la venta) |
 | Pagos a revisar | Panel → Ventas, filtro "En revisión" (también llega una alerta por correo) |
-| Actualizar dependencias | `npm outdated` / `npm audit` en desarrollo, `npm run ci` y desplegar una etiqueta nueva |
-| Rotar secretos | SMTP, R2, Stripe y Turso: cambiar en `/etc/beats/api.env` y reiniciar. `APP_SECRET`: cierra todas las sesiones e invalida los enlaces de descarga enviados (las descargas desde la cuenta siguen funcionando) |
+| Memoria | El VPS tiene ~850 MB para todas las apps. PM2 reinicia `beats` si pasa de 300 MB; `free -h` y `pm2 status` para vigilarlo |
+| Actualizar dependencias | `npm outdated` / `npm audit` en desarrollo, `npm run ci` y desplegar |
+| Rotar secretos | SMTP, R2, Stripe y Turso: cambiar en `apps/api/.env` y `pm2 restart beats`. `APP_SECRET`: cierra todas las sesiones e invalida los enlaces de descarga enviados (las descargas desde la cuenta siguen funcionando) |
 
-Un VPS sin estado propio: si se pierde, se recrea con los pasos 3 y 4 y la copia de `/etc/beats/api.env`
-(guárdala cifrada fuera del servidor, p. ej. en un gestor de contraseñas).
+La API no guarda estado en el VPS (BD en Turso, archivos en R2): si el servidor se pierde, se recrea con el paso 3 y una
+copia de `apps/api/.env` (guárdala cifrada fuera del servidor, p. ej. en un gestor de contraseñas).

@@ -38,7 +38,7 @@ Cookie `SameSite=Lax` + verificación de cabecera `Origin` contra la lista blanc
 ## Cabeceras y transporte
 
 - **API:** `helmet` (CSP restrictiva para respuestas JSON, `HSTS`, `X-Content-Type-Options`, `Referrer-Policy`), CORS
-  con lista blanca de orígenes y `credentials: true`. Escucha solo en `127.0.0.1` detrás de Caddy (HTTPS automático,
+  con lista blanca de orígenes y `credentials: true`. Escucha solo en `127.0.0.1` detrás de Nginx (HTTPS con Certbot,
   límite de 1 MB por petición) con `TRUST_PROXY=1` para que el rate limit use la IP real.
 - **Web:** el middleware de Vercel añade a cada página CSP (`script-src 'self'`, sin `eval`; orígenes de imágenes,
   audio y conexiones limitados a la API, el CDN y los buckets de subida; `frame-ancestors 'none'`, `object-src 'none'`),
@@ -117,5 +117,5 @@ Revisión de esta lista contra el código (2026-12-06). Hallazgos y cambios:
 | Cabeceras de la web | 🔧 No había CSP (sin hosting definido). Ahora la envía el middleware de Vercel y se prueba en los E2E; detectó que Vite incrusta fuentes como `data:` (`font-src 'self' data:`) |
 | Exposición de la API | 🔧 Escuchaba en todas las interfaces: nueva variable `HOST` (`127.0.0.1` en el VPS) además del cortafuegos |
 | *Sourcemaps* | 🔧 Se publicaban; ahora solo con `VITE_SOURCEMAP=true` |
-| Proceso de la API | 🔧 Unidad systemd endurecida: usuario sin privilegios, sistema de archivos de solo lectura, sin nuevas capacidades ([deploy/beats-api.service](../deploy/beats-api.service)) |
+| Proceso de la API | ✅ PM2 con el usuario `deploy` (sin root), como el resto de apps del VPS; secretos en `apps/api/.env` con permisos 600 ([ADR-0011](adr/0011-despliegue-vps-pm2-nginx.md)) |
 

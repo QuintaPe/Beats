@@ -57,10 +57,11 @@ que se aplicará si no se indica otra cosa. Al cerrarse, se anota la respuesta y
 | # | Pregunta | Propuesta por defecto | Respuesta |
 |---|---|---|---|
 | D-28 | ¿Integración continua? | GitHub Actions | ✅ **Sin CI por ahora**: un único `npm run ci` local (typecheck, tests, build y E2E) que se ejecuta antes de desplegar |
-| D-29 | ¿Despliegue de la API? | Docker (Render/Fly/VPS) | ✅ **VPS propio con systemd**: Node + ffmpeg, Caddy delante con HTTPS automático ([ADR-0011](adr/0011-despliegue-vps-systemd-caddy.md)). Ajusta D-24 |
+| D-29 | ¿Despliegue de la API? | Docker (Render/Fly/VPS) | ✅ **VPS propio del cliente con PM2**, como sus otras apps: Node + ffmpeg, Nginx + Certbot delante y su `deploy.sh` común ([ADR-0011](adr/0011-despliegue-vps-pm2-nginx.md)). Ajusta D-24 |
 | D-30 | SEO y vistas previas en redes (completa D-19) | Metadatos en el edge | ✅ **Middleware en el edge** que inyecta título, descripción, Open Graph y JSON-LD por ruta pidiendo los datos a la API ([ADR-0012](adr/0012-metadatos-seo-en-el-edge.md)). Sustituye el prerender |
 | D-31 | ¿E2E dentro del repositorio? | Playwright | ✅ **Playwright** (`@playwright/test`, solo desarrollo) |
 | D-32 | ¿Hosting del frontend? | Cloudflare Pages (D-24) | ✅ **Vercel** (indicado por el cliente): Routing Middleware para metadatos, 404 reales y CSP; `vercel.json` para caché y cabeceras fijas |
+| D-33 | ¿Cómo se aplican las migraciones en producción? | Paso del despliegue | ✅ **Al arrancar la API**: el script de despliegue común no tiene paso de migración; seguro con una instancia y migraciones aditivas ([ADR-0011](adr/0011-despliegue-vps-pm2-nginx.md)) |
 
 
 Tomadas al construir la compra, dentro de lo ya decidido. Detalle en [ADR-0010](adr/0010-pasarela-webhooks-y-reglas-de-reserva.md).

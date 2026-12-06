@@ -191,7 +191,7 @@ Dos buckets (o prefijos con políticas distintas) en almacenamiento S3-compatibl
 | Pieza | Opción |
 |---|---|
 | Frontend | **Vercel**: SPA estática + Routing Middleware (metadatos SEO, 404 reales, CSP) — D-32, ADR-0012 |
-| API | **VPS propio** con Node 22+, ffmpeg, systemd y Caddy (HTTPS) — D-29, ADR-0011 |
+| API | **VPS propio** con Node 22+, ffmpeg, PM2 y Nginx + Certbot (HTTPS) — D-29, ADR-0011 |
 | BD | Turso |
 | Archivos | Cloudflare R2 |
 | Correo | Proveedor SMTP transaccional (Brevo, Postmark, Amazon SES, Resend SMTP…) |

@@ -78,7 +78,7 @@ Pendiente de configuración (no de código): claves de Stripe y endpoint de webh
    diferidas, caché inmutable de assets. SEO para redes sociales con metadatos en el edge (ADR-0012, sustituye el prerender).
 4. ✅ Accesibilidad: contraste AA del texto secundario y 3:1 en los controles, foco visible también en alto contraste,
    pruebas automáticas de teclado, etiquetas, `alt` y encabezados.
-5. ✅ Producción: web en Vercel (D-32), API en VPS con systemd y Caddy (D-29, ADR-0011), script de despliegue con
-   vuelta atrás automática y guía completa en [12](12-despliegue.md).
+5. ✅ Producción: web en Vercel (D-32), API en el VPS con PM2 y Nginx como el resto de apps del cliente (D-29,
+   ADR-0011), migraciones al arrancar (D-33), ffmpeg instalado en el VPS y guía completa en [12](12-despliegue.md).
 
 Pendiente de configuración (no de código): dominios, cuentas de los servicios y la prueba de humo de [12 §7](12-despliegue.md#7-prueba-de-humo-en-producción-antes-de-anunciar-la-web).

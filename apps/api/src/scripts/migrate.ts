@@ -1,7 +1,7 @@
 /**
  * Aplica las migraciones pendientes. Solo necesita TURSO_DATABASE_URL (y TURSO_AUTH_TOKEN si es remoto).
  *   npm run db:migrate            (desarrollo, lee .env)
- *   npm run db:migrate:prod       (producción, tras el build)
+ *   npm run db:migrate:prod       (producción; normalmente no hace falta: la API las aplica al arrancar)
  */
 import { createDb } from '../db/client.js';
 import { getMigrationStatus, runMigrations } from '../db/migrator.js';
