@@ -1,4 +1,7 @@
 .list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
   gap: var(--s-3);
 }
@@ -95,6 +98,9 @@
 }
 
 .orderItems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
   gap: var(--s-1);
   font-size: var(--fs-sm);

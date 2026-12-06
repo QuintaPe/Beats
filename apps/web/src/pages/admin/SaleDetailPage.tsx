@@ -176,7 +176,7 @@ export default function SaleDetailPage() {
               {order.payments.length === 0 ? (
                 <p className={a.muted}>No se llegó a crear la sesión de pago.</p>
               ) : (
-                <ul style={{ display: 'grid', gap: 'var(--s-3)' }}>
+                <ul style={{ display: 'grid', gap: 'var(--s-3)', margin: 0, padding: 0, listStyle: 'none' }}>
                   {order.payments.map((p) => (
                     <li key={p.id} style={{ display: 'grid', gap: 'var(--s-1)' }}>
                       <span style={{ display: 'flex', gap: 'var(--s-2)', alignItems: 'center' }}>
@@ -198,7 +198,7 @@ export default function SaleDetailPage() {
               {order.emails.length === 0 ? (
                 <p className={a.muted}>Ninguno.</p>
               ) : (
-                <ul style={{ display: 'grid', gap: 'var(--s-2)' }}>
+                <ul style={{ display: 'grid', gap: 'var(--s-2)', margin: 0, padding: 0, listStyle: 'none' }}>
                   {order.emails.map((e) => (
                     <li key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--s-3)' }}>
                       <span>{EMAIL_LABEL[e.template] ?? e.template}</span>

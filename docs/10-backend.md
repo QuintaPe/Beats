@@ -1,11 +1,12 @@
 # 10 — Guía del backend (`apps/api`)
 
-Estado: **Fase 2 completada** (2026-12-06). Checkout, pagos, emisión de licencias y descargas son de la Fase 4
-(el esquema de BD ya los contempla).
+Estado: **Fase 4 completada** (2026-12-06): catálogo, panel, checkout con Stripe, emisión de licencias, descargas
+protegidas, reembolsos y ventas en el panel.
 
 ## 1. Puesta en marcha en local
 
-Requisitos: Node ≥ 22, ffmpeg en el `PATH`, y un SMTP de desarrollo (recomendado [Mailpit](https://mailpit.axllent.org/):
+Requisitos: Node ≥ 22, ffmpeg en el `PATH`, la [Stripe CLI](https://docs.stripe.com/stripe-cli) para recibir webhooks
+en local (ver [08 §Stripe](08-servicios-externos.md#stripe)) y un SMTP de desarrollo (recomendado [Mailpit](https://mailpit.axllent.org/):
 SMTP en `localhost:1025`, bandeja web en `http://localhost:8025`).
 
 ```bash
@@ -37,16 +38,16 @@ que indica cuál.
 
 ```
 apps/api/
-├── migrations/                 0001_init.sql · 0002_default_catalog_config.sql
+├── migrations/                 0001_init.sql · 0002_default_catalog_config.sql · 0003_checkout.sql
 ├── src/
 │   ├── app.ts                  Ensambla Express (middlewares, routers, errores). Sin listen → testable
 │   ├── server.ts               Arranque: config, BD, servicios, jobs, cierre ordenado (SIGTERM)
-│   ├── context.ts              AppContext: dependencias inyectadas (config, db, logger, storage, mailer, audio)
+│   ├── context.ts              AppContext: dependencias inyectadas (config, db, logger, storage, mailer, audio, payments)
 │   ├── config/env.ts           Variables de entorno validadas con Zod → objeto Config tipado
 │   ├── db/                     client.ts (Executor, tx, helpers) · migrator.ts
 │   ├── lib/                    errors, crypto (uuidv7, tokens, HMAC), password (scrypt), audit, slug, time…
 │   ├── middleware/             auth (sesión/roles/cookies), csrf, rateLimit, errorHandler
-│   ├── services/               storage (S3/R2), mailer (cola), audio (ffmpeg), brand
+│   ├── services/               storage (S3/R2), mailer (cola), audio (ffmpeg), payments (Stripe), brand
 │   ├── emails/                 layout.ts (maquetación) · templates.ts (catálogo tipado de correos)
 │   ├── jobs/scheduler.ts       Tareas periódicas en proceso
 │   ├── modules/
@@ -58,6 +59,10 @@ apps/api/
 │   │   ├── uploads/            subidas prefirmadas y limpieza
 │   │   ├── contact/            formulario y bandeja de mensajes
 │   │   ├── settings/           ajustes del sitio y voice tag
+│   │   ├── checkout/           presupuesto, sesión de pago, reservas, cancelación, caducidad
+│   │   ├── payments/           webhook de Stripe y procesamiento de eventos (venta, caducidad, reembolso, disputa)
+│   │   ├── orders/             pedidos y licencias del cliente; ventas, reembolso y reenvío en el panel
+│   │   ├── downloads/          descargas protegidas, enlaces firmados y contrato PDF
 │   │   └── admin/              usuarios, registro de correos, estadísticas
 │   └── scripts/                migrate.ts · create-admin.ts
 └── test/                       helpers.ts (dobles de S3 y SMTP) + *.test.ts
@@ -92,6 +97,8 @@ apps/api/
   checksum y aborta). Ejecutar `npm run db:migrate`.
 - **Un correo:** declarar sus datos en `EmailTemplates` y su render en `templates` (`src/emails/templates.ts`).
   Enviar con `ctx.mailer.queue('nombre', destinatario, datos)`: el compilador comprueba que los datos encajan.
+  Si el correo depende de una transacción (p. ej. una venta), usar `mailer.enqueue(tx, …)` dentro y
+  `mailer.send(ids)` después del commit: si la transacción se revierte, el correo no existe.
 - **Un endpoint de admin:** montarlo bajo el router `admin` de `app.ts`; hereda `requireAuth` + `requireRole('admin')`.
 
 ## 4. Piezas clave
@@ -135,12 +142,23 @@ devuelve `publishProblems` para mostrarlos en el panel.
 | Reintentos de correo | 30 s |
 | Limpieza de sesiones y tokens caducados | 1 h |
 | Limpieza de subidas abandonadas (> 24 h en `pending`) | 6 h |
+| Caducidad de pedidos pendientes y liberación de reservas (`orders-expiry`) | 1 min |
+
+### Compra (ADR-0006, ADR-0010)
+Flujo completo en [05](05-compras-y-licencias.md). Piezas:
+- `checkout.service.ts` — `priceItems` (única validación de líneas, usada por el presupuesto, por el checkout y como
+  detalle del 409), `createSession` (idempotencia, cancelación del checkout anterior, reserva atómica, sesión de Stripe
+  fuera de la transacción), `cancel`, `releaseBeat`.
+- `payments.service.ts` — `handle(event)`: registro idempotente en `payment_events`, una transacción por evento,
+  revalidación del pago, emisión de licencias, encolado de correos; reembolso automático tras el commit si no cuadra.
+- `services/payments.ts` — interfaz `PaymentGateway` e implementación con Stripe; `mapStripeEvent` traduce los eventos.
+- `downloads.ts` — tokens HMAC `grantId.kind.expira.firma`, comprobación de licencia, registro y 302; contrato PDF.
 
 ## 5. Pruebas
 
-`npm test` ejecuta 59 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
-S3 en memoria y un transporte SMTP que captura los mensajes. La generación de previews usa **ffmpeg real** (se omite si
-no está instalado).
+`npm test` ejecuta 86 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
+S3 en memoria, un transporte SMTP que captura los mensajes y un doble de la pasarela que firma y verifica los webhooks
+con la librería real de Stripe. La generación de previews usa **ffmpeg real** (se omite si no está instalado).
 
 | Archivo | Cubre |
 |---|---|
@@ -148,10 +166,4 @@ no está instalado).
 | `auth.test.ts` | Registro, login, logout, verificación, recuperación (un solo uso, último token), cambio de contraseña, RBAC, CSRF, CORS, formato de errores, helmet, rate limit |
 | `beats.test.ts` | Subidas (validación, buckets, verificación), CRUD de beats, reglas de publicación, pipeline de preview, catálogo (filtros, orden, escape), reproducciones, precios por beat, licencias desactivadas, exclusiva vendida, archivado y borrado |
 | `contact.test.ts` | Contacto (avisos, Reply-To, honeypot, validación), bandeja de mensajes, cola de correo (backoff, fallos, reenvío, sin duplicados), ajustes del sitio |
-
-## 6. Pendiente para la Fase 4
-
-- Módulos `checkout`, `payments` (webhook de Stripe montado antes de `express.json()` en `app.ts`), `orders`, `downloads`.
-- Job de liberación de reservas caducadas y `POST /admin/beats/:id/release-reservation`.
-- Endpoints de ventas en el panel (`/admin/orders`).
-- Variables `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` en `config/env.ts`.
+| `checkout.test.ts` | Presupuesto, compra completa por webhook (licencias, contadores, correos, descargas, enlaces del correo, PDF), webhook duplicado y firma falsa, idempotencia, licencia ya comprada, fallo de Stripe, **dos checkouts simultáneos de la misma exclusiva**, bloqueo durante la reserva (D-08), exclusiva con pagos pendientes ajenos, un checkout por cliente, venta exclusiva y licencias previas (D-09), caducidad (job y webhook), liberación manual, importe que no cuadra, pago duplicado, pago tardío, reembolso y disputa, volver a poner a la venta, tokens alterados o caducados, panel de ventas e historial |

@@ -41,6 +41,11 @@ export function LicensesList() {
             </div>
             {g.status === 'active' ? (
               <div className={s.downloads}>
+                {g.files.length === 0 && (
+                  <p className={s.small}>
+                    Los archivos de esta licencia no están disponibles ahora mismo. <Link to="/contacto">Escríbenos</Link> y te los enviamos.
+                  </p>
+                )}
                 {g.files.map((f) => (
                   <ButtonAnchor key={f.fileType} href={downloadUrl(g.id, f.fileType)} size="sm" icon="download">
                     {f.label} <span className={s.size}>{formatBytes(f.sizeBytes)}</span>

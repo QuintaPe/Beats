@@ -50,7 +50,7 @@ orígenes y `credentials: true`, `trust proxy` configurado según el hosting par
 | Contacto | 3 / hora / IP + honeypot |
 | Reproducciones | 1 / beat / IP / 10 min (el exceso se ignora sin error) |
 | Panel de administración | 600 / 5 min / IP |
-| Descargas (Fase 4) | 30 / hora / IP |
+| Descargas | 30 / hora / IP |
 
 En memoria para una sola instancia; si se escala a varias, almacén compartido (documentado como evolución).
 
@@ -64,9 +64,18 @@ En memoria para una sola instancia; si se escala a varias, almacén compartido (
 
 ## Pagos
 
-- Webhook con verificación de firma sobre el cuerpo *raw*.
-- Importes calculados en servidor; verificación de importe y moneda al recibir el webhook.
+- Webhook con verificación de firma (`Stripe-Signature`, tolerancia de 5 min contra *replay*) sobre el cuerpo *raw*;
+  montado antes de `express.json()` y fuera del router con CSRF y sesión. Firma ausente o inválida → 400.
+- Solo el webhook concede licencias; la redirección de éxito del navegador no tiene efecto.
+- Importes calculados en servidor; al recibir el pago se revalidan importe, moneda, disponibilidad y licencias ya
+  compradas. Si algo no cuadra: `needs_review` + reembolso automático + alerta, nunca una entrega incorrecta.
+- Idempotencia en las tres direcciones (navegador → API, API → Stripe, Stripe → API); ver [05](05-compras-y-licencias.md).
 - Claves de la pasarela solo en el backend; el frontend no necesita ninguna (redirección a Checkout).
+- Acceso a pedidos y licencias siempre filtrado por el usuario de la sesión; uno ajeno responde 404 (no revela que existe).
+- Enlaces de descarga del correo: token HMAC (subclave `download` de `APP_SECRET`) que fija licencia, tipo de archivo y
+  caducidad; no se puede alterar ninguna parte. Rotar `APP_SECRET` invalida los enlaces enviados (las descargas desde la
+  cuenta siguen funcionando).
+- Una licencia anulada (reembolso o disputa) bloquea al instante las descargas, por sesión y por enlace.
 
 ## Secretos y configuración
 

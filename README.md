@@ -3,23 +3,25 @@
 Plataforma web para publicar, escuchar y vender instrumentales (beats) con un sistema de licencias
 (incluida la exclusiva), pagos reales, descargas protegidas y panel de administración.
 
-> **Estado actual:** Fase 3 (frontend) completada. Siguiente: Fase 4 (compras, Stripe, licencias y descargas).
+> **Estado actual:** Fase 4 (compras con Stripe, licencias y descargas) completada. Siguiente: Fase 5 (pruebas E2E y producción).
 > Plan y progreso en [docs/09-plan-de-fases.md](docs/09-plan-de-fases.md).
 
 ## Inicio rápido
 
-Requisitos: Node ≥ 22, ffmpeg y un SMTP de desarrollo (p. ej. Mailpit). Detalle en
+Requisitos: Node ≥ 22, ffmpeg, un SMTP de desarrollo (p. ej. Mailpit) y una cuenta de Stripe en modo test con la
+Stripe CLI ([docs/08 §Stripe](docs/08-servicios-externos.md#stripe)). Detalle en
 [docs/10-backend.md](docs/10-backend.md) y [docs/11-frontend.md](docs/11-frontend.md).
 
 ```bash
 npm install
-cp apps/api/.env.example apps/api/.env     # rellenar APP_SECRET, S3_*, SMTP…
+cp apps/api/.env.example apps/api/.env     # rellenar APP_SECRET, S3_*, SMTP, STRIPE_*…
 mkdir -p apps/api/data
 npm run db:migrate
 npm run create-admin -- --email tu@correo.com --name "Tu Nombre"
 npm run dev:api                            # API → http://localhost:4000/health
 npm run dev:web                            # Web → http://localhost:5173 (otra terminal)
-npm test                                   # 59 pruebas de API + 32 de web
+stripe listen --forward-to localhost:4000/api/v1/payments/webhook/stripe   # webhooks en local
+npm test                                   # 86 pruebas de API + 36 de web
 ```
 
 ## Estructura

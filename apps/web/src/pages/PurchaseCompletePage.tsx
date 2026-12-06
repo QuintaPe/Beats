@@ -60,7 +60,7 @@ export default function PurchaseCompletePage() {
           <Alert tone="success">
             ¡Gracias por tu compra! Te hemos enviado un correo con la confirmación y los enlaces de descarga.
           </Alert>
-          <ul style={{ display: 'grid', gap: 'var(--s-2)' }}>
+          <ul style={{ display: 'grid', gap: 'var(--s-2)', margin: 0, padding: 0, listStyle: 'none' }}>
             {order.items.map((i) => (
               <li key={i.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--s-4)' }}>
                 <span>

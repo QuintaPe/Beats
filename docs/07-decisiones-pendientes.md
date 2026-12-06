@@ -25,7 +25,7 @@ que se aplicará si no se indica otra cosa. Al cerrarse, se anota la respuesta y
 | D-09 | Tras vender la exclusiva, ¿las licencias no exclusivas ya vendidas siguen vigentes? | Sí (práctica estándar) | ✅ Propuesta por defecto (2026-12-06) |
 | D-10 | ¿Carrito con varios beats o compra individual? | Carrito con varios beats | ✅ Propuesta por defecto (2026-12-06) |
 | D-11 | ¿Generar un **contrato de licencia en PDF** por compra? | Sí, con número de licencia, partes, beat y condiciones (añade 1 dependencia: `pdfkit`) | ✅ Propuesta por defecto (2026-12-06) |
-| D-12 | ¿Límite de descargas por licencia o caducidad de los enlaces? | Sin límite de descargas desde la cuenta; enlaces del correo válidos 7 días (se pueden regenerar desde la cuenta) | ✅ Propuesta por defecto (2026-12-06) |
+| D-12 | ¿Límite de descargas por licencia o caducidad de los enlaces? | Sin límite de descargas desde la cuenta; enlaces del correo válidos 7 días (se pueden regenerar desde la cuenta) | ✅ Propuesta por defecto (2026-12-06). Implementado: desde la cuenta se descarga sin enlaces; el admin puede reenviar el correo con enlaces nuevos |
 | D-13 | Licencias iniciales: nombres, precios, archivos y límites | Las de la tabla de [05](05-compras-y-licencias.md#1-modelo-de-licencias); editables en el panel | ✅ Propuesta por defecto (2026-12-06) |
 | D-14 | ¿Descuentos (p. ej. "compra 2, llévate 1"), cupones? | Fuera del alcance inicial; el esquema lo permite añadir | ✅ Propuesta por defecto (2026-12-06) |
 | D-15 | ¿Ofertas por la exclusiva ("make an offer") en lugar de precio fijo? | Precio fijo | ✅ Propuesta por defecto (2026-12-06) |
@@ -51,3 +51,19 @@ que se aplicará si no se indica otra cosa. Al cerrarse, se anota la respuesta y
 | D-25 | Proveedor SMTP | Uno transaccional (Brevo, Postmark, SES…) con SPF/DKIM/DMARC configurados | ✅ Propuesta por defecto (2026-12-06) |
 | D-26 | ¿Ya existen cuentas de Turso, Stripe, R2, SMTP? | Se crearán; en desarrollo se usan modos *test* y una BD Turso de desarrollo | ✅ Propuesta por defecto (2026-12-06) |
 | D-27 | Volumen esperado (nº de beats, tráfico) | Cientos de beats, tráfico moderado: una instancia de API es suficiente | ✅ Propuesta por defecto (2026-12-06) |
+
+## Decisiones de implementación (Fase 4, 2026-12-06)
+
+Tomadas al construir la compra, dentro de lo ya decidido. Detalle en [ADR-0010](adr/0010-pasarela-webhooks-y-reglas-de-reserva.md).
+
+| # | Decisión | Motivo |
+|---|---|---|
+| I-01 | Un solo checkout abierto por cliente: abrir otro cancela el anterior | Evita reservas bloqueadas y cobros duplicados |
+| I-02 | Solo pago con tarjeta (incluye Apple Pay y Google Pay) | Confirmación inmediata: el pago no puede llegar con la reserva vencida |
+| I-03 | Una exclusiva no se reserva si otro cliente tiene un pago pendiente de ese beat | Complementa D-08 en el sentido contrario |
+| I-04 | Pago que llega tarde o no cuadra → se entrega si sigue siendo válido; si no, `needs_review` + reembolso automático | Nunca entregar algo incorrecto ni quedarse un cobro sin entregar |
+| I-05 | Los reembolsos se solicitan a Stripe; las licencias se anulan al recibir `charge.refunded` | Una sola ruta para reembolsos del panel y del dashboard de Stripe |
+| I-06 | Reembolsos parciales no anulan licencias | No hay cupones ni ajustes de precio (D-14); se gestionan a mano |
+| I-07 | Una exclusiva reembolsada no vuelve sola a la venta; el admin decide | Puede haber acuerdos con el comprador fuera de la web |
+| I-08 | Carrito en `localStorage` con solo identificadores; máximo 20 beats | Precios siempre del servidor; sin carrito en BD para invitados |
+

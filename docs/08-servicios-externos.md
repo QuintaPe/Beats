@@ -34,7 +34,33 @@ en `apps/api/src/config/env.ts` (si falta una variable obligatoria, el proceso n
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Host sí | Servidor SMTP |
 | `MAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL` | Sí | Remitente y buzón del administrador |
 | `FFMPEG_PATH` | No | Ruta de ffmpeg (por defecto `ffmpeg`) |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Fase 4 | Pagos |
+| `STRIPE_SECRET_KEY` | Sí | `sk_test_…`/`sk_live_…` (o *restricted key* `rk_…`). El modo (test/live) se deduce de la clave |
+| `STRIPE_WEBHOOK_SECRET` | Sí | `whsec_…` del endpoint de webhook (o el que imprime `stripe listen` en local) |
+
+### Stripe
+
+1. **Claves** (Dashboard → Developers → API keys). En producción es preferible una *restricted key* con escritura en
+   *Checkout Sessions* y *Refunds* y lectura en *Checkout Sessions*.
+2. **Webhook** (Dashboard → Developers → Webhooks → *Add endpoint*):
+   - URL: `https://api.tudominio.com/api/v1/payments/webhook/stripe`
+   - Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+     `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created`.
+   - Copiar el *signing secret* (`whsec_…`) en `STRIPE_WEBHOOK_SECRET`.
+3. **Métodos de pago:** la API restringe cada sesión a tarjeta (`allowed_payment_method_types: ['card']`), que incluye
+   Apple Pay y Google Pay si están activados en el dashboard. No hace falta desactivar nada más.
+4. **Recibos:** activar *Settings → Customer emails → Successful payments* para que Stripe envíe el recibo (D-07).
+5. **Desarrollo local** con la [Stripe CLI](https://docs.stripe.com/stripe-cli):
+   ```bash
+   stripe login
+   stripe listen --forward-to localhost:4000/api/v1/payments/webhook/stripe
+   # copia el whsec_… que imprime en STRIPE_WEBHOOK_SECRET y reinicia la API
+   ```
+   Tarjeta de prueba: `4242 4242 4242 4242`, cualquier fecha futura y CVC. `4000 0000 0000 9995` simula un rechazo.
+6. **Salir a producción:** cambiar a claves `sk_live_…`, crear el endpoint de webhook en modo live (su secreto es otro)
+   y hacer una compra real de importe bajo seguida de un reembolso desde el panel.
+
+Si el webhook falla (respuesta 500), Stripe reintenta durante 3 días; el error queda en `payment_events.error`.
+Un evento ya procesado se responde con `duplicate: true` sin repetir nada.
 
 ### Frontend (`apps/web/.env`)
 

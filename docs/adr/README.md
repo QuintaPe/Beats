@@ -14,3 +14,4 @@ Estados: **Propuesta** → **Aceptada** / **Rechazada** / **Sustituida por ADR-X
 | [0007](0007-previews-ffmpeg-en-proceso.md) | Generación de previews con ffmpeg en el proceso de la API | Aceptada |
 | [0008](0008-cola-de-correo-persistente.md) | Cola de correo persistente en la base de datos | Aceptada |
 | [0009](0009-seo-spa-metadatos-sitemap.md) | SEO de la SPA: metadatos por ruta, sitemap en la API y prerender en la Fase 5 | Aceptada |
+| [0010](0010-pasarela-webhooks-y-reglas-de-reserva.md) | Pasarela de pago tras una interfaz, procesamiento de webhooks y reglas de reserva | Aceptada |

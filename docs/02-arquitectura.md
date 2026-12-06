@@ -73,9 +73,9 @@ beats/
 │   │           ├── licenses/
 │   │           ├── uploads/
 │   │           ├── checkout/    # carrito → pedido → sesión de pago
-│   │           ├── payments/    # webhooks
+│   │           ├── payments/    # webhook de Stripe y procesamiento de eventos (ADR-0010)
 │   │           ├── orders/
-│   │           ├── downloads/
+│   │           ├── downloads/   # descargas protegidas, enlaces firmados, contrato PDF
 │   │           ├── contact/
 │   │           └── admin/       # estadísticas del panel
 │   └── web/                     # @beats/web  (detalle en 11-frontend.md)
@@ -90,7 +90,8 @@ beats/
 │           │   ├── player/      # PlayerProvider, PlayerBar, PlayButton, Waveform
 │           │   ├── catalog/     # consultas, BeatRow/BeatList, BeatCard/BeatGrid
 │           │   ├── beat/        # LicenseCard
-│           │   ├── cart/        # (Fase 4) carrito
+│           │   ├── cart/        # carrito (localStorage), AddToCart, presupuesto y pedidos
+│           │   ├── orders/      # estado de pedidos, licencias e historial de la cuenta
 │           │   ├── auth/        # sesión y guards
 │           │   ├── site/        # ajustes públicos del sitio
 │           │   └── admin/       # consultas del panel, subidas, formularios

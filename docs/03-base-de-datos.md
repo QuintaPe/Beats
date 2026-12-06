@@ -256,6 +256,7 @@ CREATE TABLE payments (
   amount_cents          INTEGER NOT NULL,
   currency              TEXT NOT NULL,
   failure_reason        TEXT,
+  checkout_url          TEXT,                           -- 0003: misma URL al repetir con la misma idempotencyKey
   created_at            TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at            TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -360,7 +361,7 @@ CREATE TABLE schema_migrations (
 
 | Riesgo | Protección |
 |---|---|
-| Dos exclusivas del mismo beat | Reserva atómica con `UPDATE … WHERE availability='available'` + índice único parcial en `license_grants` |
+| Dos exclusivas del mismo beat | Reserva atómica con `UPDATE … WHERE availability='available'` (+ sin pagos pendientes ajenos del beat) + índice único parcial en `license_grants` |
 | Doble clic en "Pagar" | `orders.idempotency_key UNIQUE` → se devuelve el mismo pedido/sesión de pago |
 | Webhook recibido dos veces | `payment_events(provider, provider_event_id) UNIQUE`; procesamiento dentro de transacción |
 | Licencia emitida dos veces | `license_grants.order_item_id UNIQUE` |
@@ -375,3 +376,9 @@ CREATE TABLE schema_migrations (
 - `npm run db:migrate` aplica las pendientes en orden, cada una dentro de una transacción (`batch` en modo `write`),
   y registra versión + checksum.
 - Sin migraciones "down": para revertir se crea una nueva migración (más seguro en producción).
+
+| Migración | Contenido |
+|---|---|
+| `0001_init.sql` | Esquema inicial |
+| `0002_default_catalog_config.sql` | Licencias y géneros iniciales (D-13) |
+| `0003_checkout.sql` | `payments.checkout_url`; índices para el checkout (`orders(status, expires_at)`, `license_grants(beat_id, license_id, user_id)`, `beats(reserved_order_id)`) |

@@ -25,84 +25,124 @@ Ejemplo de configuración típica (editable desde el panel):
              reserva (checkout con exclusiva)
  available ───────────────────────────────▶ reserved
      ▲                                         │
-     │ caducidad / pago fallido / cancelado    │ pago confirmado (webhook)
+     │ caducidad · pago fallido · cancelado ·  │ pago confirmado (webhook)
+     │ liberación manual del admin             │
      └─────────────────────────────────────────┤
-                                               ▼
-                                         sold_exclusive  (terminal; ya no se vende ninguna licencia)
+     ▲                                         ▼
+     └──── "volver a poner a la venta" ── sold_exclusive  (ya no se vende ninguna licencia)
+           (admin, solo sin exclusiva activa)
 ```
 
 ## 3. Flujo de compra
 
 ```
-Cliente            Frontend                    API                         Pasarela
-  │ añade al carrito  │ (localStorage: beatId+licenseId, sin precios fiables)
-  │ "Pagar" ─────────▶│ POST /checkout/quote ─────▶ recalcula precios y disponibilidad
-  │                   │ POST /checkout/session ───▶ TRANSACCIÓN (write):
-  │                   │   (idempotencyKey)          1. ¿existe pedido con esa key? → devolverlo
-  │                   │                             2. validar items (publicado, licencia habilitada, beat no vendido)
-  │                   │                             3. por cada exclusiva:
-  │                   │                                UPDATE beats SET availability='reserved',
-  │                   │                                  reserved_order_id=?, reserved_until=?
-  │                   │                                WHERE id=? AND (availability='available'
-  │                   │                                  OR (availability='reserved' AND reserved_until < now))
-  │                   │                                → rowsAffected = 0 ⇒ ROLLBACK + 409
-  │                   │                             4. INSERT orders + order_items (snapshots)
+Cliente            Frontend                     API                                   Stripe
+  │ añade al carrito  │ localStorage: solo {beatId, licenseId}
+  │ /carrito ────────▶│ POST /checkout/quote ─────▶ precios y disponibilidad desde la BD
+  │ "Pagar" ─────────▶│ POST /checkout/session ───▶ 0. ¿pedido con esa idempotencyKey? → misma URL
+  │                   │   {items, idempotencyKey}   TRANSACCIÓN (write):
+  │                   │                             1. cancelar los pedidos pendientes del cliente (y sus reservas)
+  │                   │                             2. revalidar cada línea (priceItems) → si algo falla: 409 CART_CHANGED
+  │                   │                             3. INSERT orders + order_items (snapshot: título, licencia,
+  │                   │                                condiciones, tipos de archivo, precio)
+  │                   │                             4. por cada exclusiva: UPDATE condicional (ver abajo)
+  │                   │                                → rowsAffected ≠ 1 ⇒ ROLLBACK + 409 EXCLUSIVE_UNAVAILABLE
   │                   │                             COMMIT
-  │                   │                             5. crear sesión de pago (expira = reserva) ────────▶
-  │                   │◀── URL de pago ─────────────  6. INSERT payments(created)
-  │ paga ─────────────────────────────────────────────────────────────────────────────────────────▶│
-  │                   │                             ◀──── webhook checkout.session.completed ───────│
+  │                   │                             5. crear sesión de Checkout (expira con la reserva) ─────▶
+  │                   │◀── {orderId, url} ──────────  6. INSERT payments(created, checkout_url)
+  │                   │   (si Stripe falla: pedido 'failed', reservas liberadas, 502)
+  │ paga en Stripe ──────────────────────────────────────────────────────────────────────────────▶│
+  │                   │                             ◀──── checkout.session.completed (firmado) ───│
+  │                   │                             payment_events (UNIQUE): si ya procesado → 200 duplicate
   │                   │                             TRANSACCIÓN:
-  │                   │                             a. INSERT payment_events (UNIQUE → si existe, 200 y salir)
-  │                   │                             b. verificar importe y moneda == pedido
-  │                   │                             c. orders.status='paid', payments.status='succeeded'
-  │                   │                             d. INSERT license_grants por item
-  │                   │                             e. exclusivas: availability='sold_exclusive'
-  │                   │                             f. sales_count++
-  │                   │                             COMMIT → encolar correos (cliente + admin)
-  │ página "gracias"  │ polling /orders/:id/status → paid → muestra descargas
+  │                   │                             a. payments → succeeded (+ payment_intent)
+  │                   │                             b. revalidar: importe y moneda, licencia no comprada ya,
+  │                   │                                beat no vendido en exclusiva ni reservado por otro pedido
+  │                   │                             c. OK → orders 'paid', license_grants (nº LIC-AAAA-XXXXXXXX),
+  │                   │                                exclusivas 'sold_exclusive', sales_count++,
+  │                   │                                encolar correos (confirmación, entrega, aviso admin)
+  │                   │                             c'. KO → orders 'needs_review', liberar reservas, alerta admin
+  │                   │                             d. payment_events.processed_at
+  │                   │                             COMMIT → enviar correos · (c') pedir reembolso a Stripe
+  │ /compra/completada│ GET /checkout/orders/:id cada 2 s (máx. 2 min) → paid → quita del carrito lo comprado
+```
+
+Reserva atómica de una exclusiva (dentro de la transacción de escritura):
+
+```sql
+UPDATE beats SET availability = 'reserved', reserved_order_id = :order, reserved_until = :expira
+WHERE id = :beat AND status = 'published'
+  AND (availability = 'available' OR (availability = 'reserved' AND reserved_until <= :ahora))
+  AND NOT EXISTS (SELECT 1 FROM order_items oi JOIN orders o ON o.id = oi.order_id
+                  WHERE oi.beat_id = beats.id AND o.status = 'pending' AND o.expires_at > :ahora AND o.id != :order)
 ```
 
 ### Puntos clave
 
-- **Atomicidad:** libSQL serializa las escrituras; el `UPDATE` condicional dentro de una transacción `write` hace
-  imposible que dos pedidos reserven la misma exclusiva. El índice único parcial en `license_grants` es la última barrera.
-- **Duración de la reserva:** 30 min (mínimo que permite Stripe para la caducidad de una sesión de Checkout). La sesión
-  de pago se crea con la misma caducidad, de modo que no se puede pagar una reserva vencida.
-- **Liberación:** un job cada minuto marca como `expired` los pedidos pendientes caducados y libera sus reservas.
-  Los webhooks `checkout.session.expired` / pago fallido también la liberan.
-- **Caso límite** (pago confirmado con la reserva ya perdida, p. ej. métodos de pago asíncronos): el pedido pasa a
-  `needs_review`, se notifica al admin y se reembolsa automáticamente. Para evitarlo, se limitarán los métodos de pago
-  a los de confirmación inmediata (tarjeta, Apple/Google Pay).
-- **Precios:** el importe enviado a la pasarela se calcula en el backend con los datos de la BD. El precio del carrito
-  en el navegador es solo informativo.
-- **No se confía en la redirección de éxito:** la página de "gracias" no concede nada; solo consulta el estado.
+- **Atomicidad:** libSQL serializa las escrituras; el `UPDATE` condicional hace imposible que dos pedidos reserven la
+  misma exclusiva (probado con dos checkouts simultáneos). El índice único parcial de `license_grants` es la última barrera.
+- **Una exclusiva no se reserva** si otro cliente tiene un pago pendiente que incluya ese beat (aunque sea una licencia
+  no exclusiva): así nunca queda una venta normal a medias en conflicto con la exclusiva.
+- **Un checkout abierto por cliente:** al abrir uno nuevo se cancelan los anteriores y se caducan sus sesiones de Stripe.
+  Si aun así el cliente paga una pestaña antigua, el webhook lo entrega solo si sigue siendo válido (beat libre y licencia
+  no comprada ya); si no, `needs_review` y reembolso automático.
+- **Duración de la reserva:** `RESERVATION_MINUTES` (30 por defecto) + 1 minuto de margen: Stripe exige que una sesión
+  caduque al menos 30 min después de crearse. La sesión de pago y la reserva caducan a la vez.
+- **Liberación:** job cada minuto (`orders-expiry`) que marca `expired` los pedidos vencidos y libera sus reservas; también
+  `checkout.session.expired`, `async_payment_failed`, la cancelación al volver de Stripe y la liberación manual del admin.
+- **Métodos de pago:** solo tarjeta (incluye Apple Pay y Google Pay), de confirmación inmediata, con
+  `allowed_payment_method_types: ['card']`. Evita pagos que se confirman días después con la reserva vencida.
+- **Precios:** el importe enviado a Stripe se calcula en el backend. El navegador solo guarda identificadores y muestra el
+  presupuesto del servidor. IVA incluido en el precio (D-07); Stripe emite el recibo.
+- **No se confía en la redirección de éxito:** `/compra/completada` no concede nada; solo consulta el estado.
+- **Idempotencia:** cliente → `idempotencyKey` (un UUID por contenido del carrito); API → Stripe con
+  `checkout-<orderId>` y `refund-<paymentId>`; Stripe → API con `payment_events` UNIQUE + comprobación del estado del pedido.
 
-## 4. Política durante una exclusiva (pendiente de confirmar)
+## 4. Política durante una exclusiva (D-08, D-09)
 
-Propuesta por defecto:
-- Mientras una exclusiva está **reservada**, se bloquean también las ventas no exclusivas de ese beat
-  (evita vender una licencia Basic de un beat que en minutos será exclusivo).
+- Mientras una exclusiva está **reservada**, se bloquean también las ventas no exclusivas de ese beat.
 - Al venderse la exclusiva, las licencias no exclusivas **ya vendidas siguen siendo válidas** y sus compradores pueden
-  seguir descargando (práctica estándar del sector, se indica en las condiciones de la licencia exclusiva).
+  seguir descargando (se indica en el contrato PDF de la exclusiva).
 
 ## 5. Descargas protegidas
 
-1. `GET /downloads/:grantId/files/:fileType` (sesión) o `GET /downloads/link/:token` (enlace del correo).
-2. La API comprueba: licencia existe, `status='active'`, pertenece al usuario (o el token HMAC es válido y no ha caducado),
-   y el tipo de archivo está incluido en el snapshot `order_items.file_types`.
-3. Registra la fila en `downloads`.
-4. Responde `302` a una URL prefirmada del bucket privado válida 5 minutos con `Content-Disposition: attachment`.
+1. `GET /downloads/:grantId/:kind` (sesión, desde la cuenta; sin límite de descargas, D-12) o
+   `GET /downloads/link/:token` (enlace del correo, válido 7 días).
+2. La API comprueba: la licencia existe, `status='active'`, pertenece al usuario (o el token HMAC
+   `grantId.kind.expira.firma` es válido y no ha caducado), y el tipo de archivo está en el snapshot `order_items.file_types`.
+3. Registra la fila en `downloads` (IP como HMAC, no en claro).
+4. Responde `302` a una URL prefirmada del bucket privado válida 5 minutos, con nombre de archivo
+   `titulo-licencia.ext` (`Content-Disposition: attachment`).
+
+`kind = pdf` genera al vuelo el **contrato de licencia** (pdfkit, D-11) con los datos congelados del pedido: licenciante,
+licenciatario, obra, licencia, archivos, precio, nº de pedido y de licencia, y las condiciones vendidas (no las actuales).
 
 Los originales nunca tienen URL pública. Las previews son archivos distintos en el bucket público.
-Opcional: límite de descargas por licencia (decisión pendiente).
 
 ## 6. Reembolsos y disputas
 
-Webhook `charge.refunded` / `charge.dispute.created` → `payments.status` actualizado, `license_grants.status='revoked'`,
-descargas bloqueadas. Si la licencia revocada era exclusiva, el beat **no** vuelve a venta automáticamente: el admin decide.
+- **Reembolso** (desde el panel o desde el dashboard de Stripe): la API solo lo *solicita*; el efecto llega por el webhook
+  `charge.refunded` (reembolso completo) → pago `refunded`, pedido `refunded`, licencias `revoked`, correo al cliente y
+  alerta al admin. Una única ruta de código para ambos orígenes.
+- **Disputa** (`charge.dispute.created`) → pago `disputed`, licencias `revoked`, alerta al admin. El pedido no cambia de estado.
+- **Reembolsos parciales:** no anulan licencias (no hay cupones ni cambios de precio que los justifiquen); se gestionan a mano.
+- Si la licencia anulada era **exclusiva**, el beat **no** vuelve a la venta solo: el admin usa "Volver a poner a la venta".
 
-## 7. Correos tras la compra
+## 7. Estados del pedido
 
-Se encolan en `email_log` dentro del procesamiento del webhook y se envían fuera de la transacción.
-Un fallo de SMTP nunca revierte una compra; el job de correo reintenta con *backoff* y el admin puede reenviar.
+| Estado | Significado |
+|---|---|
+| `pending` | Sesión de pago abierta (con reservas si incluye exclusivas) |
+| `paid` | Pago confirmado por webhook; licencias emitidas |
+| `failed` | No se pudo crear la sesión de pago o el pago asíncrono falló |
+| `expired` | La sesión caducó sin pago |
+| `cancelled` | El cliente volvió sin pagar, abrió otro checkout o el admin liberó la reserva |
+| `needs_review` | Cobrado pero no entregable → reembolso automático solicitado |
+| `refunded` | Reembolso completo confirmado por Stripe |
+
+## 8. Correos tras la compra
+
+Se encolan en `email_log` dentro de la transacción del webhook y se envían tras el commit: confirmación del pedido,
+entrega de licencias (enlaces de 7 días + contrato) y aviso de venta al admin. Además: `orderRefunded` (cliente) y
+`adminOrderAlert` (revisión, reembolso, disputa). Un fallo de SMTP nunca revierte una compra; la cola reintenta con
+*backoff* y el admin puede reenviar la entrega con enlaces nuevos.

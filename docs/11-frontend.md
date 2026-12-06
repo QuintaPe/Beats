@@ -1,6 +1,6 @@
 # 11 — Guía del frontend (`apps/web`)
 
-Estado: **Fase 3 completada** (2026-12-06). El carrito, el checkout y "Mis compras" son de la Fase 4 (ver §9).
+Estado: **Fase 4 completada** (2026-12-06): web pública, panel, carrito, pago con Stripe, licencias y descargas en la cuenta y ventas en el panel.
 
 ## 1. Puesta en marcha en local
 
@@ -52,6 +52,8 @@ apps/web/src/
 │   ├── player/              # reproductor persistente (PlayerProvider, PlayerBar, PlayButton, Waveform, EqBars)
 │   ├── catalog/             # consultas del catálogo, BeatRow/BeatList, BeatCard/BeatGrid, disponibilidad
 │   ├── beat/                # LicenseCard (oferta y condiciones de una licencia)
+│   ├── cart/                # carrito (localStorage), AddToCart, consultas de presupuesto, pedidos y licencias
+│   ├── orders/              # estado de pedidos (OrderStatusBadge), biblioteca de licencias e historial de la cuenta
 │   └── admin/               # consultas del panel, subida de archivos, formularios y piezas del panel
 └── pages/                   # una página por ruta (públicas, auth/, admin/)
 ```
@@ -68,11 +70,14 @@ Regla: `components/` no sabe nada del negocio; `features/` agrupa lo de un domin
 | `/licencias` · `/sobre-nosotros` · `/contacto` | Comparativa de licencias · texto del productor · formulario | Público |
 | `/entrar` · `/registro` | Login y registro (aceptan `?next=` interno) | Solo sin sesión |
 | `/recuperar-contrasena` · `/restablecer-contrasena?token=` · `/verificar-email?token=` | Flujos por correo | Público |
-| `/cuenta` | Perfil, contraseña, verificación de correo, cerrar sesión | Cliente |
-| `/admin` … | Resumen, Beats (lista, nuevo, editor), Licencias, Géneros y etiquetas, Mensajes, Usuarios, Correos, Ajustes | Admin |
+| `/carrito` | Carrito con el presupuesto del servidor; pagar (con sesión) o iniciar sesión/registrarse (`?next=/carrito`). `?cancelado=` al volver de Stripe sin pagar | Público |
+| `/compra/completada?pedido=` | Vuelta de Stripe: consulta el pedido hasta que el webhook lo confirma | Cliente |
+| `/cuenta` | Pestañas (`?tab=`): Licencias y descargas · Pedidos · Perfil (perfil, contraseña, verificación). `?aviso=` muestra avisos de enlaces caducados o licencias anuladas | Cliente |
+| `/admin` … | Resumen, Beats (lista, nuevo, editor con disponibilidad), Ventas (lista y detalle con reembolso y reenvío), Licencias, Géneros y etiquetas, Mensajes, Usuarios, Correos, Ajustes | Admin |
 
-Las URLs de los correos las genera también la API (`/verificar-email`, `/restablecer-contrasena`,
-`/recuperar-contrasena`, `/admin/mensajes/:id`): si se renombran, hay que cambiarlas en los dos sitios.
+Las URLs de los correos y de Stripe las genera también la API (`/verificar-email`, `/restablecer-contrasena`,
+`/recuperar-contrasena`, `/admin/mensajes/:id`, `/admin/ventas/:id`, `/cuenta`, `/cuenta?aviso=…`, `/compra/completada`,
+`/carrito?cancelado=`): si se renombran, hay que cambiarlas en los dos sitios.
 
 Los guards (`RequireAuth`, `RedirectIfAuthenticated`) solo evitan pantallas inútiles: **la autorización real la hace
 la API** en cada endpoint (`/admin/*` exige rol admin a nivel de router). `?next=` solo admite rutas internas
@@ -143,23 +148,37 @@ Accesibilidad: enlace "Saltar al contenido", foco visible, etiquetas asociadas a
   proxy de Vite).
 - El prerender de las rutas públicas (D-19) se implementa en la Fase 5.
 
-## 9. Lo que llega en la Fase 4
+## 9. Compra
 
-Para no dejar botones sin función ni simular pagos, la Fase 3 **no** muestra botones de compra: la ficha del beat
-presenta las licencias, precios y condiciones, y la compra se activa cuando exista el checkout real. Pendiente:
-carrito, checkout con Stripe, páginas de éxito/cancelación, "Mis compras" y descargas en `/cuenta`, y ventas en el
-panel.
+- **Carrito** (`features/cart/cart.ts`): almacén externo (`useSyncExternalStore`) sobre `localStorage`, sincronizado
+  entre pestañas. Guarda solo `{beatId, licenseId}` (una licencia por beat, máximo 20). Todo lo que se muestra
+  (títulos, precios, disponibilidad) viene de `POST /checkout/quote`, que señala por línea lo que ya no se puede comprar.
+- **Ficha del beat:** cada tarjeta de licencia tiene "Añadir al carrito", "Cambiar a esta licencia" o "En el carrito";
+  si la licencia no se puede comprar ahora (reservada, vendida), el botón aparece deshabilitado.
+- **Pagar:** `POST /checkout/session` con una `idempotencyKey` por contenido del carrito (un doble clic reutiliza la
+  misma sesión) y redirección a Stripe. Si el servidor responde `CART_CHANGED`, el carrito muestra el presupuesto
+  actualizado que viene en el error.
+- **Vuelta de Stripe:** `/compra/completada` consulta el pedido cada 2 s (máx. 2 min); al confirmarse quita del carrito
+  lo comprado. `/carrito?cancelado=` cancela el pedido para liberar la reserva al momento.
+- **Descargas:** enlaces normales a la API (`/downloads/:grantId/:kind`); la cookie de sesión (`SameSite=Lax`) viaja en
+  la navegación y la API redirige a la URL firmada del bucket. Sin JavaScript de por medio.
 
 ## 10. Pruebas y verificación
 
-`npm test` (32 pruebas): formateadores (incluido el análisis de importes en formato español), cliente de la API
-(cabeceras, 204, errores y fallos de red), `useForm` (validación compartida, errores del servidor) y validación de
-subidas.
+`npm test` (36 pruebas): formateadores (incluido el análisis de importes en formato español), cliente de la API
+(cabeceras, 204, errores y fallos de red), `useForm` (validación compartida, errores del servidor), validación de
+subidas y carrito (una licencia por beat, límite, datos corruptos, sincronización entre pestañas).
 
 La Fase 3 se verificó además en un navegador real (Chromium + Playwright, fuera del repositorio) contra la API
 compilada con una base de datos desechable: navegación pública, reproducción continua al cambiar de página, filtros
 en la URL y botón atrás, contacto, registro, cuenta, bloqueo del panel a clientes, login de admin, ajustes reflejados
 en la web, etiquetas, mensajes, precios y errores de publicación, en escritorio y móvil, sin errores en consola.
+La Fase 4 se verificó igual: carrito anónimo (añadir, cambiar licencia, total), registro con vuelta al carrito, error
+controlado de Stripe con liberación de la reserva, venta confirmada por un webhook firmado contra el servidor real,
+página de compra completada, descargas (302 a URL firmada) y contrato PDF, aviso de enlace caducado, beat reservado
+con compra bloqueada, ventas en el panel (reenvío, validación y error del reembolso) y liberación de una reserva, en
+escritorio y móvil, sin errores en consola. Lo único no ejercitado en local es la página de pago de Stripe, que
+requiere claves de test reales (ver [08 §Stripe](08-servicios-externos.md#stripe)).
 Las pruebas E2E automatizadas dentro del repositorio son de la Fase 5.
 
 ## 11. Despliegue (resumen; detalle en la Fase 5)

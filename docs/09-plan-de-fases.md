@@ -54,16 +54,22 @@ Trasladado a la Fase 4 (para no mostrar botones sin función ni pagos simulados)
 checkout, "Mis compras"/descargas en la cuenta y ventas en el panel.
 Trasladado a la Fase 5: prerender de rutas públicas (ADR-0009).
 
-## Fase 4 — Integración
-1. Carrito (interfaz y persistencia) y `checkout/quote`; botón de compra en la ficha del beat.
-2. Checkout con reservas de exclusivas y pasarela.
-3. Webhooks, emisión de licencias, correos de compra y de entrega.
-4. Descargas protegidas; "Mis compras" en `/cuenta` y ventas en el panel.
-5. Reembolsos/disputas.
-6. Pruebas de concurrencia (dos checkouts simultáneos de la misma exclusiva → solo uno gana).
+## Fase 4 — Integración ✅ (2026-12-06)
+1. ✅ Carrito (localStorage, solo identificadores) y `checkout/quote`; botón de compra en cada licencia de la ficha.
+2. ✅ Checkout con Stripe Checkout: idempotencia, un checkout abierto por cliente, reserva atómica de exclusivas,
+   solo tarjeta (ADR-0010).
+3. ✅ Webhook firmado e idempotente; emisión de licencias; correos de confirmación, entrega y aviso al admin.
+4. ✅ Descargas protegidas (sesión y enlace firmado de 7 días), contrato PDF; licencias y pedidos en `/cuenta`;
+   ventas en el panel (detalle, reembolso, reenvío de la entrega).
+5. ✅ Reembolsos y disputas (anulación de licencias), pagos que no cuadran (`needs_review` + reembolso automático),
+   liberación manual de reservas y vuelta a la venta de exclusivas reembolsadas.
+6. ✅ Pruebas: 27 nuevas en la API (incluida la de dos checkouts simultáneos de la misma exclusiva) y 4 en la web;
+   verificación en navegador contra el servidor real.
+
+Pendiente de configuración (no de código): claves de Stripe y endpoint de webhook ([08 §Stripe](08-servicios-externos.md#stripe)).
 
 ## Fase 5 — Pruebas y producción
-1. Pruebas E2E de los flujos principales.
+1. Pruebas E2E de los flujos principales (incluido un pago real en modo test de Stripe con `stripe listen`).
 2. Revisión de seguridad (checklist de [06](06-seguridad.md)).
 3. Rendimiento: Lighthouse, tamaños de bundle, imágenes; prerender de rutas públicas (ADR-0009).
 4. Accesibilidad: teclado, lector de pantalla, contraste.

@@ -2,7 +2,7 @@
 
 Base: `/api/v1`. JSON en todas las respuestas. Autenticación por cookie de sesión httpOnly.
 
-Leyenda: ✅ implementado (Fase 2) · 🔜 Fase 4 · 🔒 requiere sesión · 🛡️ requiere rol `admin`.
+Leyenda: ✅ implementado · 🔒 requiere sesión · 🛡️ requiere rol `admin`.
 
 ## Convenciones
 
@@ -48,8 +48,6 @@ Leyenda: ✅ implementado (Fase 2) · 🔜 Fase 4 · 🔒 requiere sesión · �
 | ✅ | POST | `/auth/resend-verification` 🔒 | Reenvía el correo de verificación |
 | ✅ | PATCH | `/account/profile` 🔒 | `{name}` |
 | ✅ | POST | `/account/password` 🔒 | `{currentPassword, newPassword}`; cierra las demás sesiones |
-| 🔜 | GET | `/account/orders` 🔒 · `/account/orders/:id` 🔒 | Historial y detalle de pedidos |
-| 🔜 | GET | `/account/licenses` 🔒 | Licencias adquiridas con archivos descargables |
 
 Enlaces que generan los correos (rutas que debe implementar el frontend): `/verificar-email?token=…`,
 `/restablecer-contrasena?token=…`, `/recuperar-contrasena`, `/admin/mensajes/:id`.
@@ -76,16 +74,23 @@ ajustes del sitio, licencias, géneros, etiquetas y tonalidades `no-cache` (el n
 `popular` ordena por `reproducciones + ventas × 25`. Los beats vendidos en exclusiva se listan (con
 `availability: "sold_exclusive"` y `priceFromCents: null`) salvo que se pida `availableOnly=true`.
 
-## Compra y descargas (Fase 4)
+## Compra y descargas
+
+Detalle del flujo, reservas y casos límite en [05](05-compras-y-licencias.md) y [ADR-0010](adr/0010-pasarela-webhooks-y-reglas-de-reserva.md).
 
 | | Método | Ruta | Descripción |
 |---|---|---|---|
-| 🔜 | POST | `/checkout/quote` | Valida un carrito `[{beatId, licenseId}]` con precios y disponibilidad reales |
-| 🔜 | POST | `/checkout/session` 🔒 | Pedido + reserva de exclusivas + sesión de Stripe (con `idempotencyKey`) |
-| 🔜 | GET | `/checkout/orders/:id/status` 🔒 | Estado del pedido para la página de "gracias" |
-| 🔜 | POST | `/payments/webhook/stripe` | Webhook firmado (cuerpo *raw*, sin CSRF ni sesión) |
-| 🔜 | GET | `/downloads/:grantId/files/:fileType` 🔒 | Verifica licencia → registra → 302 a URL firmada (5 min) |
-| 🔜 | GET | `/downloads/link/:token` | Enlace de descarga del correo (HMAC con caducidad de 7 días) |
+| ✅ | POST | `/checkout/quote` | `{items: [{beatId, licenseId}]}` (1–20, un beat una vez) → `{quote}` con precios y disponibilidad reales; cada línea trae `problem` (`NOT_FOUND`, `NOT_PUBLISHED`, `LICENSE_UNAVAILABLE`, `SOLD_EXCLUSIVE`, `RESERVED`, `ALREADY_OWNED`) o `null`. Público |
+| ✅ | POST | `/checkout/session` 🔒 | `{items, idempotencyKey (UUID)}` → 201 `{orderId, url}` (URL de Stripe Checkout). 409 `CART_CHANGED` (con el presupuesto actualizado en `details`), 409 `EXCLUSIVE_UNAVAILABLE`, 409 `IDEMPOTENCY_CONFLICT`, 502 `PAYMENT_PROVIDER_ERROR` |
+| ✅ | GET | `/checkout/orders/:id` 🔒 | `{order}` del propio cliente (página de compra completada, con *polling*) |
+| ✅ | POST | `/checkout/orders/:id/cancel` 🔒 | Cancela un pedido pendiente propio y libera sus reservas (vuelta desde Stripe sin pagar). 204 |
+| ✅ | POST | `/payments/webhook/stripe` | Webhook firmado: cuerpo *raw*, sin CSRF ni sesión. 400 firma no válida; 500 si falla el procesamiento (Stripe reintenta) |
+| ✅ | GET | `/account/orders` 🔒 | Historial: pagados, reembolsados, en revisión y el pendiente en curso |
+| ✅ | GET | `/account/licenses` 🔒 | Licencias con sus archivos descargables (`files`) |
+| ✅ | GET | `/downloads/:grantId/:kind` 🔒 | `kind` = `mp3` · `wav` · `stems` → registra la descarga y 302 a URL firmada (5 min); `pdf` → contrato de licencia. 404 si no es del usuario, 403 `LICENSE_REVOKED` |
+| ✅ | GET | `/downloads/link/:token` | Enlace del correo (HMAC, 7 días), sin sesión. Si caducó o la licencia está anulada, redirige a `/cuenta?aviso=…` |
+
+Las descargas usan el limitador `downloads` (30/hora por IP).
 
 ## Administración 🛡️ — prefijo `/admin`
 
@@ -102,7 +107,8 @@ ajustes del sitio, licencias, géneros, etiquetas y tonalidades `no-cache` (el n
 | ✅ | PUT/DELETE | `/admin/beats/:id/files/:fileType` | `mp3` · `wav` · `stems`; `PUT` con `{assetId}` |
 | ✅ | POST | `/admin/beats/:id/preview` | `{startSeconds?, durationSeconds?, tagIntervalSeconds?}` → 202, generación en segundo plano (consultar `previewStatus`) |
 | ✅ | POST | `/admin/beats/:id/publish` · `/unpublish` · `/archive` | Cambios de estado (publicar valida requisitos) |
-| 🔜 | POST | `/admin/beats/:id/release-reservation` | Liberar manualmente una reserva de exclusiva |
+| ✅ | POST | `/admin/beats/:id/release-reservation` | Cancela el pedido que reserva la exclusiva y libera el beat. 409 `NOT_RESERVED` |
+| ✅ | POST | `/admin/beats/:id/restore-availability` | Vuelve a poner a la venta un beat `sold_exclusive` si no queda ninguna exclusiva activa (tras un reembolso). 422 `EXCLUSIVE_ACTIVE` |
 
 ### Subidas
 | | Método | Ruta | Descripción |
@@ -132,4 +138,11 @@ stems 2 GB (ZIP), voice tag 10 MB.
 | ✅ | GET/PUT | `/admin/settings` | Ajustes del sitio (+ voice tag configurado) |
 | ✅ | PUT | `/admin/settings/voice-tag` | `{assetId}` de un asset `voice_tag` |
 | ✅ | GET | `/admin/stats` | Beats por estado, ventas e ingresos 30 días, reproducciones por día, top beats, mensajes sin leer |
-| 🔜 | GET | `/admin/orders` · `/admin/orders/:id` | Ventas con items, pagos, licencias y descargas |
+
+### Ventas
+| | Método | Ruta | Descripción |
+|---|---|---|---|
+| ✅ | GET | `/admin/orders` | `q` (nº de pedido, nombre o correo), `status`, paginación. Sin `status` oculta los abandonados (`cancelled`, `expired`) |
+| ✅ | GET | `/admin/orders/:id` | Pedido con líneas, pagos (ids de Stripe), licencias con nº de descargas y correos |
+| ✅ | POST | `/admin/orders/:id/refund` | `{reason}` → 202. Pide a Stripe el reembolso completo; las licencias se anulan al llegar `charge.refunded` |
+| ✅ | POST | `/admin/orders/:id/resend-delivery` | Reenvía el correo de entrega con enlaces nuevos (solo pedidos pagados). 202 |
