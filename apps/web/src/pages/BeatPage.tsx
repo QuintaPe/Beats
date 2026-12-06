@@ -5,6 +5,7 @@ import { ApiError } from '../lib/api';
 import { formatDuration, formatKeyLong } from '../lib/format';
 import { JsonLd, Seo, SITE_URL } from '../lib/seo';
 import { LicenseCard, licenseGridClass } from '../features/beat/LicenseCard';
+import { AddToCart } from '../features/cart/AddToCart';
 import { useBeat } from '../features/catalog/api';
 import { AvailabilityBadge } from '../features/catalog/Availability';
 import { PlayButton } from '../features/player/PlayButton';
@@ -141,7 +142,9 @@ export default function BeatPage() {
           ) : (
             <ul className={licenseGridClass}>
               {beat.licenses.map((l) => (
-                <LicenseCard key={l.licenseId} license={l} priceCents={l.priceCents} />
+                <LicenseCard key={l.licenseId} license={l} priceCents={l.priceCents}>
+                  <AddToCart beatId={beat.id} offer={l} beatTitle={beat.title} />
+                </LicenseCard>
               ))}
             </ul>
           )}

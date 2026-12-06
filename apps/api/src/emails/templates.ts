@@ -41,6 +41,26 @@ export interface EmailTemplates {
     currency: string;
     adminUrl: string;
   };
+  orderRefunded: {
+    name: string;
+    orderNumber: string;
+    items: PurchasedItem[];
+    totalCents: number;
+    currency: string;
+    /** true cuando la compra no pudo completarse (p. ej. la exclusiva ya no estaba disponible). */
+    couldNotFulfill: boolean;
+    contactUrl: string;
+  };
+  adminOrderAlert: {
+    orderNumber: string;
+    kind: 'needs_review' | 'refunded' | 'disputed';
+    detail: string;
+    customerName: string;
+    customerEmail: string;
+    totalCents: number;
+    currency: string;
+    adminUrl: string;
+  };
 }
 
 export type TemplateName = keyof EmailTemplates;
@@ -205,6 +225,53 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
       d.items.map((i) => `- ${i.beatTitle} (${i.licenseName}${i.isExclusive ? ', EXCLUSIVA' : ''}): ${formatMoney(i.priceCents, d.currency)}`).join('\n') +
       `\n\nTotal: ${formatMoney(d.totalCents, d.currency)}\n${d.adminUrl}`,
   }),
+
+  orderRefunded: (brand, d) => ({
+    subject: d.couldNotFulfill ? `No hemos podido completar tu pedido ${d.orderNumber}` : `Reembolso del pedido ${d.orderNumber}`,
+    html: layout(brand, {
+      preheader: `Te hemos devuelto ${formatMoney(d.totalCents, d.currency)}.`,
+      body:
+        h1(d.couldNotFulfill ? 'No hemos podido completar tu compra' : 'Pedido reembolsado') +
+        p(
+          d.couldNotFulfill
+            ? `Hola, ${esc(firstName(d.name))}. Lo sentimos: alguno de los beats de tu pedido <strong>${esc(d.orderNumber)}</strong> dejó de estar disponible mientras pagabas, así que no se ha completado la compra.`
+            : `Hola, ${esc(firstName(d.name))}. Se ha reembolsado tu pedido <strong>${esc(d.orderNumber)}</strong>.`,
+        ) +
+        table(
+          d.items.map((i) => [`${esc(i.beatTitle)}<br><span style="font-size:12px;">${esc(i.licenseName)}</span>`, formatMoney(i.priceCents, d.currency)]),
+          ['Importe devuelto', formatMoney(d.totalCents, d.currency)],
+        ) +
+        p('El dinero vuelve al mismo medio de pago; según tu banco puede tardar de 5 a 10 días hábiles en aparecer.') +
+        (d.couldNotFulfill ? '' : muted('Las licencias de este pedido quedan anuladas y sus archivos ya no se pueden descargar.')) +
+        p(`¿Dudas? ${link('Escríbenos', d.contactUrl)}.`),
+    }),
+    text:
+      `Hola, ${d.name}.\n\n` +
+      (d.couldNotFulfill
+        ? `No hemos podido completar tu pedido ${d.orderNumber}: algún beat dejó de estar disponible mientras pagabas.`
+        : `Se ha reembolsado tu pedido ${d.orderNumber}. Sus licencias quedan anuladas.`) +
+      `\n\nImporte devuelto: ${formatMoney(d.totalCents, d.currency)} (puede tardar de 5 a 10 días hábiles).\n\nContacto: ${d.contactUrl}`,
+  }),
+
+  adminOrderAlert: (brand, d) => {
+    const titles = { needs_review: 'Pedido que necesita revisión', refunded: 'Pedido reembolsado', disputed: 'Disputa abierta' } as const;
+    return {
+      subject: `[${titles[d.kind]}] ${d.orderNumber}`,
+      html: layout(brand, {
+        preheader: d.detail,
+        body:
+          h1(titles[d.kind]) +
+          p(esc(d.detail)) +
+          table([
+            ['Pedido', esc(d.orderNumber)],
+            ['Cliente', `${esc(d.customerName)}<br><span style="font-size:12px;">${esc(d.customerEmail)}</span>`],
+            ['Importe', formatMoney(d.totalCents, d.currency)],
+          ]) +
+          button('Ver el pedido en el panel', d.adminUrl),
+      }),
+      text: `${titles[d.kind]}: ${d.orderNumber}\n${d.detail}\nCliente: ${d.customerName} <${d.customerEmail}>\nImporte: ${formatMoney(d.totalCents, d.currency)}\n${d.adminUrl}`,
+    };
+  },
 };
 
 export function renderEmail<K extends TemplateName>(name: K, brand: Brand, data: EmailTemplates[K]): RenderedEmail {

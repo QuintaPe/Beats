@@ -40,6 +40,9 @@ const paths = {
   chart: <path d="M4 20V10m6 10V4m6 16v-7m4 7H3" />,
   tag: <path d="M3.5 12.5 11 5h8v8l-7.5 7.5a1.5 1.5 0 0 1-2.1 0l-5.9-5.9a1.5 1.5 0 0 1 0-2.1ZM15.5 8.5h.01" />,
   users: <path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1.5-9.2a3 3 0 1 0 0-5.6M18 14.5a5.5 5.5 0 0 1 3 5" />,
+  cart: <path d="M3 4h2.2l2.3 11h10.8l2-8H6.3M9.5 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" />,
+  download: <path d="M12 4v12m0 0-4.5-4.5M12 16l4.5-4.5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />,
+  receipt: <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6m-6 4h3" />,
 } as const;
 
 export type IconName = keyof typeof paths;

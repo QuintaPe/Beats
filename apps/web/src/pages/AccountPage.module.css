@@ -1,0 +1,24 @@
+.tabs {
+  display: flex;
+  gap: var(--s-1);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.tab {
+  flex: none;
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--c-text-muted);
+  font-weight: 500;
+}
+
+.tab:hover {
+  color: var(--c-text);
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--c-accent);
+  color: var(--c-text);
+}

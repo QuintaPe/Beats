@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { changePasswordSchema, updateProfileSchema, PASSWORD_MIN_LENGTH, type PublicUser } from '@beats/shared';
 import { Button } from '../components/Button';
 import { Alert, Badge } from '../components/Feedback';
@@ -7,6 +7,8 @@ import { Field, FormError, Input } from '../components/Form';
 import { PageHeader, pageStyles } from '../components/Page';
 import { useToast } from '../components/Toast';
 import { useLogout, useSession, useSetSession } from '../features/auth/session';
+import { LicensesList, OrdersList } from '../features/orders/AccountLibrary';
+import tabs from './AccountPage.module.css';
 import { api, errorMessage } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { Seo } from '../lib/seo';
@@ -91,10 +93,28 @@ function VerificationNotice() {
   );
 }
 
+const TABS = [
+  { id: 'licencias', label: 'Licencias y descargas' },
+  { id: 'pedidos', label: 'Pedidos' },
+  { id: 'perfil', label: 'Perfil' },
+] as const;
+type TabId = (typeof TABS)[number]['id'];
+
+/** Avisos con los que la API redirige aquí (enlaces de descarga caducados o licencias anuladas). */
+const NOTICES: Record<string, string> = {
+  'enlace-caducado': 'Ese enlace de descarga ha caducado (duran 7 días). Puedes descargar tus archivos desde aquí cuando quieras.',
+  'licencia-revocada': 'Esa licencia se anuló por un reembolso o una disputa del pago, así que sus archivos ya no están disponibles.',
+};
+
 export default function AccountPage() {
   const { data: user } = useSession();
   const logout = useLogout();
   const navigate = useNavigate();
+  const [sp, setSp] = useSearchParams();
+  const tab: TabId = TABS.some((t) => t.id === sp.get('tab')) ? (sp.get('tab') as TabId) : 'licencias';
+  const notice = NOTICES[sp.get('aviso') ?? ''];
+  const selectTab = (id: TabId) => setSp(id === 'licencias' ? {} : { tab: id }, { replace: true });
+
   if (!user) return null;
   return (
     <>
@@ -120,10 +140,42 @@ export default function AccountPage() {
           </Button>
         }
       />
-      <div className="container" style={{ display: 'grid', gap: 'var(--s-6)', maxWidth: 760, marginInline: 'auto' }}>
+      <div className="container" style={{ display: 'grid', gap: 'var(--s-6)', maxWidth: 860, marginInline: 'auto', paddingBottom: 'var(--s-16)' }}>
+        {notice && <Alert tone="info">{notice}</Alert>}
         {!user.emailVerified && <VerificationNotice />}
-        <ProfileForm user={user} />
-        <PasswordForm />
+        <div role="tablist" aria-label="Secciones de la cuenta" className={tabs.tabs}>
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls={`panel-${t.id}`}
+              tabIndex={tab === t.id ? 0 : -1}
+              className={tabs.tab}
+              onClick={() => selectTab(t.id)}
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                const i = TABS.findIndex((x) => x.id === tab);
+                const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]!;
+                selectTab(next.id);
+                document.getElementById(`tab-${next.id}`)?.focus();
+              }}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} style={{ display: 'grid', gap: 'var(--s-6)' }}>
+          {tab === 'licencias' && <LicensesList />}
+          {tab === 'pedidos' && <OrdersList />}
+          {tab === 'perfil' && (
+            <>
+              <ProfileForm user={user} />
+              <PasswordForm />
+            </>
+          )}
+        </div>
       </div>
     </>
   );

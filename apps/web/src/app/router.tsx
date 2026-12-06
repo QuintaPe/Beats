@@ -19,11 +19,15 @@ const ForgotPasswordPage = lazy(() => import('../pages/auth/ForgotPasswordPage')
 const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage'));
 const VerifyEmailPage = lazy(() => import('../pages/auth/VerifyEmailPage'));
 const AccountPage = lazy(() => import('../pages/AccountPage'));
+const CartPage = lazy(() => import('../pages/CartPage'));
+const PurchaseCompletePage = lazy(() => import('../pages/PurchaseCompletePage'));
 
 const DashboardPage = lazy(() => import('../pages/admin/DashboardPage'));
 const BeatsListPage = lazy(() => import('../pages/admin/BeatsListPage'));
 const NewBeatPage = lazy(() => import('../pages/admin/NewBeatPage'));
 const BeatEditPage = lazy(() => import('../pages/admin/BeatEditPage'));
+const SalesPage = lazy(() => import('../pages/admin/SalesPage'));
+const SaleDetailPage = lazy(() => import('../pages/admin/SaleDetailPage'));
 const LicensesAdminPage = lazy(() => import('../pages/admin/LicensesAdminPage'));
 const TaxonomyPage = lazy(() => import('../pages/admin/TaxonomyPage'));
 const MessagesPage = lazy(() => import('../pages/admin/MessagesPage'));
@@ -54,6 +58,16 @@ export const router = createBrowserRouter([
           { path: 'recuperar-contrasena', element: <ForgotPasswordPage /> },
           { path: 'restablecer-contrasena', element: <ResetPasswordPage /> },
           { path: 'verificar-email', element: <VerifyEmailPage /> },
+          { path: 'carrito', element: <CartPage /> },
+          {
+            // URL de retorno de Stripe (la genera la API: mantener sincronizada).
+            path: 'compra/completada',
+            element: (
+              <RequireAuth>
+                <PurchaseCompletePage />
+              </RequireAuth>
+            ),
+          },
           {
             path: 'cuenta',
             element: (
@@ -83,6 +97,8 @@ export const router = createBrowserRouter([
           { path: 'beats', element: <BeatsListPage /> },
           { path: 'beats/nuevo', element: <NewBeatPage /> },
           { path: 'beats/:id', element: <BeatEditPage /> },
+          { path: 'ventas', element: <SalesPage /> },
+          { path: 'ventas/:id', element: <SaleDetailPage /> },
           { path: 'licencias', element: <LicensesAdminPage /> },
           { path: 'generos', element: <TaxonomyPage /> },
           { path: 'mensajes', element: <MessagesPage /> },

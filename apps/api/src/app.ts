@@ -15,8 +15,14 @@ import { createAuthService } from './modules/auth/auth.service.js';
 import { createAdminBeatsRouter } from './modules/beats/beats.routes.js';
 import { createBeatsService } from './modules/beats/beats.service.js';
 import { createCatalogRouter } from './modules/catalog/catalog.js';
+import { createCheckoutRouter } from './modules/checkout/checkout.routes.js';
+import { createCheckoutService } from './modules/checkout/checkout.service.js';
 import { createAdminMessagesRouter, createContactRouter } from './modules/contact/contact.js';
+import { createDownloadsRouter } from './modules/downloads/downloads.js';
 import { createAdminLicensesRouter, createPublicLicensesRouter } from './modules/licenses/licenses.routes.js';
+import { createAccountOrdersRouter, createAdminOrdersRouter } from './modules/orders/orders.routes.js';
+import { createPaymentsService } from './modules/payments/payments.service.js';
+import { createStripeWebhookRouter } from './modules/payments/webhook.routes.js';
 import { createSitemapRouter } from './modules/seo/sitemap.js';
 import { createAdminSettingsRouter, createPublicSettingsRouter } from './modules/settings/settings.js';
 import { createAdminTaxonomyRouter, createPublicTaxonomyRouter } from './modules/taxonomy/taxonomy.js';
@@ -30,6 +36,8 @@ export function createApp(ctx: AppContext) {
   const limits = createLimiters(config.rateLimitEnabled);
   const auth = createAuthService(ctx);
   const beats = createBeatsService(ctx);
+  const checkout = createCheckoutService(ctx);
+  const paymentsService = createPaymentsService(ctx);
 
   const app = express();
   app.disable('x-powered-by');
@@ -66,7 +74,9 @@ export function createApp(ctx: AppContext) {
     }),
   );
 
-  // Aquí se montará (Fase 4) el webhook de Stripe: necesita el cuerpo sin parsear y va antes de JSON y CSRF.
+  // Webhook de Stripe: necesita el cuerpo sin parsear (firma) y lo llama Stripe, no un navegador → antes de JSON,
+  // CSRF y sesión. Su propio límite de tamaño; sin rate limit (Stripe reintenta y su firma ya autentica).
+  app.use('/api/v1/payments/webhook/stripe', createStripeWebhookRouter(ctx, paymentsService));
 
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
@@ -86,11 +96,14 @@ export function createApp(ctx: AppContext) {
   // Público
   api.use('/auth', createAuthRouter(ctx, auth, limits));
   api.use('/account', createAccountRouter(ctx, auth));
+  api.use('/account', createAccountOrdersRouter(ctx));
   api.use('/catalog', createCatalogRouter(ctx, limits));
   api.use('/catalog', createPublicTaxonomyRouter(ctx));
   api.use('/licenses', createPublicLicensesRouter(ctx));
   api.use('/site', createPublicSettingsRouter(ctx));
   api.use('/contact', createContactRouter(ctx, limits));
+  api.use('/checkout', createCheckoutRouter(ctx, checkout));
+  api.use('/downloads', createDownloadsRouter(ctx, limits));
 
   // Administración: autorización aplicada una sola vez, a todo el subárbol.
   const admin = Router();
@@ -100,6 +113,7 @@ export function createApp(ctx: AppContext) {
     next();
   });
   admin.use('/beats', createAdminBeatsRouter(beats));
+  admin.use('/', createAdminOrdersRouter(ctx, checkout));
   admin.use('/licenses', createAdminLicensesRouter(ctx));
   admin.use('/uploads', createUploadsRouter(ctx));
   admin.use('/messages', createAdminMessagesRouter(ctx));
@@ -112,5 +126,5 @@ export function createApp(ctx: AppContext) {
   app.use(notFoundHandler);
   app.use(errorHandler(logger));
 
-  return { app, services: { auth, beats } };
+  return { app, services: { auth, beats, checkout, payments: paymentsService } };
 }

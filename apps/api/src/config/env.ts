@@ -47,6 +47,9 @@ const envSchema = z
     ADMIN_NOTIFICATION_EMAIL: z.email(),
 
     FFMPEG_PATH: z.string().default('ffmpeg'),
+
+    STRIPE_SECRET_KEY: z.string().regex(/^(sk|rk)_(test|live)_\w+$/, 'Clave secreta de Stripe no válida (sk_test_…, sk_live_… o rk_…)'),
+    STRIPE_WEBHOOK_SECRET: z.string().regex(/^whsec_\w+$/, 'Secreto de webhook de Stripe no válido (whsec_…)'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
@@ -105,7 +108,17 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env) {
       forcePathStyle: env.S3_FORCE_PATH_STYLE,
       publicBaseUrl: env.PUBLIC_ASSETS_URL.replace(/\/$/, ''),
     },
-    commerce: { currency: env.CURRENCY, reservationMinutes: env.RESERVATION_MINUTES },
+    commerce: {
+      currency: env.CURRENCY,
+      reservationMinutes: env.RESERVATION_MINUTES,
+      /** Validez de los enlaces de descarga enviados por correo (D-12). */
+      downloadLinkDays: 7,
+    },
+    stripe: {
+      secretKey: env.STRIPE_SECRET_KEY,
+      webhookSecret: env.STRIPE_WEBHOOK_SECRET,
+      liveMode: env.STRIPE_SECRET_KEY.includes('_live_'),
+    },
     mail: {
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,

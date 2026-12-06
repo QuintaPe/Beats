@@ -1,6 +1,6 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import type { Config } from '../config/env.js';
-import { first, rows, type Db } from '../db/client.js';
+import { first, rows, type Db, type Executor } from '../db/client.js';
 import { uuidv7 } from '../lib/crypto.js';
 import type { Logger } from '../lib/logger.js';
 import { addMinutes, nowIso } from '../lib/time.js';
@@ -31,6 +31,13 @@ interface StoredPayload {
 
 export interface Mailer {
   queue<K extends TemplateName>(template: K, to: string, data: EmailTemplates[K], opts?: QueueOptions): Promise<string>;
+  /**
+   * Solo registra el correo usando `executor` (p. ej. la transacción que confirma un pago), sin enviarlo: si la
+   * transacción se revierte, el correo tampoco existe. Tras el commit, llamar a `send(ids)`; si el proceso cae
+   * antes, el job de la cola lo envía igualmente.
+   */
+  enqueue<K extends TemplateName>(executor: Executor, template: K, to: string, data: EmailTemplates[K], opts?: QueueOptions): Promise<string>;
+  send(ids: string[]): void;
   processDue(): Promise<number>;
   retry(id: string): Promise<boolean>;
   /** Espera a que terminen los envíos en curso (cierre ordenado y pruebas). */
@@ -115,19 +122,28 @@ export function createMailer(deps: {
     }
   }
 
-  return {
+  const mailer: Mailer = {
     async queue(template, to, data, opts = {}) {
+      const id = await mailer.enqueue(db, template, to, data, opts);
+      mailer.send([id]);
+      return id;
+    },
+
+    async enqueue(executor, template, to, data, opts = {}) {
       const id = uuidv7();
       const brand = await deps.getBrand();
       const { subject } = renderEmail(template, brand, data);
       const payload: StoredPayload = { data, replyTo: opts.replyTo };
-      await db.execute({
+      await executor.execute({
         sql: `INSERT INTO email_log (id, template, to_email, subject, status, payload, order_id)
               VALUES (?, ?, ?, ?, 'queued', ?, ?)`,
         args: [id, template, to, subject, JSON.stringify(payload), opts.orderId ?? null],
       });
-      track(sendOne(id).catch((err) => logger.error({ err, emailId: id }, 'Error en la cola de correo')));
       return id;
+    },
+
+    send(ids) {
+      for (const id of ids) track(sendOne(id).catch((err) => logger.error({ err, emailId: id }, 'Error en la cola de correo')));
     },
 
     async processDue() {
@@ -161,4 +177,5 @@ export function createMailer(deps: {
       await transport.verify();
     },
   };
+  return mailer;
 }

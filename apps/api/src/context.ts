@@ -3,6 +3,7 @@ import type { Db } from './db/client.js';
 import type { Logger } from './lib/logger.js';
 import type { AudioProcessor } from './services/audio.js';
 import type { Mailer } from './services/mailer.js';
+import type { PaymentGateway } from './services/payments.js';
 import type { Storage } from './services/storage.js';
 
 /**
@@ -16,4 +17,5 @@ export interface AppContext {
   storage: Storage;
   mailer: Mailer;
   audio: AudioProcessor;
+  payments: PaymentGateway;
 }

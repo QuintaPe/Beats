@@ -4,6 +4,7 @@ import { ButtonLink } from '../../components/Button';
 import { LoadingState } from '../../components/Feedback';
 import { Icon } from '../../components/Icon';
 import { useSession } from '../../features/auth/session';
+import { useCart } from '../../features/cart/cart';
 import { PlayerBar } from '../../features/player/PlayerBar';
 import { usePlayer } from '../../features/player/PlayerProvider';
 import { useSiteSettings } from '../../features/site/useSiteSettings';
@@ -51,6 +52,20 @@ function AccountAction() {
   );
 }
 
+function CartAction() {
+  const { count } = useCart();
+  return (
+    <Link to="/carrito" className={s.cartLink} aria-label={count ? `Carrito, ${count} ${count === 1 ? 'beat' : 'beats'}` : 'Carrito vacío'}>
+      <Icon name="cart" />
+      {count > 0 && (
+        <span className={s.cartCount} aria-hidden="true">
+          {count}
+        </span>
+      )}
+    </Link>
+  );
+}
+
 export function PublicLayout() {
   const { data: settings } = useSiteSettings();
   const { track } = usePlayer();
@@ -85,6 +100,7 @@ export function PublicLayout() {
           </nav>
           <div className={s.actions}>
             <ButtonLink to="/beats" variant="ghost" size="sm" icon="search" aria-label="Buscar beats" className={s.hideMobile} />
+            <CartAction />
             <AccountAction />
             <button
               className={s.menuButton}

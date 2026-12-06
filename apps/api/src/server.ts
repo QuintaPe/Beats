@@ -6,10 +6,12 @@ import { getMigrationStatus } from './db/migrator.js';
 import { startJobs } from './jobs/scheduler.js';
 import { createLogger } from './lib/logger.js';
 import { authRepository } from './modules/auth/auth.repository.js';
+import { expireStaleOrders } from './modules/checkout/checkout.repository.js';
 import { cleanupPendingUploads } from './modules/uploads/uploads.js';
 import { createAudioProcessor } from './services/audio.js';
 import { createBrandProvider } from './services/brand.js';
 import { createMailer, createSmtpTransport } from './services/mailer.js';
+import { createStripeGateway } from './services/payments.js';
 import { createS3Storage } from './services/storage.js';
 
 async function main() {
@@ -29,6 +31,7 @@ async function main() {
     logger,
     storage: createS3Storage(config.storage),
     audio: createAudioProcessor(config.ffmpegPath),
+    payments: createStripeGateway(config.stripe),
     mailer: createMailer({ db, transport, from: config.mail.from, logger, getBrand: createBrandProvider(db, config.appUrl) }),
   };
 
@@ -40,6 +43,7 @@ async function main() {
   const stopJobs = startJobs(
     [
       { name: 'email-queue', everyMs: 30_000, run: () => ctx.mailer.processDue() },
+      { name: 'orders-expiry', everyMs: 60_000, run: () => expireStaleOrders(db) },
       { name: 'auth-cleanup', everyMs: 60 * 60_000, run: () => authRepository.deleteExpired(db) },
       { name: 'uploads-cleanup', everyMs: 6 * 60 * 60_000, run: () => cleanupPendingUploads(ctx) },
     ],

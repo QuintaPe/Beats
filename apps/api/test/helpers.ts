@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import nodemailer from 'nodemailer';
+import Stripe from 'stripe';
 import request from 'supertest';
 import type { Express } from 'express';
 import { createApp } from '../src/app.js';
@@ -15,6 +16,7 @@ import { createLogger } from '../src/lib/logger.js';
 import { hashPassword } from '../src/lib/password.js';
 import { createAudioProcessor } from '../src/services/audio.js';
 import { createMailer } from '../src/services/mailer.js';
+import { mapStripeEvent, type CreateSessionInput, type PaymentGateway } from '../src/services/payments.js';
 import type { BucketScope, Storage } from '../src/services/storage.js';
 
 export const ORIGIN = 'http://localhost:5173';
@@ -37,6 +39,8 @@ export function testEnv(overrides: Record<string, string> = {}) {
     SMTP_HOST: 'localhost',
     MAIL_FROM: 'Beats <no-reply@test.dev>',
     ADMIN_NOTIFICATION_EMAIL: 'admin-inbox@test.dev',
+    STRIPE_SECRET_KEY: 'sk_test_fake',
+    STRIPE_WEBHOOK_SECRET: 'whsec_testsecret',
     ...overrides,
   };
 }
@@ -68,6 +72,56 @@ export function createMemoryStorage() {
     publicUrl: (key) => `http://cdn.test/${key}`,
   };
   return storage;
+}
+
+/**
+ * Doble de la pasarela: no llama a Stripe, pero los webhooks se firman y verifican con la librería real
+ * (`generateTestHeaderString` + `constructEvent`) y se traducen con el mismo `mapStripeEvent` de producción.
+ */
+export function createFakeGateway(webhookSecret: string) {
+  const stripe = new Stripe('sk_test_fake');
+  const sessions = new Map<string, CreateSessionInput & { status: 'open' | 'expired' | 'complete' }>();
+  const refunds: { paymentId: string; reason: string }[] = [];
+  const state = { failNextSession: false, failNextRefund: false };
+  let n = 0;
+  const gateway: PaymentGateway & {
+    sessions: typeof sessions;
+    refunds: typeof refunds;
+    state: typeof state;
+    sign(event: object): { body: string; signature: string };
+  } = {
+    sessions,
+    refunds,
+    state,
+    async createCheckoutSession(input) {
+      if (state.failNextSession) {
+        state.failNextSession = false;
+        throw new Error('Stripe caído');
+      }
+      const id = `cs_test_${++n}`;
+      sessions.set(id, { ...input, status: 'open' });
+      return { id, url: `https://checkout.stripe.test/c/pay/${id}` };
+    },
+    async expireCheckoutSession(id) {
+      const s = sessions.get(id);
+      if (s?.status === 'open') s.status = 'expired';
+    },
+    async refund(paymentId, reason) {
+      if (state.failNextRefund) {
+        state.failNextRefund = false;
+        throw new Error('Stripe caído');
+      }
+      refunds.push({ paymentId, reason });
+    },
+    parseWebhook(rawBody, signature) {
+      return mapStripeEvent(stripe.webhooks.constructEvent(rawBody, signature, webhookSecret));
+    },
+    sign(event) {
+      const body = JSON.stringify(event);
+      return { body, signature: stripe.webhooks.generateTestHeaderString({ payload: body, secret: webhookSecret }) };
+    },
+  };
+  return gateway;
 }
 
 export interface SentMail {
@@ -105,12 +159,14 @@ export async function setupTestApp(envOverrides: Record<string, string> = {}) {
   const logger = createLogger('silent');
   const storage = createMemoryStorage();
   const mail = createCaptureTransport();
+  const payments = createFakeGateway(config.stripe.webhookSecret);
   const ctx: AppContext = {
     config,
     db,
     logger,
     storage,
     audio: createAudioProcessor(config.ffmpegPath),
+    payments,
     mailer: createMailer({
       db,
       transport: mail.transport,
@@ -126,6 +182,7 @@ export async function setupTestApp(envOverrides: Record<string, string> = {}) {
     services,
     storage,
     mail,
+    payments,
     db,
     async settle() {
       await ctx.mailer.idle();

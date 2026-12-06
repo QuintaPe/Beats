@@ -99,6 +99,36 @@
   background: var(--c-surface-2);
 }
 
+.cartLink {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--c-text);
+}
+
+.cartLink:hover {
+  background: var(--c-surface-2);
+}
+
+.cartCount {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  border-radius: 9px;
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
 .mobileNav {
   position: fixed;
   inset: var(--header-h) 0 0 0;

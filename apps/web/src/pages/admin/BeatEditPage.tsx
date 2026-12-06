@@ -15,7 +15,7 @@ import { BeatStatusBadge, PreviewStatusBadge } from '../../features/admin/Status
 import { AvailabilityBadge } from '../../features/catalog/Availability';
 import { PlayButton } from '../../features/player/PlayButton';
 import { api, ApiError } from '../../lib/api';
-import { centsToInput, formatDuration, formatMoney, parseMoneyInput } from '../../lib/format';
+import { centsToInput, formatDateTime, formatDuration, formatMoney, parseMoneyInput } from '../../lib/format';
 
 const FILE_ACCEPT: Record<FileType, string> = {
   mp3: '.mp3,audio/mpeg',
@@ -247,6 +247,67 @@ function LicensesPanel({ beat }: { beat: AdminBeat }) {
   );
 }
 
+/** Reservas de exclusiva y beats vendidos en exclusiva: acciones manuales del admin (ADR-0010). */
+function AvailabilityPanel({ beat }: { beat: AdminBeat }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  if (beat.availability === 'available') return null;
+  const reserved = beat.availability === 'reserved';
+
+  const run = async () => {
+    setRunning(true);
+    setError(null);
+    try {
+      await api.post(`/admin/beats/${beat.id}/${reserved ? 'release-reservation' : 'restore-availability'}`);
+      toast(reserved ? 'Reserva liberada: el pago en curso se ha cancelado' : 'El beat vuelve a estar a la venta');
+      void qc.invalidateQueries({ queryKey: ['admin'] });
+    } catch (err) {
+      setError(err);
+    } finally {
+      setRunning(false);
+      setOpen(false);
+    }
+  };
+
+  return (
+    <section className={a.panel} aria-labelledby="availability-title">
+      <div className={a.panelHead}>
+        <h2 id="availability-title" className={a.panelTitle}>
+          Disponibilidad
+        </h2>
+        <AvailabilityBadge availability={beat.availability} />
+      </div>
+      {error != null && <ErrorAlert error={error} />}
+      <p className={a.muted}>
+        {reserved
+          ? `Un cliente está pagando la licencia exclusiva. La reserva caduca sola el ${formatDateTime(beat.reservedUntil)}.`
+          : 'Vendido en exclusiva. Si la venta se reembolsó, puedes volver a ponerlo a la venta.'}
+      </p>
+      <div>
+        <Button variant={reserved ? 'danger' : 'secondary'} onClick={() => setOpen(true)}>
+          {reserved ? 'Liberar reserva' : 'Volver a poner a la venta'}
+        </Button>
+      </div>
+      <ConfirmDialog
+        open={open}
+        title={reserved ? '¿Liberar la reserva?' : '¿Volver a poner a la venta?'}
+        confirmLabel={reserved ? 'Liberar' : 'Poner a la venta'}
+        tone={reserved ? 'danger' : 'primary'}
+        loading={running}
+        onConfirm={() => void run()}
+        onCancel={() => setOpen(false)}
+      >
+        {reserved
+          ? 'Se cancelará el pago en curso del cliente. Si aun así llegara a completarlo, solo se le entregaría si el beat sigue libre; si no, se le reembolsa automáticamente.'
+          : 'Solo es posible si no queda ninguna licencia exclusiva vigente para este beat.'}
+      </ConfirmDialog>
+    </section>
+  );
+}
+
 type Action = 'publish' | 'unpublish' | 'archive' | 'delete';
 
 const ACTIONS: Record<Action, { title: string; body: string; confirm: string; tone: 'primary' | 'danger' }> = {
@@ -408,6 +469,7 @@ export default function BeatEditPage() {
         </div>
         <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
           <StatusPanel beat={beat} problems={publishProblems} />
+          <AvailabilityPanel beat={beat} />
           <MediaPanel beat={beat} />
           <PreviewPanel beat={beat} />
         </div>

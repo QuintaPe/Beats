@@ -5,6 +5,7 @@ import type {
   KeyMode,
   KeyRoot,
   MessageStatus,
+  OrderStatus,
   PreviewStatus,
   UserRole,
 } from './constants.js';
@@ -148,4 +149,108 @@ export interface ContactMessageDTO {
   status: MessageStatus;
   readAt: string | null;
   createdAt: string;
+}
+
+// ── Compra ───────────────────────────────────────────────────────────
+
+/** Motivos por los que una línea del carrito no se puede comprar (los decide siempre el servidor). */
+export type QuoteProblem = 'NOT_FOUND' | 'NOT_PUBLISHED' | 'LICENSE_UNAVAILABLE' | 'SOLD_EXCLUSIVE' | 'RESERVED' | 'ALREADY_OWNED';
+
+export interface QuoteItem {
+  beatId: string;
+  licenseId: string;
+  beatTitle: string | null;
+  beatSlug: string | null;
+  coverUrl: string | null;
+  licenseName: string | null;
+  isExclusive: boolean;
+  fileTypes: FileType[];
+  priceCents: number | null;
+  problem: QuoteProblem | null;
+  problemMessage: string | null;
+}
+
+export interface Quote {
+  items: QuoteItem[];
+  totalCents: number;
+  currency: string;
+  /** true si todas las líneas se pueden comprar. */
+  purchasable: boolean;
+}
+
+export interface CheckoutSessionResult {
+  orderId: string;
+  url: string;
+}
+
+export interface OrderItemDTO {
+  id: string;
+  beatId: string;
+  beatTitle: string;
+  beatSlug: string | null;
+  coverUrl: string | null;
+  licenseName: string;
+  isExclusive: boolean;
+  fileTypes: FileType[];
+  priceCents: number;
+}
+
+export interface OrderDTO {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  currency: string;
+  totalCents: number;
+  createdAt: string;
+  paidAt: string | null;
+  expiresAt: string;
+  items: OrderItemDTO[];
+}
+
+/** Licencia adquirida, con lo que puede descargarse. */
+export interface LicenseGrantDTO {
+  id: string;
+  licenseNumber: string;
+  status: 'active' | 'revoked';
+  grantedAt: string;
+  orderNumber: string;
+  beatTitle: string;
+  beatSlug: string | null;
+  coverUrl: string | null;
+  licenseName: string;
+  isExclusive: boolean;
+  /** Archivos incluidos en la licencia que existen para el beat. */
+  files: { fileType: FileType; label: string; sizeBytes: number }[];
+}
+
+export interface AdminOrderListItem {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  customerName: string;
+  customerEmail: string;
+  totalCents: number;
+  currency: string;
+  itemCount: number;
+  hasExclusive: boolean;
+  createdAt: string;
+  paidAt: string | null;
+}
+
+export interface AdminOrderDetail extends OrderDTO {
+  userId: string;
+  customerName: string;
+  customerEmail: string;
+  payments: {
+    id: string;
+    status: 'created' | 'succeeded' | 'failed' | 'refunded' | 'disputed';
+    amountCents: number;
+    currency: string;
+    providerSessionId: string | null;
+    providerPaymentId: string | null;
+    failureReason: string | null;
+    createdAt: string;
+  }[];
+  grants: { id: string; orderItemId: string; licenseNumber: string; beatTitle: string; licenseName: string; status: 'active' | 'revoked'; downloads: number }[];
+  emails: { id: string; template: string; status: 'queued' | 'sent' | 'failed'; createdAt: string }[];
 }

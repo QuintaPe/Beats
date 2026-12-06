@@ -1,6 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type {
   AdminBeat,
+  AdminOrderDetail,
+  AdminOrderListItem,
   ContactMessageDTO,
   GenreDTO,
   LicenseDTO,
@@ -24,6 +26,8 @@ export const adminKeys = {
   users: (q: object) => ['admin', 'users', q] as const,
   emails: (q: object) => ['admin', 'emails', q] as const,
   settings: ['admin', 'settings'] as const,
+  orders: (q: object) => ['admin', 'orders', q] as const,
+  order: (id: string) => ['admin', 'order', id] as const,
 };
 
 export interface AdminStats {
@@ -114,4 +118,19 @@ export const useAdminSettings = () =>
     queryKey: adminKeys.settings,
     queryFn: () =>
       api.get<{ settings: SiteSettings; voiceTag: { assetId: string; filename: string | null; sizeBytes: number } | null }>('/admin/settings'),
+  });
+
+export const useAdminOrders = (q: { page: number; q?: string; status?: string }) =>
+  useQuery({
+    queryKey: adminKeys.orders(q),
+    queryFn: () => api.get<Paginated<AdminOrderListItem>>('/admin/orders', { ...q, pageSize: 25 }),
+    placeholderData: keepPreviousData,
+  });
+
+export const useAdminOrder = (id: string, poll = false) =>
+  useQuery({
+    queryKey: adminKeys.order(id),
+    queryFn: () => api.get<{ order: AdminOrderDetail }>(`/admin/orders/${id}`).then((r) => r.order),
+    // Tras pedir un reembolso se consulta cada 3 s hasta que el webhook de Stripe lo confirme.
+    refetchInterval: poll ? 3000 : false,
   });
