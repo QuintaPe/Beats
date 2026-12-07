@@ -149,11 +149,13 @@ Accesibilidad: enlace "Saltar al contenido", foco visible, etiquetas asociadas a
 - `sitemap.xml` lo sirve **la API** (conoce los beats publicados). En producción, el hosting del frontend debe
   reescribir `https://tudominio.com/sitemap.xml` → `https://api.tudominio.com/sitemap.xml` (en desarrollo lo hace el
   proxy de Vite).
-- **Middleware de Vercel** (`middleware.ts` + `src/edge/`): para cada navegación pide los datos a la API e inyecta los
+- **Middleware de Vercel** (fuente en `src/edge/middleware.ts`, desplegado como `middleware.js` generado por
+  `npm run build:middleware`; no se edita a mano, ADR-0012): para cada navegación pide los datos a la API e inyecta los
   metadatos de la ruta (las redes sociales no ejecutan JavaScript), responde 404 a rutas y beats inexistentes y añade
   las cabeceras de seguridad. Si la API falla, sirve la SPA tal cual. El `index.html` marca sus metadatos por defecto con
   `data-head`; `main.tsx` retira al arrancar los que vengan en el HTML (por defecto o del edge) para no duplicarlos.
-  El código del edge se comprueba con `tsconfig.edge.json` (sin tipos del DOM).
+  El código del edge se comprueba con `tsconfig.edge.json` (sin tipos del DOM); una prueba ejecuta además el `middleware.js`
+  generado y `npm run ci` exige que esté al día.
 
 ## 9. Compra
 
@@ -191,7 +193,7 @@ Desde la Fase 5 estos flujos son pruebas E2E automatizadas en el repositorio ([1
 ## 11. Despliegue
 
 En Vercel (D-32): ver [12 §6](12-despliegue.md#6-web-vercel). `vercel.json` cubre el *fallback* de la SPA y la caché
-inmutable de `/assets`; `middleware.ts`, los metadatos, los 404, `/sitemap.xml` y las cabeceras de seguridad.
+inmutable de `/assets`; `middleware.js`, los metadatos, los 404, `/sitemap.xml` y las cabeceras de seguridad.
 
 **CSP** (`src/edge/securityHeaders.ts`, la misma en `vite preview` para que los E2E la ejerciten): `script-src 'self'`;
 imágenes y audio solo del propio sitio, de `VITE_ASSETS_URL` (CDN o `/media` de la API) y del almacenamiento al que

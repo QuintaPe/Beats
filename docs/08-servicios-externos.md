@@ -86,6 +86,6 @@ desde el origen de la web (`APP_URL`) con la cabecera `Content-Type`; el públic
 
 ### Hosting del frontend (Vercel)
 
-`apps/web/vercel.json` (build del monorepo, *fallback* de la SPA, caché de `/assets`) y `apps/web/middleware.ts`
+`apps/web/vercel.json` (build del monorepo, *fallback* de la SPA, caché de `/assets`) y `apps/web/middleware.js` (generado desde `src/edge/middleware.ts`)
 (metadatos SEO por ruta, 404 reales, `/sitemap.xml` desde la API y cabeceras de seguridad con la CSP). Pasos en
 [12 §6](12-despliegue.md#6-web-vercel).

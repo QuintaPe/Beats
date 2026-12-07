@@ -5,7 +5,7 @@
 | Unitarias e integración de la API | Vitest + Supertest | `apps/api/test` | Endpoints reales contra una BD libSQL en memoria con las migraciones reales; Stripe, S3 y SMTP sustituidos por dobles en el borde | `npm run test -w @beats/api` |
 | Unitarias de la web | Vitest + Testing Library (jsdom) | `apps/web/src/**/*.test.ts(x)` | Lógica de cliente (carrito, formularios, formato), metadatos SEO, middleware del edge y CSP | `npm run test -w @beats/web` |
 | E2E | Playwright (Chromium) | `e2e/` | Flujos completos en un navegador real contra la API y la web **compiladas** | `npm run test:e2e` |
-| Todo | — | — | typecheck, unitarias, build y E2E, en ese orden | `npm run ci` |
+| Todo | — | — | typecheck (incluido `e2e/`), unitarias, build, `middleware.js` al día y E2E, en ese orden | `npm run ci` |
 
 No hay CI remoto (D-28): `npm run ci` es lo que se ejecuta antes de etiquetar una versión. El script de despliegue
 vuelve a pasar las pruebas de la API en el servidor.

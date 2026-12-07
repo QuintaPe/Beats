@@ -9,7 +9,9 @@ para la Fase 5 elegir entre prerender en el build o metadatos servidos por el ho
 Vercel (D-32).
 
 ## Decisión
-Un **Routing Middleware de Vercel** (`apps/web/middleware.ts`) se ejecuta en cada navegación HTML:
+Un **Routing Middleware de Vercel** se ejecuta en cada navegación HTML. El código fuente está en
+`apps/web/src/edge/middleware.ts` y se despliega empaquetado en **`apps/web/middleware.js`**: un único archivo JavaScript
+sin imports, generado por `npm run build:middleware` y versionado (ver *Consecuencias*). El middleware:
 1. Toma el `index.html` del build y pide a la API los datos de la ruta (ajustes del sitio y, en `/beats/:slug`,
    la ficha) con un tiempo máximo de 2,5 s.
 2. Sustituye los metadatos por defecto (`data-head="static"`) por título, descripción, canonical, Open Graph, Twitter
@@ -33,6 +35,11 @@ Al arrancar, la app retira las etiquetas marcadas con `data-head` porque cada p�
 - Una petición a la API por navegación HTML (dos en la ficha de un beat). Las respuestas de la API ya llevan
   `Cache-Control` y el volumen es moderado (D-27).
 - La lógica del middleware es TypeScript estándar (`Request`/`Response`) en `src/edge/`, con pruebas unitarias; cambiar
-  de hosting solo exige adaptar `middleware.ts`.
+  de hosting solo exige adaptar `src/edge/middleware.ts`.
+- **Se despliega ya empaquetado** (2026-12-07): con TypeScript 7, Vercel compilaba `middleware.ts` con el `tsconfig` de
+  Vite (`noEmit`, tipos `vite/client`) y el middleware quedaba inservible (`500 MIDDLEWARE_INVOCATION_FAILED`). Ahora
+  Vercel recibe JavaScript sin imports y no compila nada. `npm run build` lo regenera, una prueba ejecuta el archivo
+  generado y `npm run ci` falla si el versionado no coincide con el fuente.
+- Ningún error del middleware puede tumbar la web: los fallos de la API (metadatos y sitemap) se capturan.
 - En despliegues de *preview* protegidos por Vercel Authentication el middleware no puede leer `index.html` y deja
   pasar la petición sin metadatos (sin efecto en producción).
