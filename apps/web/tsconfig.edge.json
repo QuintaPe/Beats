@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "types": [] },
-  "include": ["middleware.ts", "src/edge/**/*.ts", "src/lib/routeMeta.ts", "src/lib/format.ts"],
+  "include": ["src/edge/**/*.ts", "src/lib/routeMeta.ts", "src/lib/format.ts"],
   "exclude": ["src/**/*.test.ts"]
 }

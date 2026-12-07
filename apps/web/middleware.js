@@ -1,0 +1,333 @@
+// GENERADO por scripts/build-middleware.mjs a partir de src/edge/middleware.ts. No editar a mano.
+// src/lib/format.ts
+function formatKeyLong(root, mode) {
+	if (!root) return null;
+	return `${root} ${mode === "minor" ? "menor" : "mayor"}`;
+}
+new Intl.DateTimeFormat("es-ES", {
+	day: "numeric",
+	month: "short",
+	year: "numeric"
+});
+new Intl.DateTimeFormat("es-ES", {
+	dateStyle: "medium",
+	timeStyle: "short"
+});
+// src/lib/routeMeta.ts
+var fullTitle = (title, siteName) => siteName && title !== siteName ? `${title} · ${siteName}` : title;
+var homeMeta = (s) => ({
+	title: s.producerName,
+	path: "/",
+	description: s.heroTagline || `Instrumentales originales de ${s.producerName}. Escucha, elige tu licencia y descarga al instante.`
+});
+var catalogMeta = () => ({
+	title: "Catálogo de beats",
+	path: "/beats",
+	description: "Explora todos los instrumentales: filtra por género, BPM y tonalidad y escucha las previews al instante."
+});
+var licensesMeta = () => ({
+	title: "Licencias",
+	path: "/licencias",
+	description: "Compara las licencias disponibles: archivos incluidos, límites de uso y condiciones completas."
+});
+var aboutMeta = (s) => ({
+	title: "Sobre nosotros",
+	path: "/sobre-nosotros",
+	description: s.aboutBody.slice(0, 155) || `Conoce a ${s.producerName}.`
+});
+var contactMeta = () => ({
+	title: "Contacto",
+	path: "/contacto",
+	description: "Escríbenos para beats personalizados, licencias o colaboraciones."
+});
+function beatMeta(beat, siteName, siteUrl) {
+	const key = formatKeyLong(beat.keyRoot, beat.keyMode);
+	const description = beat.description?.slice(0, 155) || `${beat.title}: instrumental ${beat.genre?.name ?? ""} a ${beat.bpm} BPM${key ? ` en ${key}` : ""}. Escucha la preview y elige tu licencia.`;
+	const prices = beat.licenses.map((l) => l.priceCents);
+	return {
+		title: `${beat.title} · ${beat.bpm} BPM`,
+		path: `/beats/${beat.slug}`,
+		description,
+		image: beat.coverUrl,
+		jsonLd: prices.length > 0 ? {
+			"@context": "https://schema.org",
+			"@type": "Product",
+			name: beat.title,
+			description,
+			image: beat.coverUrl ?? void 0,
+			url: `${siteUrl}/beats/${beat.slug}`,
+			brand: {
+				"@type": "Brand",
+				name: siteName
+			},
+			offers: {
+				"@type": "AggregateOffer",
+				priceCurrency: beat.currency.toUpperCase(),
+				lowPrice: (Math.min(...prices) / 100).toFixed(2),
+				highPrice: (Math.max(...prices) / 100).toFixed(2),
+				offerCount: prices.length,
+				availability: beat.availability === "available" ? "https://schema.org/InStock" : "https://schema.org/SoldOut"
+			}
+		} : void 0
+	};
+}
+function headTags(meta, siteName, siteUrl) {
+	const title = fullTitle(meta.title, siteName);
+	const url = meta.path !== void 0 ? `${siteUrl}${meta.path}` : void 0;
+	const tags = [{
+		tag: "title",
+		text: title
+	}];
+	if (meta.description) tags.push({
+		tag: "meta",
+		attrs: {
+			name: "description",
+			content: meta.description
+		}
+	});
+	if (url) tags.push({
+		tag: "link",
+		attrs: {
+			rel: "canonical",
+			href: url
+		}
+	});
+	tags.push({
+		tag: "meta",
+		attrs: {
+			property: "og:title",
+			content: title
+		}
+	});
+	tags.push({
+		tag: "meta",
+		attrs: {
+			property: "og:type",
+			content: "website"
+		}
+	});
+	if (meta.description) tags.push({
+		tag: "meta",
+		attrs: {
+			property: "og:description",
+			content: meta.description
+		}
+	});
+	if (url) tags.push({
+		tag: "meta",
+		attrs: {
+			property: "og:url",
+			content: url
+		}
+	});
+	if (meta.image) tags.push({
+		tag: "meta",
+		attrs: {
+			property: "og:image",
+			content: meta.image
+		}
+	});
+	if (siteName) tags.push({
+		tag: "meta",
+		attrs: {
+			property: "og:site_name",
+			content: siteName
+		}
+	});
+	tags.push({
+		tag: "meta",
+		attrs: {
+			name: "twitter:card",
+			content: meta.image ? "summary_large_image" : "summary"
+		}
+	});
+	if (meta.noindex) tags.push({
+		tag: "meta",
+		attrs: {
+			name: "robots",
+			content: "noindex, nofollow"
+		}
+	});
+	if (meta.jsonLd) tags.push({
+		tag: "jsonld",
+		text: JSON.stringify(meta.jsonLd).replace(/</g, "\\u003c")
+	});
+	return tags;
+}
+// src/edge/pageMeta.ts
+/** Rutas privadas o de flujo: nunca se indexan. */
+var PRIVATE = [
+	"/admin",
+	"/cuenta",
+	"/carrito",
+	"/compra",
+	"/entrar",
+	"/registro",
+	"/recuperar-contrasena",
+	"/restablecer-contrasena",
+	"/verificar-email"
+];
+var STATIC = {
+	"/": homeMeta,
+	"/beats": catalogMeta,
+	"/licencias": licensesMeta,
+	"/sobre-nosotros": aboutMeta,
+	"/contacto": contactMeta
+};
+var notFound = () => ({
+	title: "Página no encontrada",
+	noindex: true
+});
+async function resolvePage(pathname, fetchJson, siteUrl) {
+	const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+	const settingsRes = await fetchJson("/api/v1/site/settings");
+	if (settingsRes.status !== 200) throw new Error(`settings ${settingsRes.status}`);
+	const settings = settingsRes.body.settings;
+	const siteName = settings.producerName;
+	const done = (meta, status = 200) => ({
+		status,
+		tags: headTags(meta, siteName, siteUrl)
+	});
+	const staticMeta = STATIC[path];
+	if (staticMeta) return done(staticMeta(settings));
+	if (PRIVATE.some((p) => path === p || path.startsWith(`${p}/`))) return done({
+		title: siteName,
+		noindex: true
+	});
+	const beat = /^\/beats\/([^/]+)$/.exec(path);
+	if (beat) {
+		const res = await fetchJson(`/api/v1/catalog/beats/${encodeURIComponent(decodeURIComponent(beat[1]))}`);
+		if (res.status === 404) return done(notFound(), 404);
+		if (res.status !== 200) throw new Error(`beat ${res.status}`);
+		return done(beatMeta(res.body.beat, siteName, siteUrl));
+	}
+	return done(notFound(), 404);
+}
+var esc = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+var attrs = (a) => Object.entries(a).map(([k, v]) => ` ${k}="${esc(v)}"`).join("");
+function serializeTags(tags) {
+	return tags.map((t) => {
+		switch (t.tag) {
+			case "title": return `<title data-head="edge">${esc(t.text)}</title>`;
+			case "meta": return `<meta data-head="edge"${attrs(t.attrs)} />`;
+			case "link": return `<link data-head="edge"${attrs(t.attrs)} />`;
+			case "jsonld": return `<script data-head="edge" type="application/ld+json">${t.text}<\/script>`;
+		}
+	}).join("\n    ");
+}
+/** Sustituye los metadatos por defecto del index.html (`data-head="static"`) por los de la ruta. */
+function injectHead(html, tags) {
+	return html.replace(/<title data-head="static">[\s\S]*?<\/title>\s*/, "").replace(/<meta data-head="static"[^>]*>\s*/g, "").replace("</head>", `  ${serializeTags(tags)}\n  </head>`);
+}
+// src/edge/securityHeaders.ts
+/**
+* Cabeceras de seguridad de las páginas HTML (docs/06). Las aplica el middleware de Vercel en producción y
+* `vite preview` en los E2E, así las pruebas comprueban que la CSP no rompe nada. Se configuran con las mismas
+* variables que el build: VITE_API_URL, VITE_ASSETS_URL y VITE_UPLOAD_ORIGINS.
+* - connect-src: la API (si está en otro origen) y los orígenes del almacenamiento (subidas directas del panel).
+* - img-src / media-src: portadas y previews: VITE_ASSETS_URL (CDN, o la API si se sirven por /media) y los orígenes
+*   del almacenamiento, a los que redirige /media con una URL firmada (ADR-0013).
+* - style-src 'unsafe-inline': estilos en línea de React (atributo style); los scripts sí son estrictos.
+*/
+function originOf(url) {
+	try {
+		return url ? new URL(url).origin : null;
+	} catch {
+		return null;
+	}
+}
+function securityHeaders(env) {
+	const api = originOf(env.VITE_API_URL);
+	const assets = originOf(env.VITE_ASSETS_URL);
+	const uploads = (env.VITE_UPLOAD_ORIGINS ?? "").split(/\s+/).map(originOf).filter(Boolean);
+	const list = (...xs) => xs.filter(Boolean).join(" ");
+	return {
+		"Content-Security-Policy": [
+			"default-src 'self'",
+			"script-src 'self'",
+			"style-src 'self' 'unsafe-inline'",
+			`img-src ${list("'self'", "data:", assets, ...uploads)}`,
+			`media-src ${list("'self'", assets, ...uploads)}`,
+			"font-src 'self' data:",
+			`connect-src ${list("'self'", api, ...uploads)}`,
+			"form-action 'self'",
+			"frame-ancestors 'none'",
+			"base-uri 'self'",
+			"object-src 'none'"
+		].join("; "),
+		"X-Content-Type-Options": "nosniff",
+		"X-Frame-Options": "DENY",
+		"Referrer-Policy": "strict-origin-when-cross-origin",
+		"Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+		"Cross-Origin-Opener-Policy": "same-origin"
+	};
+}
+// src/edge/middleware.ts
+/**
+* Vercel Routing Middleware (ADR-0012). FUENTE: `npm run build:middleware` la empaqueta en `apps/web/middleware.js`, que
+* es lo que despliega Vercel (un único archivo JavaScript sin imports: Vercel no tiene que compilar TypeScript).
+* Para cada página HTML:
+* 1. pide a la API los datos de la ruta e inyecta en el <head> título, descripción, canonical, Open Graph y JSON-LD
+*    (buscadores y redes sociales no ejecutan JavaScript);
+* 2. responde 404 en rutas y beats inexistentes;
+* 3. añade las cabeceras de seguridad (CSP incluida).
+* También sirve /sitemap.xml desde la API. Si la API no responde, se sirve la SPA tal cual: nunca rompe la web.
+*
+* Variables del proyecto en Vercel (las mismas del build): VITE_API_URL (absoluta), VITE_ASSETS_URL, VITE_UPLOAD_ORIGINS.
+*/
+var API_TIMEOUT_MS = 2500;
+async function middleware(request) {
+	const url = new URL(request.url);
+	const api = originOf(process.env.VITE_API_URL);
+	if (url.pathname === "/sitemap.xml") {
+		if (!api) return new Response("Not found", { status: 404 });
+		const r = await fetch(`${api}/sitemap.xml`, { signal: AbortSignal.timeout(API_TIMEOUT_MS) }).catch(() => null);
+		if (!r) return new Response("Sitemap no disponible", {
+			status: 502,
+			headers: { "cache-control": "no-store" }
+		});
+		return new Response(r.body, {
+			status: r.status,
+			headers: {
+				"content-type": "application/xml; charset=utf-8",
+				"cache-control": "public, max-age=3600"
+			}
+		});
+	}
+	const index = await fetch(new URL("/index.html", url), { signal: AbortSignal.timeout(API_TIMEOUT_MS) }).catch(() => null);
+	if (!index?.ok) return new Response(null, { headers: { "x-middleware-next": "1" } });
+	let html = await index.text();
+	let status = 200;
+	if (api) {
+		const fetchJson = async (path) => {
+			const r = await fetch(`${api}${path}`, {
+				headers: { accept: "application/json" },
+				signal: AbortSignal.timeout(API_TIMEOUT_MS)
+			});
+			return {
+				status: r.status,
+				body: r.ok ? await r.json() : null
+			};
+		};
+		try {
+			const page = await resolvePage(url.pathname, fetchJson, url.origin);
+			html = injectHead(html, page.tags);
+			status = page.status;
+		} catch {}
+	}
+	return new Response(html, {
+		status,
+		headers: {
+			"content-type": "text/html; charset=utf-8",
+			"cache-control": "no-cache",
+			...securityHeaders(process.env)
+		}
+	});
+}
+export const config = {
+  "matcher": [
+    "/((?!assets/|.*\\.[A-Za-z0-9]+$).*)",
+    "/sitemap.xml"
+  ]
+};
+export { middleware as default };

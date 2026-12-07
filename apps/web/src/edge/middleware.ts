@@ -1,5 +1,7 @@
 /**
- * Vercel Routing Middleware (ADR-0012). Para cada página HTML:
+ * Vercel Routing Middleware (ADR-0012). FUENTE: `npm run build:middleware` la empaqueta en `apps/web/middleware.js`, que
+ * es lo que despliega Vercel (un único archivo JavaScript sin imports: Vercel no tiene que compilar TypeScript).
+ * Para cada página HTML:
  * 1. pide a la API los datos de la ruta e inyecta en el <head> título, descripción, canonical, Open Graph y JSON-LD
  *    (buscadores y redes sociales no ejecutan JavaScript);
  * 2. responde 404 en rutas y beats inexistentes;
@@ -8,8 +10,8 @@
  *
  * Variables del proyecto en Vercel (las mismas del build): VITE_API_URL (absoluta), VITE_ASSETS_URL, VITE_UPLOAD_ORIGINS.
  */
-import { injectHead, resolvePage, type FetchJson } from './src/edge/pageMeta';
-import { originOf, securityHeaders } from './src/edge/securityHeaders';
+import { injectHead, resolvePage, type FetchJson } from './pageMeta';
+import { originOf, securityHeaders } from './securityHeaders';
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -26,7 +28,8 @@ export default async function middleware(request: Request): Promise<Response> {
 
   if (url.pathname === '/sitemap.xml') {
     if (!api) return new Response('Not found', { status: 404 });
-    const r = await fetch(`${api}/sitemap.xml`, { signal: AbortSignal.timeout(API_TIMEOUT_MS) });
+    const r = await fetch(`${api}/sitemap.xml`, { signal: AbortSignal.timeout(API_TIMEOUT_MS) }).catch(() => null);
+    if (!r) return new Response('Sitemap no disponible', { status: 502, headers: { 'cache-control': 'no-store' } });
     return new Response(r.body, {
       status: r.status,
       headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' },

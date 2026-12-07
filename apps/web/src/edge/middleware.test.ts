@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import middleware from '../../middleware';
+import middleware from './middleware';
 import { securityHeaders } from './securityHeaders';
 
 const INDEX = '<html><head>\n<title data-head="static">Beats</title>\n</head><body></body></html>';
@@ -47,12 +47,30 @@ describe('middleware de Vercel', () => {
     expect(await res.text()).toContain('<title data-head="static">Beats</title>');
   });
 
+  it('sitemap con la API caída → 502 controlado, nunca un fallo del middleware', async () => {
+    vi.stubEnv('VITE_API_URL', 'https://api.example/api/v1');
+    stubFetch('down');
+    expect((await middleware(new Request('https://beats.example/sitemap.xml'))).status).toBe(502);
+  });
+
   it('sirve el sitemap de la API', async () => {
     vi.stubEnv('VITE_API_URL', 'https://api.example/api/v1');
     stubFetch('ok');
     const res = await middleware(new Request('https://beats.example/sitemap.xml'));
     expect(res.headers.get('content-type')).toContain('application/xml');
     expect(await res.text()).toBe('<urlset/>');
+  });
+});
+
+describe('middleware.js generado (el que despliega Vercel)', () => {
+  it('es autocontenido y se comporta igual que el fuente', async () => {
+    const generated = await import('../../middleware.js');
+    expect(generated.config.matcher).toContain('/sitemap.xml');
+    vi.stubEnv('VITE_API_URL', 'https://api.example/api/v1');
+    stubFetch('ok');
+    const res = await generated.default(new Request('https://beats.example/licencias'));
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain('<title data-head="edge">Licencias · Nova</title>');
   });
 });
 
