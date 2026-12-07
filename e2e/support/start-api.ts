@@ -5,7 +5,8 @@
  */
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { createClient } from '@libsql/client';
 import { apiEnv, dbUrl, E2E } from './env.ts';
@@ -21,7 +22,7 @@ Object.assign(process.env, apiEnv());
 const db = createClient({ url: dbUrl() });
 await runMigrations(db);
 
-// Fixtures del CDN (las pruebas las sirven interceptando http://cdn.e2e.test): portada PNG y, si hay ffmpeg, un MP3.
+// Fixtures del almacenamiento: portada PNG y, si hay ffmpeg, un MP3.
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
 writeFileSync(join(E2E.dir, 'cover.png'), Buffer.from(PNG, 'base64'));
 try {
@@ -39,7 +40,10 @@ const asset = async (bucket: 'public' | 'private', key: string, kind: string, mi
 };
 
 const licenses = (await exec('SELECT id, default_price_cents FROM licenses')).rows;
-const genre = async (slug: string) => (await exec('SELECT id FROM genres WHERE slug = ?', [slug])).rows[0]?.id ?? null;
+const genre = async (slug: string) => {
+  const row = (await exec('SELECT id FROM genres WHERE slug = ?', [slug])).rows[0];
+  return row ? String(row.id) : null;
+};
 const BEATS: [string, string, number, number][] = [
   ['Midnight Drill', 'drill', 142, 1],
   ['Golden Hour', 'rnb', 92, 1],
@@ -70,5 +74,14 @@ await exec('INSERT INTO users (id, email, password_hash, name, role, email_verif
   id(), E2E.admin.email, await hashPassword(E2E.admin.password), 'Admin E2E', 'admin', new Date().toISOString(),
 ]);
 db.close();
+
+// Almacenamiento simulado: destino de las redirecciones firmadas de /media. Como S3, rechaza las URLs sin firma.
+createServer((req, res) => {
+  const url = new URL(req.url ?? '/', E2E.s3);
+  if (!url.searchParams.has('X-Amz-Signature')) return void res.writeHead(403).end();
+  const file = join(E2E.dir, url.pathname.endsWith('.mp3') ? 'preview.mp3' : 'cover.png');
+  if (!existsSync(file)) return void res.writeHead(404).end();
+  res.writeHead(200, { 'content-type': file.endsWith('.mp3') ? 'audio/mpeg' : 'image/png' }).end(readFileSync(file));
+}).listen(E2E.s3Port, '127.0.0.1');
 
 await import(new URL('server.js', dist).href);

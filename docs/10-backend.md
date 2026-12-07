@@ -162,7 +162,7 @@ con `npm run create-admin:prod`. Guía completa en [12](12-despliegue.md).
 
 ## 6. Pruebas
 
-`npm test` ejecuta 86 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
+`npm test` ejecuta 89 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
 S3 en memoria, un transporte SMTP que captura los mensajes y un doble de la pasarela que firma y verifica los webhooks
 con la librería real de Stripe. La generación de previews usa **ffmpeg real** (se omite si no está instalado).
 
@@ -173,5 +173,6 @@ con la librería real de Stripe. La generación de previews usa **ffmpeg real** 
 | `beats.test.ts` | Subidas (validación, buckets, verificación), CRUD de beats, reglas de publicación, pipeline de preview, catálogo (filtros, orden, escape), reproducciones, precios por beat, licencias desactivadas, exclusiva vendida, archivado y borrado |
 | `contact.test.ts` | Contacto (avisos, Reply-To, honeypot, validación), bandeja de mensajes, cola de correo (backoff, fallos, reenvío, sin duplicados), ajustes del sitio |
 | `checkout.test.ts` | Presupuesto, compra completa por webhook (licencias, contadores, correos, descargas, enlaces del correo, PDF), webhook duplicado y firma falsa, idempotencia, licencia ya comprada, fallo de Stripe, **dos checkouts simultáneos de la misma exclusiva**, bloqueo durante la reserva (D-08), exclusiva con pagos pendientes ajenos, un checkout por cliente, venta exclusiva y licencias previas (D-09), caducidad (job y webhook), liberación manual, importe que no cuadra, pago duplicado, pago tardío, reembolso y disputa, volver a poner a la venta, tokens alterados o caducados, panel de ventas e historial |
+| `media.test.ts` | `/media` (ADR-0013): redirección firmada y cacheable de portadas y previews; nunca originales, objetos pendientes ni claves manipuladas; ventana de firma |
 
 Las pruebas E2E de toda la plataforma (Playwright) están en [13](13-pruebas.md).

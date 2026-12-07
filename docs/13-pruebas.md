@@ -27,8 +27,8 @@ Servicios externos:
 
 | Servicio | En los E2E |
 |---|---|
-| CDN (portadas y previews) | Interceptado por Playwright: sirve un PNG y un MP3 generado con ffmpeg (sin ffmpeg se omite la prueba del reproductor) |
-| Bucket privado | La API firma URLs reales; la prueba comprueba la redirección `302` a la URL firmada, sin descargar |
+| Almacenamiento (S3) | Servidor local (puerto 4012) que solo acepta URLs firmadas y sirve un PNG y un MP3 generado con ffmpeg (sin ffmpeg se omite la prueba del reproductor). Como en producción (ADR-0013), portadas y previews pasan por `/media` de la API y su redirección firmada; la prueba de la ficha comprueba que la portada se pinta |
+| Descargas | La API firma URLs reales; la prueba comprueba la redirección `302` a la URL firmada, sin descargar |
 | Stripe | Sin clave: la creación de la sesión falla (se comprueba el mensaje y que el carrito no se pierde) y el pedido pendiente se registra igual que lo haría la API. Con `E2E_STRIPE_SECRET_KEY=sk_test_…`, la sesión es real y la prueba llega hasta `checkout.stripe.com` |
 | Webhooks de Stripe | Eventos firmados con el secreto del webhook mediante la librería oficial: la API los verifica igual que en producción |
 | SMTP | Puerto cerrado: los correos quedan en la cola con reintentos (no bloquean ninguna compra, que es lo que se comprueba) |

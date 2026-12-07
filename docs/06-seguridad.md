@@ -64,6 +64,8 @@ En memoria para una sola instancia; si se escala a varias, almacén compartido (
 ## Archivos
 
 - Originales en bucket privado; solo URLs firmadas de 5 min tras verificar licencia.
+- Sin bucket público (ADR-0013), portadas y previews comparten bucket con los originales y salen por `/media`, que solo
+  firma claves registradas como públicas en `media_assets`: adivinar la clave de un original da 404 (probado).
 - Subidas: URL prefirmada con `Content-Type` y tamaño máximo fijados; tras la subida se verifica con `HEAD`
   (tamaño y tipo) antes de marcar el asset como `ready`. Claves de objeto generadas por el servidor (UUID), nunca
   el nombre del archivo del usuario.

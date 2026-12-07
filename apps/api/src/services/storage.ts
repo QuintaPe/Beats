@@ -12,7 +12,11 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { Config } from '../config/env.js';
 
-/** 'public': portadas y previews (servidas por CDN). 'private': originales (solo URLs firmadas). ADR-0005. */
+/**
+ * 'public': portadas y previews. 'private': originales (solo URLs firmadas). ADR-0005.
+ * Si el proveedor no ofrece bucket público, ambos pueden ser el mismo bucket privado y las portadas y previews se
+ * sirven con la redirección firmada de /media (ADR-0013).
+ */
 export type BucketScope = 'public' | 'private';
 
 export interface ObjectInfo {
@@ -23,6 +27,8 @@ export interface ObjectInfo {
 export interface Storage {
   presignUpload(p: { scope: BucketScope; key: string; contentType: string; expiresIn: number }): Promise<string>;
   presignDownload(p: { scope: BucketScope; key: string; filename: string; expiresIn: number }): Promise<string>;
+  /** URL firmada para mostrar el objeto en la página (sin `attachment`). `signingDate` fija la URL para que sea cacheable. */
+  presignView(p: { scope: BucketScope; key: string; expiresIn: number; signingDate: Date }): Promise<string>;
   head(scope: BucketScope, key: string): Promise<ObjectInfo | null>;
   download(scope: BucketScope, key: string, toPath: string): Promise<void>;
   upload(scope: BucketScope, key: string, fromPath: string, contentType: string): Promise<void>;
@@ -55,6 +61,9 @@ export function createS3Storage(cfg: Config['storage']): Storage {
         }),
         { expiresIn },
       ),
+
+    presignView: ({ scope, key, expiresIn, signingDate }) =>
+      getSignedUrl(client, new GetObjectCommand({ Bucket: bucket(scope), Key: key }), { expiresIn, signingDate }),
 
     async head(scope, key) {
       try {

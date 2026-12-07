@@ -17,3 +17,4 @@ Estados: **Propuesta** → **Aceptada** / **Rechazada** / **Sustituida por ADR-X
 | [0010](0010-pasarela-webhooks-y-reglas-de-reserva.md) | Pasarela de pago tras una interfaz, procesamiento de webhooks y reglas de reserva | Aceptada |
 | [0011](0011-despliegue-vps-pm2-nginx.md) | API en el VPS propio con PM2 y Nginx | Aceptada |
 | [0012](0012-metadatos-seo-en-el-edge.md) | Metadatos SEO inyectados en el edge (middleware de Vercel) | Aceptada |
+| [0013](0013-media-por-redireccion-firmada.md) | Portadas y previews por redirección firmada (sin bucket público) | Aceptada |

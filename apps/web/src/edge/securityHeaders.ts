@@ -2,8 +2,9 @@
  * Cabeceras de seguridad de las páginas HTML (docs/06). Las aplica el middleware de Vercel en producción y
  * `vite preview` en los E2E, así las pruebas comprueban que la CSP no rompe nada. Se configuran con las mismas
  * variables que el build: VITE_API_URL, VITE_ASSETS_URL y VITE_UPLOAD_ORIGINS.
- * - connect-src: la API (si está en otro origen) y los orígenes de subida directa al bucket (panel).
- * - img-src / media-src: el CDN del bucket público (portadas y previews).
+ * - connect-src: la API (si está en otro origen) y los orígenes del almacenamiento (subidas directas del panel).
+ * - img-src / media-src: portadas y previews: VITE_ASSETS_URL (CDN, o la API si se sirven por /media) y los orígenes
+ *   del almacenamiento, a los que redirige /media con una URL firmada (ADR-0013).
  * - style-src 'unsafe-inline': estilos en línea de React (atributo style); los scripts sí son estrictos.
  */
 export function originOf(url: string | undefined): string | null {
@@ -23,8 +24,8 @@ export function securityHeaders(env: Record<string, string | undefined>): Record
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    `img-src ${list("'self'", 'data:', assets)}`,
-    `media-src ${list("'self'", assets)}`,
+    `img-src ${list("'self'", 'data:', assets, ...uploads)}`,
+    `media-src ${list("'self'", assets, ...uploads)}`,
     "font-src 'self' data:", // Vite incrusta las fuentes pequeñas como data:
     `connect-src ${list("'self'", api, ...uploads)}`,
     "form-action 'self'",

@@ -24,6 +24,7 @@ import { createAccountOrdersRouter, createAdminOrdersRouter } from './modules/or
 import { createPaymentsService } from './modules/payments/payments.service.js';
 import { createStripeWebhookRouter } from './modules/payments/webhook.routes.js';
 import { createSitemapRouter } from './modules/seo/sitemap.js';
+import { createMediaRouter } from './modules/media/media.js';
 import { createAdminSettingsRouter, createPublicSettingsRouter } from './modules/settings/settings.js';
 import { createAdminTaxonomyRouter, createPublicTaxonomyRouter } from './modules/taxonomy/taxonomy.js';
 import { createUploadsRouter } from './modules/uploads/uploads.js';
@@ -87,6 +88,8 @@ export function createApp(ctx: AppContext) {
   });
 
   app.use(createSitemapRouter(ctx));
+  // Portadas y previews servidas por redirección firmada (sin bucket público): sin sesión ni CSRF, límite propio.
+  app.use(createMediaRouter(ctx, limits));
 
   const api = Router();
   api.use(limits.global);

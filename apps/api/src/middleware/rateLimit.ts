@@ -40,6 +40,8 @@ export function createLimiters(enabled: boolean) {
     }),
     downloads: make({ windowMs: 60 * MIN, limit: 30 }),
     admin: make({ windowMs: 5 * MIN, limit: 600 }),
+    /** Portadas y previews (/media): muchas por página, pero cada una es una redirección barata. */
+    media: make({ windowMs: 5 * MIN, limit: 1500 }),
   };
 }
 

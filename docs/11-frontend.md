@@ -194,8 +194,8 @@ En Vercel (D-32): ver [12 §6](12-despliegue.md#6-web-vercel). `vercel.json` cub
 inmutable de `/assets`; `middleware.ts`, los metadatos, los 404, `/sitemap.xml` y las cabeceras de seguridad.
 
 **CSP** (`src/edge/securityHeaders.ts`, la misma en `vite preview` para que los E2E la ejerciten): `script-src 'self'`;
-imágenes y audio solo del propio sitio y del CDN (`VITE_ASSETS_URL`); conexiones a la API y a los buckets de subida
-(`VITE_UPLOAD_ORIGINS`); `frame-ancestors 'none'`. `style-src` admite `'unsafe-inline'` por los estilos en línea de React.
+imágenes y audio solo del propio sitio, de `VITE_ASSETS_URL` (CDN o `/media` de la API) y del almacenamiento al que
+redirige `/media`; conexiones a la API y al almacenamiento (`VITE_UPLOAD_ORIGINS`, subidas del panel); `frame-ancestors 'none'`. `style-src` admite `'unsafe-inline'` por los estilos en línea de React.
 
 ## 12. Rendimiento y accesibilidad
 

@@ -6,10 +6,10 @@ Guía paso a paso para poner la plataforma en marcha y mantenerla. Decisiones: [
 ```
         beats.alejandroquintana.dev (Vercel)            api.beats.alejandroquintana.dev (VPS)
 Navegador ──────▶  SPA + middleware (SEO, CSP) ──── fetch ────▶  Nginx (HTTPS) ─▶ PM2: API (127.0.0.1:4001)
-    │                                                                 │   │   │
-    │ portadas y previews                                             │   │   └─▶ Stripe (pagos, webhooks)
-    └────────────▶ CDN del bucket público (R2)  ◀── subidas ──────────┘   └─────▶ SMTP (Nodemailer)
-                   bucket privado (originales, URLs firmadas 5 min)  ◀──────────── Turso (BD)
+    │   portadas y previews: /media/… ── 302 (URL firmada) ──────────┘   │   │   └─▶ Stripe (pagos, webhooks)
+    │   descargas con licencia ───────── 302 (URL firmada, 5 min) ──────┘   └─────▶ SMTP · Turso (BD)
+    ▼
+  Backblaze B2: bucket privado beats-app-prod (originales, portadas, previews) ◀── subidas firmadas del panel
 ```
 
 ## 0. Requisitos previos
@@ -20,7 +20,7 @@ Navegador ──────▶  SPA + middleware (SEO, CSP) ──── fetch 
 | VPS | El del cliente: AlmaLinux 10 con Node 22, PM2, Nginx + Certbot y ffmpeg ✅ |
 | GitHub | Repositorio (privado) desde el que despliegan Vercel y el VPS |
 | Turso | Base de datos y token de acceso ([08](08-servicios-externos.md)) |
-| Cloudflare R2 (o S3) | Dos buckets (público con dominio propio de CDN, privado) y una clave de acceso |
+| Backblaze B2 | Un bucket privado y una clave de aplicación ([§2](#2-almacenamiento-backblaze-b2)) |
 | SMTP | Proveedor transaccional con SPF, DKIM y DMARC configurados para el dominio de `MAIL_FROM` |
 | Stripe | Cuenta activada para cobros reales (modo *live*) |
 | Vercel | Proyecto conectado al repositorio |
@@ -53,13 +53,46 @@ después se cambia `TURSO_DATABASE_URL` y `pm2 restart beats`. **Prueba la resta
 Los archivos de audio no están en la BD: viven en los buckets. Activa el versionado o una réplica del bucket privado
 si el proveedor lo ofrece (son los originales que se venden).
 
-## 2. Almacenamiento (R2)
+## 2. Almacenamiento (Backblaze B2)
 
-1. Bucket público con dominio de CDN (p. ej. `cdn.beats.alejandroquintana.dev`) → `PUBLIC_ASSETS_URL` y `VITE_ASSETS_URL`.
-2. Bucket privado, sin acceso público.
-3. CORS de ambos buckets: `PUT` desde `https://beats.alejandroquintana.dev` con cabecera `Content-Type` (subidas del panel);
-   el público, además, `GET` ([08](08-servicios-externos.md#cors-del-bucket)).
-4. Clave con permiso de lectura/escritura solo sobre esos dos buckets.
+Un único bucket **privado** con todo: originales, portadas y previews. Las portadas y previews se sirven por
+`https://api.beats.alejandroquintana.dev/media/…`, que redirige a una URL firmada ([ADR-0013](adr/0013-media-por-redireccion-firmada.md));
+así no hace falta bucket público, que en B2 exige método de pago.
+
+1. **Bucket** `beats-app-prod`, tipo *Private*, endpoint `s3.us-east-005.backblazeb2.com` ✅ (creado 2026-12-06).
+   En *Lifecycle Settings* conviene *Keep prior versions for this number of days: 30*: con *Keep all versions* los
+   archivos borrados o sustituidos siguen ocupando espacio de los 10 GB gratuitos para siempre.
+2. **Clave de aplicación:** *Application Keys → Add a New Application Key* → acceso solo a `beats-app-prod`,
+   *Read and Write* → `keyID` y `applicationKey` (esta solo se ve una vez) al `.env` del VPS.
+3. **CORS** (el panel sube los archivos directamente al bucket con `PUT`). La web de B2 solo ofrece reglas de descarga,
+   así que se configura con la CLI oficial, con la *Master Application Key* (o una clave con permiso `writeBuckets`):
+
+   ```bash
+   pipx install b2            # o: pip install --user b2
+   b2 account authorize       # pide keyID y applicationKey
+   b2 bucket update --cors-rules '[{
+     "corsRuleName": "beatsWeb",
+     "allowedOrigins": ["https://beats.alejandroquintana.dev"],
+     "allowedOperations": ["s3_put", "s3_get", "s3_head"],
+     "allowedHeaders": ["content-type"],
+     "exposeHeaders": ["etag"],
+     "maxAgeSeconds": 3600
+   }]' beats-app-prod allPrivate
+   ```
+
+   Las portadas y el audio no necesitan CORS: `<img>` y `<audio>` siguen la redirección sin él.
+
+| Dónde | Variable | Valor |
+|---|---|---|
+| VPS | `S3_ENDPOINT` / `S3_REGION` | `https://s3.us-east-005.backblazeb2.com` / `us-east-005` |
+| VPS | `S3_BUCKET_PUBLIC` = `S3_BUCKET_PRIVATE` | `beats-app-prod` |
+| VPS | `S3_FORCE_PATH_STYLE` | `true` (un solo origen para la CSP) |
+| VPS | `PUBLIC_ASSETS_URL` | `https://api.beats.alejandroquintana.dev/media` |
+| Vercel | `VITE_ASSETS_URL` | `https://api.beats.alejandroquintana.dev/media` |
+| Vercel | `VITE_UPLOAD_ORIGINS` | `https://s3.us-east-005.backblazeb2.com` |
+
+Si más adelante se activa un bucket público con CDN (B2 de pago o Cloudflare R2), basta con apuntar
+`PUBLIC_ASSETS_URL` y `VITE_ASSETS_URL` al CDN y usar dos buckets; no hay cambios de código.
 
 ## 3. Servidor (VPS)
 
@@ -82,7 +115,7 @@ Una sola vez, como `deploy`:
 git clone <url-del-repositorio> ~/apps/beats
 
 # 2. Configuración y secretos (ver tabla siguiente)
-cp ~/apps/beats/apps/api/.env.example ~/apps/beats/apps/api/.env
+cp ~/apps/beats/apps/api/.env.production.example ~/apps/beats/apps/api/.env
 chmod 600 ~/apps/beats/apps/api/.env
 nano ~/apps/beats/apps/api/.env
 
@@ -159,8 +192,8 @@ Comprobación: `curl https://api.beats.alejandroquintana.dev/health` → `{"stat
    |---|---|
    | `VITE_API_URL` | `https://api.beats.alejandroquintana.dev/api/v1` (absoluta: el middleware la usa para pedir los metadatos) |
    | `VITE_SITE_URL` | `https://beats.alejandroquintana.dev` |
-   | `VITE_ASSETS_URL` | URL del CDN del bucket público (CSP: `img-src`, `media-src`) |
-   | `VITE_UPLOAD_ORIGINS` | Endpoints S3 de los dos buckets, separados por espacios (CSP: `connect-src` del panel) |
+   | `VITE_ASSETS_URL` | `https://api.beats.alejandroquintana.dev/media` (CSP: `img-src`, `media-src`) |
+   | `VITE_UPLOAD_ORIGINS` | `https://s3.us-east-005.backblazeb2.com` (CSP: subidas del panel y destino de las redirecciones de `/media`) |
 
 3. Dominios → añade `beats.alejandroquintana.dev` (registro CNAME que indique Vercel).
 4. Comprueba tras el despliegue:
@@ -205,7 +238,7 @@ Para depurar webhooks en local contra la cuenta de test: `stripe listen --forwar
 | Pagos a revisar | Panel → Ventas, filtro "En revisión" (también llega una alerta por correo) |
 | Memoria | El VPS tiene ~850 MB para todas las apps. PM2 reinicia `beats` si pasa de 300 MB; `free -h` y `pm2 status` para vigilarlo |
 | Actualizar dependencias | `npm outdated` / `npm audit` en desarrollo, `npm run ci` y desplegar |
-| Rotar secretos | SMTP, R2, Stripe y Turso: cambiar en `apps/api/.env` y `pm2 restart beats`. `APP_SECRET`: cierra todas las sesiones e invalida los enlaces de descarga enviados (las descargas desde la cuenta siguen funcionando) |
+| Rotar secretos | SMTP, B2, Stripe y Turso: cambiar en `apps/api/.env` y `pm2 restart beats`. `APP_SECRET`: cierra todas las sesiones e invalida los enlaces de descarga enviados (las descargas desde la cuenta siguen funcionando) |
 
-La API no guarda estado en el VPS (BD en Turso, archivos en R2): si el servidor se pierde, se recrea con el paso 3 y una
+La API no guarda estado en el VPS (BD en Turso, archivos en B2): si el servidor se pierde, se recrea con el paso 3 y una
 copia de `apps/api/.env` (guárdala cifrada fuera del servidor, p. ej. en un gestor de contraseñas).

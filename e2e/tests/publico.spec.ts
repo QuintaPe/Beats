@@ -17,6 +17,11 @@ test.describe('web pública', () => {
     expect(await page.locator('head title').count()).toBe(1);
     expect(await page.locator('head meta[name=description]').count()).toBe(1);
     await expect(page.getByRole('button', { name: 'Añadir al carrito' })).toHaveCount(4);
+
+    // La portada llega por /media de la API (redirección firmada al almacenamiento) y se pinta: CSP y CORP correctas.
+    const cover = page.getByRole('img', { name: 'Portada de Golden Hour' });
+    await expect(cover).toHaveAttribute('src', /^http:\/\/localhost:\d+\/media\/covers\//);
+    await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   });
 
   test('el reproductor sigue sonando al navegar', async ({ page }) => {

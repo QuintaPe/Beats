@@ -64,7 +64,8 @@ describe('CSP', () => {
       VITE_UPLOAD_ORIGINS: 'https://a.r2.example  https://b.r2.example/',
     })['Content-Security-Policy'];
     expect(csp).toContain("script-src 'self';");
-    expect(csp).toContain("img-src 'self' data: https://cdn.example;");
+    expect(csp).toContain("img-src 'self' data: https://cdn.example https://a.r2.example https://b.r2.example;");
+    expect(csp).toContain("media-src 'self' https://cdn.example https://a.r2.example https://b.r2.example;");
     expect(csp).toContain("connect-src 'self' https://a.r2.example https://b.r2.example;");
     expect(csp).toContain("frame-ancestors 'none'");
   });

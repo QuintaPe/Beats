@@ -34,6 +34,12 @@ Leyenda: ✅ implementado · 🔒 requiere sesión · 🛡️ requiere rol `admi
 |---|---|---|---|
 | ✅ | GET | `/health` (fuera de `/api/v1`) | Comprueba la BD. Para el *health check* del hosting |
 
+## Portadas y previews
+
+| | Método | Ruta | Descripción |
+|---|---|---|---|
+| ✅ | GET | `/media/<clave>` (fuera de `/api/v1`) | Solo objetos públicos `ready` de `media_assets` → `302` a una URL firmada estable durante la hora (`Cache-Control: public, max-age=<resto de la hora>`); cualquier otra clave → `404`. Límite propio: 1500 / 5 min / IP. ADR-0013 |
+
 ## Autenticación y cuenta
 
 | | Método | Ruta | Descripción |

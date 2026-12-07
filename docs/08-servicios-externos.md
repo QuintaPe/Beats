@@ -5,7 +5,7 @@
 | Servicio | Uso | Propuesta | Entorno de desarrollo |
 |---|---|---|---|
 | Turso | Base de datos | Turso (requisito) | BD Turso de desarrollo o archivo local `file:dev.db` con el mismo cliente |
-| Almacenamiento de objetos | Portadas, previews, originales | Cloudflare R2 | Bucket de desarrollo en R2 o MinIO local (S3-compatible) |
+| Almacenamiento de objetos | Portadas, previews, originales | **Backblaze B2**, un bucket privado (D-34) | Bucket de desarrollo en R2 o MinIO local (S3-compatible) |
 | Pasarela de pago | Cobros y webhooks | Stripe | Modo test + `stripe listen` para reenviar webhooks a localhost |
 | SMTP | Correos transaccionales | Brevo / Postmark / SES | Mailpit o Ethereal (captura de correos sin enviarlos) |
 | ffmpeg | Generación de previews y forma de onda | Binario en el servidor | Instalado localmente |
@@ -29,7 +29,7 @@ en `apps/api/src/config/env.ts` (si falta una variable obligatoria, el proceso n
 | `HOST` | No | Interfaz de escucha (`0.0.0.0`). En el VPS, `127.0.0.1` (y `PORT=4001`): solo Nginx llega a la API |
 | `SESSION_COOKIE_NAME`, `COOKIE_DOMAIN` | No | Cookie de sesión. `COOKIE_DOMAIN` puede quedar vacío (cookie del host de la API): la web solo habla con la API. Lo imprescindible es que web y API compartan dominio raíz |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Sí | Credenciales R2/S3 |
-| `S3_BUCKET_PUBLIC`, `S3_BUCKET_PRIVATE`, `PUBLIC_ASSETS_URL` | Sí | Buckets y URL pública (CDN) del bucket público |
+| `S3_BUCKET_PUBLIC`, `S3_BUCKET_PRIVATE`, `PUBLIC_ASSETS_URL` | Sí | Buckets y URL base de portadas y previews: el CDN del bucket público o, sin bucket público, `https://api…/media` con el mismo bucket privado en ambas (ADR-0013) |
 | `S3_FORCE_PATH_STYLE` | No | `true` para MinIO |
 | `CURRENCY`, `RESERVATION_MINUTES` | No | `eur`, 30 min (mínimo 30, exigido por Stripe) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Host sí | Servidor SMTP |
@@ -73,8 +73,8 @@ Solo variables públicas (acaban en el bundle). Referencia en [`apps/web/.env.ex
 | `VITE_API_URL` | `/api/v1` | Base de la API (`https://api.tudominio.com/api/v1` en producción) |
 | `VITE_SITE_URL` | origen actual | URL canónica del sitio (SEO, `robots.txt`) |
 | `VITE_DEV_API_TARGET` | `http://localhost:4000` | Solo desarrollo: destino del proxy de Vite |
-| `VITE_ASSETS_URL` | — | URL del CDN del bucket público. Producción: CSP (`img-src`, `media-src`) |
-| `VITE_UPLOAD_ORIGINS` | — | Endpoints S3 de los buckets, separados por espacios. Producción: CSP (`connect-src`) para las subidas del panel |
+| `VITE_ASSETS_URL` | — | Igual que `PUBLIC_ASSETS_URL` de la API. Producción: CSP (`img-src`, `media-src`) |
+| `VITE_UPLOAD_ORIGINS` | — | Orígenes del almacenamiento S3, separados por espacios. Producción: CSP para las subidas del panel (`connect-src`) y para el destino de las redirecciones de `/media` (`img-src`, `media-src`) |
 | `VITE_SOURCEMAP` | `false` | `true` genera *sourcemaps* para depurar un build (no se publican por defecto) |
 
 En Vercel estas variables sirven tanto al build como al middleware del edge ([12 §6](12-despliegue.md#6-web-vercel)).

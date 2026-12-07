@@ -6,7 +6,9 @@ export const E2E = {
   apiPort: 4010,
   webPort: 4173,
   web: 'http://localhost:4173',
-  cdn: 'http://cdn.e2e.test',
+  /** Almacenamiento S3 simulado (servidor local de start-api.ts): solo responde a URLs firmadas. */
+  s3Port: 4012,
+  s3: 'http://localhost:4012',
   dir: join(tmpdir(), 'beats-e2e'),
   webhookSecret: 'whsec_e2elocal',
   admin: { email: 'admin@e2e.test', password: 'Admin-e2e-2026!' },
@@ -27,13 +29,14 @@ export function apiEnv(): Record<string, string> {
     RATE_LIMIT: 'off', // los límites se prueban en la API (auth.test.ts); aquí provocarían falsos fallos
     TURSO_DATABASE_URL: dbUrl(),
     APP_SECRET: 'e2e-secret-e2e-secret-e2e-secret-e2e-xx',
-    S3_ENDPOINT: 'http://s3.e2e.test',
+    S3_ENDPOINT: E2E.s3,
     S3_ACCESS_KEY_ID: 'e2e',
     S3_SECRET_ACCESS_KEY: 'e2e',
     S3_BUCKET_PUBLIC: 'public',
     S3_BUCKET_PRIVATE: 'private',
     S3_FORCE_PATH_STYLE: 'true',
-    PUBLIC_ASSETS_URL: E2E.cdn,
+    // Como en producción con Backblaze (ADR-0013): portadas y previews por la redirección firmada de /media.
+    PUBLIC_ASSETS_URL: `http://localhost:${E2E.apiPort}/media`,
     SMTP_HOST: '127.0.0.1',
     SMTP_PORT: '2525',
     MAIL_FROM: 'Beats E2E <no-reply@e2e.test>',

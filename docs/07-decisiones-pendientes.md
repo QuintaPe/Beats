@@ -12,7 +12,7 @@ que se aplicará si no se indica otra cosa. Al cerrarse, se anota la respuesta y
 | D-01 | ¿Tienda de **un solo productor/marca** o **marketplace** con varios productores que publican y cobran? | Un solo productor/marca (roles admin/cliente). Esquema preparado para añadir `producer_id` más adelante | ✅ Un solo productor/marca (2026-12-06) |
 | D-02 | ¿Pasarela de pago? (Stripe, PayPal, ambas) | Stripe Checkout (tarjeta, Apple/Google Pay; PayPal se puede activar dentro de Stripe en la UE) | ✅ Stripe Checkout (2026-12-06) |
 | D-03 | ¿Se permite comprar **sin cuenta** (como invitado)? | Cuenta obligatoria (más simple para descargas y licencias); el registro se integra en el checkout | ✅ Cuenta obligatoria (2026-12-06) |
-| D-04 | ¿Almacenamiento de archivos? | Cloudflare R2 (S3-compatible, sin coste de salida) | ✅ Propuesta por defecto (2026-12-06) |
+| D-04 | ¿Almacenamiento de archivos? | Cloudflare R2 (S3-compatible, sin coste de salida) | ✅ Propuesta por defecto (2026-12-06). **Actualizada por D-34:** Backblaze B2 con un bucket privado |
 | D-05 | ¿Previews: las sube el admin ya preparadas o las **genera el servidor** (ffmpeg: MP3 128 kbps + *voice tag* periódico)? | Generación automática con ffmpeg (requiere ffmpeg en el servidor y subir el audio del tag) | ✅ Generadas por el servidor con ffmpeg (2026-12-06) |
 
 ## Negocio y licencias
@@ -62,6 +62,7 @@ que se aplicará si no se indica otra cosa. Al cerrarse, se anota la respuesta y
 | D-31 | ¿E2E dentro del repositorio? | Playwright | ✅ **Playwright** (`@playwright/test`, solo desarrollo) |
 | D-32 | ¿Hosting del frontend? | Cloudflare Pages (D-24) | ✅ **Vercel** (indicado por el cliente): Routing Middleware para metadatos, 404 reales y CSP; `vercel.json` para caché y cabeceras fijas |
 | D-33 | ¿Cómo se aplican las migraciones en producción? | Paso del despliegue | ✅ **Al arrancar la API**: el script de despliegue común no tiene paso de migración; seguro con una instancia y migraciones aditivas ([ADR-0011](adr/0011-despliegue-vps-pm2-nginx.md)) |
+| D-34 | ¿Almacenamiento sin bucket público? | R2 con bucket público (D-04) | ✅ **Backblaze B2, un bucket privado**: portadas y previews por `GET /media/…`, que redirige a una URL firmada cacheable ([ADR-0013](adr/0013-media-por-redireccion-firmada.md)) |
 
 
 Tomadas al construir la compra, dentro de lo ya decidido. Detalle en [ADR-0010](adr/0010-pasarela-webhooks-y-reglas-de-reserva.md).

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { test as base, expect, type Page } from '@playwright/test';
@@ -10,20 +10,12 @@ import { dbUrl, E2E } from './env.ts';
 const EXPECTED = /Failed to load resource: the server responded with a status of (401|404|409|422|502)/;
 
 export const test = base.extend<{ consoleErrors: string[] }>({
-  // Automático en cada prueba: CDN de portadas/previews servido desde fixtures y fallo ante cualquier error de consola
-  // (incluidas las violaciones de la CSP).
+  // Automático en cada prueba: fallo ante cualquier error de consola (incluidas las violaciones de la CSP).
   consoleErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];
       page.on('console', (m) => m.type() === 'error' && !EXPECTED.test(m.text()) && errors.push(m.text()));
       page.on('pageerror', (e) => errors.push(e.message));
-      await page.route(`${E2E.cdn}/**`, (route) => {
-        const path = new URL(route.request().url()).pathname;
-        const file = path.startsWith('/previews/') ? 'preview.mp3' : 'cover.png';
-        const full = join(E2E.dir, file);
-        if (!existsSync(full)) return route.fulfill({ status: 404 });
-        return route.fulfill({ body: readFileSync(full), contentType: file.endsWith('.mp3') ? 'audio/mpeg' : 'image/png' });
-      });
       await use(errors);
       expect(errors, 'errores en la consola del navegador').toEqual([]);
     },

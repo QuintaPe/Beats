@@ -14,7 +14,7 @@
     "build": "npm run build:shared && npm run build -w @beats/api && npm run build -w @beats/web",
     "dev:api": "npm run build:shared && npm run dev -w @beats/api",
     "dev:web": "npm run build:shared && npm run dev -w @beats/web",
-    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present && tsc -p e2e/tsconfig.json",
     "test": "npm run build:shared && npm run test --workspaces --if-present",
     "db:migrate": "npm run db:migrate -w @beats/api",
     "create-admin": "npm run create-admin -w @beats/api",

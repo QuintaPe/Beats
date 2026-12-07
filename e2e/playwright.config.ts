@@ -38,7 +38,11 @@ export default defineConfig({
       cwd: '..',
       url: E2E.web,
       reuseExistingServer: false,
-      env: { VITE_DEV_API_TARGET: `http://localhost:${E2E.apiPort}`, VITE_ASSETS_URL: E2E.cdn },
+      env: {
+        VITE_DEV_API_TARGET: `http://localhost:${E2E.apiPort}`,
+        VITE_ASSETS_URL: `http://localhost:${E2E.apiPort}/media`,
+        VITE_UPLOAD_ORIGINS: E2E.s3,
+      },
       timeout: 60_000,
     },
   ],

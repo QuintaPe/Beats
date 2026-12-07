@@ -53,7 +53,7 @@ test.describe('compra', () => {
     const mp3 = await page.getByRole('link', { name: /MP3/ }).getAttribute('href');
     const dl = await page.request.get(mp3!, { maxRedirects: 0 });
     expect(dl.status()).toBe(302);
-    expect(dl.headers().location).toMatch(/^http:\/\/s3\.e2e\.test\/private\/beats\/.+X-Amz-Signature=/);
+    expect(dl.headers().location).toMatch(/^http:\/\/localhost:4012\/private\/beats\/.+X-Amz-Signature=/);
 
     const pdf = await page.request.get((await page.getByRole('link', { name: 'Contrato (PDF)' }).getAttribute('href'))!);
     expect(pdf.headers()['content-type']).toBe('application/pdf');
