@@ -10,7 +10,7 @@ import { rows } from './client.js';
  * - Archivos `NNNN_nombre.sql` aplicados en orden, cada uno en su propia transacción.
  * - Se guarda el checksum: si una migración aplicada se edita, se aborta (las migraciones son inmutables).
  */
-export const MIGRATIONS_DIR = fileURLToPath(new URL('../../migrations/', import.meta.url));
+const MIGRATIONS_DIR = fileURLToPath(new URL('../../migrations/', import.meta.url));
 
 interface Migration {
   version: string;

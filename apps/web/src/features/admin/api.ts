@@ -44,7 +44,7 @@ export interface AdminStats {
   currency: string;
 }
 
-export interface AdminUser extends PublicUser {
+interface AdminUser extends PublicUser {
   disabled: boolean;
   paidOrders: number;
   totalSpentCents: number;
@@ -63,8 +63,8 @@ export interface EmailLogItem {
   retryable: boolean;
 }
 
-export type CountedGenre = GenreDTO & { beatCount: number };
-export type CountedTag = TagDTO & { beatCount: number };
+type CountedGenre = GenreDTO & { beatCount: number };
+type CountedTag = TagDTO & { beatCount: number };
 
 export const useAdminStats = () => useQuery({ queryKey: adminKeys.stats, queryFn: () => api.get<AdminStats>('/admin/stats') });
 

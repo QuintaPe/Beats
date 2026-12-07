@@ -17,7 +17,7 @@ const NAV = [
   { to: '/contacto', label: 'Contacto' },
 ];
 
-export function Logo({ name }: { name: string }) {
+function Logo({ name }: { name: string }) {
   return (
     <Link to="/" className={s.logo} aria-label={`${name}, inicio`}>
       <span className={s.logoMark} aria-hidden="true">

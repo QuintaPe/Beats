@@ -4,7 +4,7 @@ import { api } from '../../lib/api';
 
 export type CatalogParams = Partial<Omit<CatalogQuery, 'availableOnly'>> & { availableOnly?: boolean };
 
-export const catalogKeys = {
+const catalogKeys = {
   list: (p: CatalogParams) => ['catalog', 'list', p] as const,
   detail: (slug: string) => ['catalog', 'beat', slug] as const,
 };

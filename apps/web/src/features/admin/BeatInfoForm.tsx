@@ -14,7 +14,7 @@ type Values = { [K in keyof BeatCreateInput]: BeatCreateInput[K] };
 
 const KEY_OPTIONS = KEY_ROOTS.flatMap((root) => KEY_MODES.map((mode) => ({ value: `${root}:${mode}`, label: formatKeyLabel(root, mode)! })));
 
-export function beatToValues(b?: AdminBeat): Values {
+function beatToValues(b?: AdminBeat): Values {
   return {
     title: b?.title ?? '',
     slug: b?.slug,

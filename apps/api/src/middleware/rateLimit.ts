@@ -6,7 +6,7 @@ import type { ApiErrorBody } from '@beats/shared';
  * Límites por ámbito (docs/06). Almacén en memoria: válido para una instancia.
  * Para varias instancias, sustituir `store` por uno compartido.
  */
-export type Limiter = RequestHandler;
+type Limiter = RequestHandler;
 
 const tooMany: ApiErrorBody = {
   error: { code: 'RATE_LIMITED', message: 'Demasiadas peticiones. Espera un momento e inténtalo de nuevo.' },

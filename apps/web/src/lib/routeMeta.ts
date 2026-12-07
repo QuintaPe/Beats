@@ -18,7 +18,7 @@ export interface RouteMeta {
 
 type Brand = Pick<SiteSettings, 'producerName' | 'heroTagline' | 'aboutBody'>;
 
-export const fullTitle = (title: string, siteName?: string) => (siteName && title !== siteName ? `${title} · ${siteName}` : title);
+const fullTitle = (title: string, siteName?: string) => (siteName && title !== siteName ? `${title} · ${siteName}` : title);
 
 export const homeMeta = (s: Brand): RouteMeta => ({
   title: s.producerName,

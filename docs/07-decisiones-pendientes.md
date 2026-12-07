@@ -2,6 +2,8 @@
 
 **Estado: todas las decisiones cerradas el 2026-12-06** (D-01, D-02, D-03 y D-05 respondidas explícitamente; el resto, propuesta por defecto aceptada).
 
+**2026-12-07 — Reorientación a servicios y productos** ([14](14-plan-servicios-y-productos.md)): D-35 a D-37 cerradas por el cliente; D-38 a D-45, propuesta por defecto aceptada (2026-12-07).
+
 Preguntas que debían resolverse antes de la Fase 2. Junto a cada una, la **propuesta por defecto**
 que se aplicará si no se indica otra cosa. Al cerrarse, se anota la respuesta y, si es arquitectónica, se crea un ADR.
 
@@ -78,3 +80,20 @@ Tomadas al construir la compra, dentro de lo ya decidido. Detalle en [ADR-0010](
 | I-07 | Una exclusiva reembolsada no vuelve sola a la venta; el admin decide | Puede haber acuerdos con el comprador fuera de la web |
 | I-08 | Carrito en `localStorage` con solo identificadores; máximo 20 beats | Precios siempre del servidor; sin carrito en BD para invitados |
 
+## Reorientación: servicios y productos (2026-12-07)
+
+Plan en [14](14-plan-servicios-y-productos.md). Todas cerradas el 2026-12-07.
+
+| # | Pregunta | Propuesta por defecto | Respuesta |
+|---|---|---|---|
+| D-35 | ¿Qué se hace con la venta de beats? | Quitarla y dejar «Beats personalizados» como servicio | ✅ **Se mantiene tal cual**, como sección secundaria (2026-12-07) |
+| D-36 | ¿Adónde lleva el botón de contacto de los servicios? | DM de Instagram | ✅ **Formulario de la web** con el servicio ya seleccionado (2026-12-07) |
+| D-37 | ¿Los productos digitales se compran con cuenta o sin ella? | Con cuenta | ✅ **Con cuenta**, como los beats (2026-12-07) |
+| D-38 | ¿Se mantiene el script `create-admin`? El administrador de producción se asigna desde la BD | Mantenerlo: crea el primer administrador en entornos nuevos y en local sin tocar la BD a mano | ✅ Propuesta por defecto (2026-12-07) · Fase 6 |
+| D-39 | ¿El formulario de contacto pide un dato para responder por DM? | Campo opcional «Instagram o teléfono» | ✅ Propuesta por defecto (2026-12-07) · Fase 7 |
+| D-40 | ¿Servicios editables desde el panel o fijos en el código? | Editables desde el panel (tabla `services`), con los 9 servicios del cliente como carga inicial | ✅ Propuesta por defecto (2026-12-07) · Fase 7 |
+| D-41 | Navegación principal | Servicios online · Estudio · Productos · Beats · Sobre nosotros · Contacto | ✅ Propuesta por defecto (2026-12-07) · Fase 8 |
+| D-42 | ¿Una página por categoría o una por servicio? | Una por categoría (`/servicios-online`, `/estudio`) con el contenido completo de cada servicio | ✅ Propuesta por defecto (2026-12-07) · Fase 8 |
+| D-43 | ¿Los productos tienen demo de audio? | Opcional: un MP3 público subido tal cual, sin voice tag, que suena en el reproductor de la web | ✅ Propuesta por defecto (2026-12-07) · Fase 9 |
+| D-44 | ¿Contrato PDF para los productos? | No: condiciones de uso en la ficha, el correo de entrega y la cuenta, con copia guardada en el pedido | ✅ Propuesta por defecto (2026-12-07) · Fase 9 |
+| D-45 | Orden de la portada | Estudio → tres apartados → productos destacados → beats destacados → «¿Tienes un proyecto en mente?» | ✅ Propuesta por defecto (2026-12-07) · Fase 10 |

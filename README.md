@@ -65,6 +65,7 @@ docs/             Documentación y decisiones de arquitectura
 | [11 — Frontend](docs/11-frontend.md) | Guía del frontend: rutas, datos, reproductor, panel, SEO, pruebas |
 | [12 — Despliegue](docs/12-despliegue.md) | Producción: Turso, R2, VPS (PM2 + Nginx), Stripe, Vercel, operación |
 | [13 — Pruebas](docs/13-pruebas.md) | Unitarias, integración y E2E; `npm run ci` |
+| [14 — Servicios y productos](docs/14-plan-servicios-y-productos.md) | Plan de reorientación por fases (6–11) |
 | [ADR](docs/adr/) | Registro de decisiones arquitectónicas |
 
 ## Instalación y despliegue

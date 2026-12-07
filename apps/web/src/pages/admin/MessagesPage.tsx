@@ -8,7 +8,7 @@ import { useAdminMessages } from '../../features/admin/api';
 import { useListParams } from '../../features/admin/useListParams';
 import { formatDateTime } from '../../lib/format';
 
-export const MESSAGE_STATUS_LABEL: Record<MessageStatus, string> = { unread: 'Sin leer', read: 'Leídos', archived: 'Archivados' };
+const MESSAGE_STATUS_LABEL: Record<MessageStatus, string> = { unread: 'Sin leer', read: 'Leídos', archived: 'Archivados' };
 
 export default function MessagesPage() {
   const { page, filters, set } = useListParams(['status'] as const);

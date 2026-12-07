@@ -5,7 +5,7 @@ import { Icon } from '../../components/Icon';
 import { formatLimit, formatMoney } from '../../lib/format';
 import s from './LicenseCard.module.css';
 
-export interface LicenseLike {
+interface LicenseLike {
   name: string;
   description: string;
   terms: string;
@@ -18,7 +18,7 @@ export interface LicenseLike {
 }
 
 /** Resumen legible de las condiciones de una licencia (las condiciones completas van en el desplegable). */
-export function licenseFeatures(l: LicenseLike): string[] {
+function licenseFeatures(l: LicenseLike): string[] {
   return [
     formatLimit(l.maxStreams, 'reproducciones'),
     formatLimit(l.maxSales, 'ventas o descargas'),

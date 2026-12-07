@@ -31,14 +31,14 @@ const EXT: Record<string, string> = {
 };
 
 /** Portadas: públicas (CDN). Audio original, stems y voice tag: privados. */
-export const scopeForKind = (kind: AssetKind | 'preview'): BucketScope =>
+const scopeForKind = (kind: AssetKind | 'preview'): BucketScope =>
   kind === 'cover' || kind === 'preview' ? 'public' : 'private';
 
-export interface AssetRow {
+interface AssetRow {
   id: string;
   storage_bucket: BucketScope;
   storage_key: string;
-  kind: AssetKind | 'preview' | 'document';
+  kind: AssetKind | 'preview';
   mime_type: string;
   size_bytes: number;
   original_filename: string | null;

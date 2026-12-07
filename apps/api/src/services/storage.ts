@@ -19,7 +19,7 @@ import type { Config } from '../config/env.js';
  */
 export type BucketScope = 'public' | 'private';
 
-export interface ObjectInfo {
+interface ObjectInfo {
   size: number;
   contentType: string | undefined;
 }

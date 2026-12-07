@@ -2,7 +2,7 @@ import { FILE_TYPES, type FileType, type LicenseDTO, type LicenseInput } from '@
 import { bool, first, rows, toInt, type Executor } from '../../db/client.js';
 import { nowIso } from '../../lib/time.js';
 
-export interface LicenseRow {
+interface LicenseRow {
   id: string;
   name: string;
   slug: string;

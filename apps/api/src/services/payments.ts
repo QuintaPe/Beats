@@ -5,7 +5,7 @@ import type { Config } from '../config/env.js';
  * Pasarela de pago (ADR-0010). La API solo depende de esta interfaz; la implementación real es Stripe Checkout.
  * Los importes se calculan siempre en el servidor y se envían en céntimos.
  */
-export interface CheckoutLine {
+interface CheckoutLine {
   name: string;
   description: string;
   amountCents: number;

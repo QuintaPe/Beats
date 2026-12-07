@@ -31,7 +31,7 @@ export interface BeatRow {
   updated_at: string;
 }
 
-export interface BeatFileRow {
+interface BeatFileRow {
   id: string;
   file_type: FileType;
   asset_id: string;
@@ -40,7 +40,7 @@ export interface BeatFileRow {
   storage_key: string;
 }
 
-export interface BeatLicenseRow {
+interface BeatLicenseRow {
   license_id: string;
   name: string;
   is_exclusive: number;

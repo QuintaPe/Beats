@@ -3,7 +3,7 @@ import type { ApiErrorBody } from '@beats/shared';
 /** URL base de la API: '/api/v1' (mismo origen vía proxy en desarrollo) o la URL absoluta en producción. */
 export const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '/api/v1';
 
-export interface FieldIssue {
+interface FieldIssue {
   path: string;
   message: string;
 }

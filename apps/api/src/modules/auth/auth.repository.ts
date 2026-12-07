@@ -2,7 +2,7 @@ import { first, type Executor } from '../../db/client.js';
 import { nowIso } from '../../lib/time.js';
 import type { UserRow } from './auth.types.js';
 
-export type TokenType = 'password_reset' | 'email_verification';
+type TokenType = 'password_reset' | 'email_verification';
 
 const USER_COLUMNS = 'id, email, password_hash, name, role, email_verified_at, disabled_at, created_at';
 

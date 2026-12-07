@@ -46,7 +46,7 @@ export async function resolvePage(pathname: string, fetchJson: FetchJson, siteUr
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const attrs = (a: Record<string, string>) => Object.entries(a).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
 
-export function serializeTags(tags: HeadTag[]): string {
+function serializeTags(tags: HeadTag[]): string {
   return tags
     .map((t) => {
       switch (t.tag) {

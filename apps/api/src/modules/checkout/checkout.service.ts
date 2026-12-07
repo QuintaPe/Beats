@@ -54,7 +54,7 @@ interface Row {
 }
 
 /** Línea validada, con los datos que se congelan en `order_items` (snapshot). */
-export interface PricedItem extends QuoteItem {
+interface PricedItem extends QuoteItem {
   licenseTerms: string | null;
 }
 
@@ -80,7 +80,7 @@ async function loadRow(db: Executor, item: CartItem) {
  * Valida cada línea del carrito con los datos actuales. `userId` (opcional) permite detectar licencias ya compradas
  * y no considerar bloqueante una reserva del propio cliente (se cancela al abrir el nuevo checkout).
  */
-export async function priceItems(ctx: AppContext, db: Executor, items: CartItem[], userId: string | null): Promise<PricedItem[]> {
+async function priceItems(ctx: AppContext, db: Executor, items: CartItem[], userId: string | null): Promise<PricedItem[]> {
   const now = nowIso();
   const out: PricedItem[] = [];
   for (const item of items) {
@@ -138,7 +138,7 @@ export async function priceItems(ctx: AppContext, db: Executor, items: CartItem[
   return out;
 }
 
-export function toQuote(ctx: AppContext, items: PricedItem[]): Quote {
+function toQuote(ctx: AppContext, items: PricedItem[]): Quote {
   return {
     items: items.map(({ licenseTerms: _t, ...rest }) => rest),
     totalCents: items.reduce((n, i) => n + (i.priceCents ?? 0), 0),

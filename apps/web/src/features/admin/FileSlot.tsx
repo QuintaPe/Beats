@@ -74,7 +74,8 @@ export function FileSlot({ label, kind, accept, current, imageUrl, onUploaded, o
             {current.filename ?? 'Archivo'} · {formatBytes(current.sizeBytes)}
           </span>
         ) : (
-          <span className={s.name}>Sin archivo</span>
+          // La portada solo trae su URL (sin nombre ni tamaño): si hay imagen, está subida.
+          <span className={s.name}>{imageUrl ? 'Imagen subida' : 'Sin archivo'}</span>
         )}
         {error && (
           <span className={s.error} role="alert">

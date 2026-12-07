@@ -11,7 +11,7 @@ const TAG_OFFSET_MS = 4_000;
 const WAVEFORM_POINTS = 200;
 const ANALYSIS_RATE = 4_000;
 
-export interface PreviewOptions {
+interface PreviewOptions {
   sourcePath: string;
   tagPath: string;
   outputPath: string;
@@ -20,7 +20,7 @@ export interface PreviewOptions {
   tagIntervalSeconds: number;
 }
 
-export interface AudioAnalysis {
+interface AudioAnalysis {
   durationSeconds: number;
   peaks: number[];
 }

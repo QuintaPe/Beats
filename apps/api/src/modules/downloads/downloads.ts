@@ -19,7 +19,7 @@ import { settingsRepository } from '../settings/settings.js';
  */
 
 /** `pdf` = contrato de licencia; el resto, archivos del beat. */
-export type DownloadKind = FileType | 'pdf';
+type DownloadKind = FileType | 'pdf';
 const KINDS = [...FILE_TYPES, 'pdf'] as const;
 const SIGNED_URL_SECONDS = 300;
 
@@ -31,7 +31,7 @@ export function signDownloadToken(secret: string, grantId: string, kind: Downloa
   return `${body}.${hmac(secret, 'download', body)}`;
 }
 
-export function verifyDownloadToken(secret: string, token: string): { grantId: string; kind: DownloadKind } | null {
+function verifyDownloadToken(secret: string, token: string): { grantId: string; kind: DownloadKind } | null {
   const parts = token.split('.');
   if (parts.length !== 4) return null;
   const [grantId, kind, exp, sig] = parts as [string, string, string, string];
@@ -60,7 +60,7 @@ interface GrantRow {
   customer_email: string;
 }
 
-export async function loadGrant(db: Executor, grantId: string) {
+async function loadGrant(db: Executor, grantId: string) {
   return first<GrantRow>(
     await db.execute({
       sql: `SELECT g.id, g.user_id, g.status, g.license_number, g.is_exclusive, g.granted_at, g.beat_id,
