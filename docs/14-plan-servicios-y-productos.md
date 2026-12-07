@@ -91,19 +91,39 @@ Objetivo: que el cliente pueda gestionar sus servicios y precios desde el panel,
       `formatServicePrice` en la web y un E2E del panel (editar con vista previa, regla de precio, ocultar y
       reordenar). `npm run ci` en verde: 103 pruebas de API, 52 de web y 19 E2E.
 
-### Fase 8 — Servicios: web pública
+### Fase 8 — Servicios: web pública ✅ (2026-12-07)
 
-- [ ] Navegación nueva (D-41): **Servicios online · Estudio · Productos · Beats · Sobre nosotros · Contacto**.
-- [ ] Páginas `/servicios-online` y `/estudio` (D-42). Cada servicio aparece como una tarjeta con precio visible y
-      su contenido completo desplegable. Los paquetes de estudio se presentan en columnas comparables (como la
-      página de licencias), con «Horas adicionales» aparte.
-- [ ] Cada servicio tiene el botón **«Consultar este servicio»**, que lleva a `/contacto?servicio=<slug>` con el
-      servicio seleccionado. **Ningún servicio tiene carrito ni pago.**
-- [ ] Bloque «Información importante antes de contratar» al final de cada apartado.
-- [ ] Contacto: selector de servicio (opcional) y el campo de contacto alternativo.
-- [ ] SEO: metadatos en el edge, JSON-LD `Service` con su precio cuando lo hay, entradas en el sitemap.
-- [ ] Accesibilidad y móvil, como el resto de la web. Pruebas E2E: ver un servicio, consultar y que el mensaje
-      llegue al panel con el servicio.
+- [x] Navegación nueva (D-41): **Servicios online · Estudio · Beats · Sobre nosotros · Contacto**. «Productos» se
+      añade en la Fase 9, cuando exista la tienda: un enlace a una página vacía sería un botón sin función.
+      «Licencias» sale de la navegación principal y queda en el pie (y enlazada desde los beats y el carrito).
+- [x] Páginas `/servicios-online` y `/estudio` (D-42), una sola página React (`ServicesPage`) con la categoría
+      como parámetro:
+      - **Online:** tarjetas anchas con precio, resumen, nota importante y el contenido completo en el
+        desplegable «Ver qué incluye».
+      - **Estudio:** los paquetes en columnas comparables con el contenido visible. Los servicios del estudio
+        **sin contenido** (hoy «Horas adicionales») se muestran aparte, en una fila. La regla es de datos, no de
+        nombres: el cliente decide desde el panel qué es paquete (con contenido) y qué es complemento.
+      - Los destacados se marcan como «Recomendado» y llevan el botón principal.
+- [x] Cada servicio tiene **«Consultar este servicio»** → `/contacto?servicio=<slug>`. **Ningún servicio tiene
+      carrito ni pago.**
+- [x] Bloque «Información importante antes de contratar» y cierre «¿Tienes un proyecto en mente?» al final de
+      cada apartado (`ImportantInfo` y `ContactCta`, reutilizables en la portada de la Fase 10).
+- [x] Contacto: selector de servicio opcional, agrupado por categoría y con el precio del elegido. `?servicio=`
+      lo preselecciona y propone el asunto («Consulta: Doble»); un slug desconocido u oculto se ignora. Campo
+      opcional «Instagram o teléfono».
+- [x] SEO:
+      - Metadatos de las dos páginas en `routeMeta.ts`, compartidos por React y el edge. La descripción sale del
+        primer párrafo de la introducción.
+      - JSON-LD `ItemList` de `Service`, con `Offer` solo cuando hay precio fijo.
+      - Las páginas están en el sitemap.
+      - `middleware.js` regenerado.
+- [x] Pruebas:
+      - API: sitemap.
+      - Edge: metadatos y JSON-LD de servicios, incluido el fallo de la API.
+      - Web: `ServiceCard`.
+      - E2E: ver un servicio, desplegarlo, consultarlo y comprobar que el mensaje llega al panel con el servicio,
+        el contacto alternativo y el filtro. Estudio en móvil. Un solo `h1` en las páginas nuevas.
+      - Resultado: 103 pruebas de API, 55 de web y 22 E2E en verde.
 
 ### Fase 9 — Productos digitales con pago
 

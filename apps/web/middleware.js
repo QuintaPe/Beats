@@ -38,8 +38,65 @@ var aboutMeta = (s) => ({
 var contactMeta = () => ({
 	title: "Contacto",
 	path: "/contacto",
-	description: "Escríbenos para beats personalizados, licencias o colaboraciones."
+	description: "Escríbenos para consultar un servicio, reservar una sesión de estudio, pedir un beat personalizado o resolver dudas."
 });
+/** Rutas públicas de cada categoría de servicio (D-42). */
+var SERVICE_PATHS = {
+	online: "/servicios-online",
+	studio: "/estudio"
+};
+var SERVICE_PAGE = {
+	online: {
+		title: "Servicios online",
+		intro: "servicesOnlineIntro",
+		fallback: "Mezcla, mastering, plantillas vocales y beats personalizados a distancia. Consulta precios y escríbenos."
+	},
+	studio: {
+		title: "Estudio de grabación",
+		intro: "servicesStudioIntro",
+		fallback: "Sesiones de grabación con mezcla y mastering incluidos. Consulta los paquetes y reserva tu sesión."
+	}
+};
+/**
+* Páginas de servicios. JSON-LD: lista de `Service` con su oferta cuando hay precio fijo («Consultar» no lleva
+* precio). Los servicios no se venden en la web: no hay `availability` ni enlace de compra.
+*/
+function servicesMeta(category, s, services, siteUrl) {
+	const page = SERVICE_PAGE[category];
+	const path = SERVICE_PATHS[category];
+	const intro = s[page.intro].split(/\n\s*\n/)[0].trim();
+	return {
+		title: page.title,
+		path,
+		description: intro ? intro.length > 155 ? `${intro.slice(0, 154).trimEnd()}…` : intro : page.fallback,
+		jsonLd: services.length > 0 ? {
+			"@context": "https://schema.org",
+			"@type": "ItemList",
+			name: page.title,
+			url: `${siteUrl}${path}`,
+			itemListElement: services.map((sv, i) => ({
+				"@type": "ListItem",
+				position: i + 1,
+				item: {
+					"@type": "Service",
+					name: sv.subtitle ? `${sv.title} (${sv.subtitle})` : sv.title,
+					description: sv.summary || void 0,
+					provider: {
+						"@type": "Organization",
+						name: s.producerName,
+						url: siteUrl
+					},
+					...sv.priceCents !== null ? { offers: {
+						"@type": "Offer",
+						price: (sv.priceCents / 100).toFixed(2),
+						priceCurrency: "EUR",
+						...sv.priceLabel ? { description: sv.priceLabel } : {}
+					} } : {}
+				}
+			}))
+		} : void 0
+	};
+}
 function beatMeta(beat, siteName, siteUrl) {
 	const key = formatKeyLong(beat.keyRoot, beat.keyMode);
 	const description = beat.description?.slice(0, 155) || `${beat.title}: instrumental ${beat.genre?.name ?? ""} a ${beat.bpm} BPM${key ? ` en ${key}` : ""}. Escucha la preview y elige tu licencia.`;
@@ -194,6 +251,12 @@ async function resolvePage(pathname, fetchJson, siteUrl) {
 		title: siteName,
 		noindex: true
 	});
+	const category = Object.keys(SERVICE_PATHS).find((c) => SERVICE_PATHS[c] === path);
+	if (category) {
+		const res = await fetchJson(`/api/v1/services?category=${category}`);
+		if (res.status !== 200) throw new Error(`services ${res.status}`);
+		return done(servicesMeta(category, settings, res.body.items, siteUrl));
+	}
 	const beat = /^\/beats\/([^/]+)$/.exec(path);
 	if (beat) {
 		const res = await fetchJson(`/api/v1/catalog/beats/${encodeURIComponent(decodeURIComponent(beat[1]))}`);

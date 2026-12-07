@@ -39,7 +39,7 @@ test.describe('accesibilidad', () => {
   });
 
   test('un único h1 por página pública', async ({ page }) => {
-    for (const path of ['/', '/beats', '/beats/neon-rain', '/licencias', '/sobre-nosotros', '/contacto', '/carrito']) {
+    for (const path of ['/', '/servicios-online', '/estudio', '/beats', '/beats/neon-rain', '/licencias', '/sobre-nosotros', '/contacto', '/carrito']) {
       await page.goto(path);
       await expect(page.locator('h1')).toHaveCount(1);
     }

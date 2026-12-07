@@ -1,4 +1,4 @@
-import { expect, hasPreviewAudio, test } from '../support/fixtures.ts';
+import { expect, hasPreviewAudio, loginAdmin, test } from '../support/fixtures.ts';
 
 test.describe('web pública', () => {
   test('inicio, catálogo con filtros en la URL y ficha de un beat @movil', async ({ page }) => {
@@ -29,7 +29,7 @@ test.describe('web pública', () => {
     await page.goto('/beats');
     await page.getByRole('button', { name: /Reproducir/ }).first().click();
     await expect(page.getByRole('button', { name: /Pausar/ }).first()).toBeVisible();
-    await page.getByRole('navigation', { name: 'Principal' }).first().getByRole('link', { name: 'Licencias' }).click();
+    await page.getByRole('navigation', { name: 'Principal' }).first().getByRole('link', { name: 'Estudio' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: /Pausar/ }).first()).toBeVisible();
   });
@@ -44,6 +44,57 @@ test.describe('web pública', () => {
     await page.getByLabel(/Mensaje/).fill('Hola, me interesa un beat personalizado para mi EP.');
     await page.getByRole('button', { name: /Enviar/ }).click();
     await expect(page.getByText(/recibido|enviado|Gracias/i).first()).toBeVisible();
+  });
+
+  test('servicios: precio visible, sin compra, y la consulta llega al panel con el servicio', async ({ page, browser }) => {
+    await page.goto('/');
+    await page.getByRole('navigation', { name: 'Principal' }).first().getByRole('link', { name: 'Servicios online' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Servicios online' })).toBeVisible();
+    await expect(page).toHaveTitle(/Servicios online/);
+    // «Beats personalizados»: el E2E del panel edita otros servicios (comparten la BD).
+    const card = page.getByRole('listitem', { name: 'Beats personalizados', exact: true });
+    await expect(card).toContainText('130,00 €');
+    await expect(card).toContainText('por beat personalizado');
+    // El contenido completo está en el desplegable; ningún servicio se puede añadir al carrito.
+    await expect(card.getByText('Desarrollo de una instrumental original.')).toBeHidden();
+    await card.getByText('Ver qué incluye').click();
+    await expect(card.getByText('Desarrollo de una instrumental original.')).toBeVisible();
+    await expect(page.getByRole('button', { name: /carrito|Comprar|Pagar/i })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Información importante antes de contratar' })).toBeVisible();
+
+    // «Consultar este servicio» abre el contacto con el servicio elegido y el asunto propuesto.
+    await card.getByRole('link', { name: 'Consultar este servicio' }).click();
+    await expect(page).toHaveURL(/\/contacto\?servicio=beats-personalizados$/);
+    await expect(page.getByLabel(/Servicio/)).toHaveValue(/.+/);
+    await expect(page.getByLabel(/Asunto/)).toHaveValue('Consulta: Beats personalizados');
+    await page.getByLabel(/Nombre/).fill('Rafa E2E');
+    await page.getByLabel(/Correo/).fill('rafa@e2e.test');
+    await page.getByLabel(/Instagram o teléfono/).fill('@rafa.e2e');
+    await page.getByLabel(/Mensaje/).fill('Hola, busco un beat personalizado para mi próximo single.');
+    await page.getByRole('button', { name: /Enviar/ }).click();
+    await expect(page.getByText(/recibido|enviado|Gracias/i).first()).toBeVisible();
+
+    // En el panel aparece con el servicio y el contacto alternativo, y el filtro por servicio lo encuentra.
+    const admin = await browser.newPage();
+    await loginAdmin(admin);
+    await admin.goto('/admin/mensajes');
+    await admin.getByRole('combobox', { name: 'Filtrar por servicio' }).selectOption({ label: 'Beats personalizados' });
+    const row = admin.getByRole('row', { name: /Rafa E2E/ });
+    await expect(row).toContainText('Beats personalizados');
+    await row.getByRole('link', { name: 'Consulta: Beats personalizados' }).click();
+    await expect(admin.getByText('@rafa.e2e')).toBeVisible();
+    await admin.close();
+  });
+
+  test('estudio: paquetes comparables y consulta @movil', async ({ page }) => {
+    await page.goto('/estudio');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    for (const name of ['Express', 'Doble', 'Emergente', 'Horas adicionales']) {
+      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    }
+    await expect(page.getByText('120,00 €')).toBeVisible();
+    await page.getByRole('group', { name: 'Horas adicionales' }).getByRole('link', { name: 'Consultar' }).click();
+    await expect(page.getByLabel(/Asunto/)).toHaveValue('Consulta: Horas adicionales');
   });
 
   test('una ruta inexistente muestra la página 404', async ({ page }) => {

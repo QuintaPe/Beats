@@ -3,7 +3,17 @@ import type { BeatDetail } from '@beats/shared';
 import { injectHead, resolvePage, type FetchJson } from './pageMeta';
 
 const SITE = 'https://beats.example';
-const settings = { producerName: 'Nova "Beats"', heroTagline: 'Beats <oscuros>', aboutBody: 'Productor de Madrid.' };
+const settings = {
+  producerName: 'Nova "Beats"',
+  heroTagline: 'Beats <oscuros>',
+  aboutBody: 'Productor de Madrid.',
+  servicesOnlineIntro: 'Trabajamos a distancia.\n\nSegundo párrafo.',
+  servicesStudioIntro: '',
+};
+const services = [
+  { title: 'Mezcla y master', subtitle: '', summary: 'Tu canción terminada.', priceCents: 5000, priceLabel: 'por canción' },
+  { title: 'EP / Álbum', subtitle: '', summary: '', priceCents: null, priceLabel: 'Presupuesto personalizado' },
+];
 const beat = {
   slug: 'noche', title: 'Noche', bpm: 140, keyRoot: 'A', keyMode: 'minor', description: null, genre: { name: 'Trap' },
   coverUrl: 'https://cdn.example/c.webp', currency: 'eur', availability: 'available',
@@ -18,7 +28,11 @@ const api =
       ? { status: 200, body: { settings } }
       : path === '/api/v1/catalog/beats/noche'
         ? { status: 200, body: { beat } }
-        : { status: 404, body: null });
+        : path === '/api/v1/services?category=online'
+          ? { status: 200, body: { items: services } }
+          : path === '/api/v1/services?category=studio'
+            ? { status: 200, body: { items: [] } }
+            : { status: 404, body: null });
 
 const INDEX = `<html><head>
     <title data-head="static">Beats</title>
@@ -42,6 +56,22 @@ describe('metadatos en el edge', () => {
     // Los metadatos por defecto desaparecen: no hay títulos ni descripciones duplicados.
     expect(h.match(/<title/g)).toHaveLength(1);
     expect(h.match(/name="description"/g)).toHaveLength(1);
+  });
+
+  it('servicios: descripción del primer párrafo, JSON-LD con precio solo si lo hay', async () => {
+    const { status, html: h } = await html('/servicios-online');
+    expect(status).toBe(200);
+    expect(h).toContain('<title data-head="edge">Servicios online · Nova &quot;Beats&quot;</title>');
+    expect(h).toContain('name="description" content="Trabajamos a distancia."');
+    expect(h).toContain('rel="canonical" href="https://beats.example/servicios-online"');
+    const ld = JSON.parse(/<script data-head="edge" type="application\/ld\+json">(.*?)<\/script>/.exec(h)![1]!);
+    expect(ld.itemListElement[0].item).toMatchObject({ '@type': 'Service', name: 'Mezcla y master', offers: { price: '50.00', priceCurrency: 'EUR' } });
+    expect(ld.itemListElement[1].item.offers).toBeUndefined();
+    // Sin introducción ni servicios: texto por defecto y sin JSON-LD.
+    const studio = await html('/estudio');
+    expect(studio.html).toContain('Sesiones de grabación');
+    expect(studio.html).not.toContain('ld+json');
+    await expect(resolvePage('/estudio', api({ '/api/v1/services?category=studio': { status: 500, body: null } }), SITE)).rejects.toThrow();
   });
 
   it('escapa los textos del productor', async () => {

@@ -190,6 +190,8 @@ describe.skipIf(!hasFfmpeg)('flujo completo: subir, generar preview, publicar y 
     expect(res.headers['content-type']).toContain('application/xml');
     expect(res.text).toContain(`<loc>http://localhost:5173/beats/${slug}</loc>`);
     expect(res.text).toContain('<loc>http://localhost:5173/contacto</loc>');
+    expect(res.text).toContain('<loc>http://localhost:5173/servicios-online</loc>');
+    expect(res.text).toContain('<loc>http://localhost:5173/estudio</loc>');
   });
 
   it('los borradores no son visibles públicamente', async () => {

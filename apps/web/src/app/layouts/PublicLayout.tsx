@@ -10,12 +10,17 @@ import { usePlayer } from '../../features/player/PlayerProvider';
 import { useSiteSettings } from '../../features/site/useSiteSettings';
 import s from './PublicLayout.module.css';
 
+/** Navegación (D-41). «Productos» se añade con la tienda de productos digitales (Fase 9). */
 const NAV = [
+  { to: '/servicios-online', label: 'Servicios online' },
+  { to: '/estudio', label: 'Estudio' },
   { to: '/beats', label: 'Beats' },
-  { to: '/licencias', label: 'Licencias' },
   { to: '/sobre-nosotros', label: 'Sobre nosotros' },
   { to: '/contacto', label: 'Contacto' },
 ];
+
+/** El pie añade las licencias de los beats, que ya no están en la navegación principal. */
+const FOOTER_NAV = [...NAV, { to: '/licencias', label: 'Licencias' }];
 
 function Logo({ name }: { name: string }) {
   return (
@@ -138,7 +143,7 @@ export function PublicLayout() {
               {settings?.heroTagline && <p style={{ marginTop: 'var(--s-3)', maxWidth: '40ch' }}>{settings.heroTagline}</p>}
             </div>
             <nav className={s.footerNav} aria-label="Pie de página">
-              {NAV.map((n) => (
+              {FOOTER_NAV.map((n) => (
                 <Link key={n.to} to={n.to}>
                   {n.label}
                 </Link>

@@ -1,0 +1,196 @@
+/* Columnas comparables (paquetes de estudio), como la página de licencias. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--s-4);
+  list-style: none;
+  padding: 0;
+  align-items: stretch;
+}
+
+/* Servicios online: tarjetas más anchas, con el contenido en un desplegable. */
+.gridWide {
+  composes: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  align-items: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-6);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  height: 100%;
+}
+
+.gridWide .card {
+  height: auto;
+}
+
+.featured {
+  border-color: var(--c-accent-line);
+  background: linear-gradient(180deg, var(--c-accent-soft), var(--c-surface) 45%);
+}
+
+.head {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+
+.title {
+  font-size: var(--fs-xl);
+}
+
+.subtitle {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.priceBlock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.price {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.priceLabel {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.priceText {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--c-accent);
+}
+
+.summary {
+  color: var(--c-text-muted);
+  line-height: var(--lh-body);
+}
+
+.body {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.details {
+  font-size: var(--fs-sm);
+}
+
+.details summary {
+  cursor: pointer;
+  color: var(--c-text);
+  font-weight: 600;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.details summary::-webkit-details-marker {
+  display: none;
+}
+
+.details summary:hover {
+  color: var(--c-accent);
+}
+
+.details[open] summary svg {
+  rotate: 180deg;
+}
+
+.details[open] .body {
+  margin-top: var(--s-4);
+}
+
+.ideal {
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.note {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  background: var(--c-bg-raised);
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.note svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--c-accent);
+}
+
+.actions {
+  margin-top: auto;
+  padding-top: var(--s-2);
+}
+
+.extra {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-4);
+  align-items: center;
+  padding: var(--s-5) var(--s-6);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+}
+
+.extraMain {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.extraTitle {
+  font-size: var(--fs-lg);
+}
+
+.extraNote {
+  display: flex;
+  gap: var(--s-2);
+  align-items: baseline;
+  font-size: var(--fs-sm);
+  color: var(--c-text-faint);
+}
+
+.extraNote svg {
+  flex: none;
+  color: var(--c-accent);
+  align-self: center;
+}
+
+.extra .priceBlock {
+  margin-top: 0;
+}
+
+@media (min-width: 760px) {
+  .extra {
+    grid-template-columns: 1fr auto auto;
+    gap: var(--s-6);
+  }
+}

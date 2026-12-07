@@ -12,6 +12,7 @@ const BeatPage = lazy(() => import('../pages/BeatPage'));
 const LicensesPage = lazy(() => import('../pages/LicensesPage'));
 const AboutPage = lazy(() => import('../pages/AboutPage'));
 const ContactPage = lazy(() => import('../pages/ContactPage'));
+const ServicesPage = lazy(() => import('../pages/ServicesPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('../pages/auth/RegisterPage'));
@@ -49,6 +50,8 @@ export const router = createBrowserRouter([
         errorElement: <RouteError />,
         children: [
           { index: true, element: <HomePage /> },
+          { path: 'servicios-online', element: <ServicesPage key="online" category="online" /> },
+          { path: 'estudio', element: <ServicesPage key="studio" category="studio" /> },
           { path: 'beats', element: <CatalogPage /> },
           { path: 'beats/:slug', element: <BeatPage /> },
           { path: 'licencias', element: <LicensesPage /> },

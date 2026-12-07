@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { AppContext } from '../../context.js';
 import { rows } from '../../db/client.js';
 
-const STATIC_PATHS = ['/', '/beats', '/licencias', '/sobre-nosotros', '/contacto'];
+const STATIC_PATHS = ['/', '/servicios-online', '/estudio', '/beats', '/licencias', '/sobre-nosotros', '/contacto'];
 
 const xmlEscape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

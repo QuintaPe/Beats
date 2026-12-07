@@ -1,4 +1,4 @@
-import type { BeatDetail, SiteSettings } from '@beats/shared';
+import type { BeatDetail, ServiceCategory, ServiceDTO, SiteSettings } from '@beats/shared';
 import { formatKeyLong } from './format';
 
 /**
@@ -47,8 +47,75 @@ export const aboutMeta = (s: Brand): RouteMeta => ({
 export const contactMeta = (): RouteMeta => ({
   title: 'Contacto',
   path: '/contacto',
-  description: 'Escríbenos para beats personalizados, licencias o colaboraciones.',
+  description: 'Escríbenos para consultar un servicio, reservar una sesión de estudio, pedir un beat personalizado o resolver dudas.',
 });
+
+/** Rutas públicas de cada categoría de servicio (D-42). */
+export const SERVICE_PATHS: Record<ServiceCategory, string> = { online: '/servicios-online', studio: '/estudio' };
+
+const SERVICE_PAGE: Record<ServiceCategory, { title: string; intro: 'servicesOnlineIntro' | 'servicesStudioIntro'; fallback: string }> = {
+  online: {
+    title: 'Servicios online',
+    intro: 'servicesOnlineIntro',
+    fallback: 'Mezcla, mastering, plantillas vocales y beats personalizados a distancia. Consulta precios y escríbenos.',
+  },
+  studio: {
+    title: 'Estudio de grabación',
+    intro: 'servicesStudioIntro',
+    fallback: 'Sesiones de grabación con mezcla y mastering incluidos. Consulta los paquetes y reserva tu sesión.',
+  },
+};
+
+export const servicePageTitle = (c: ServiceCategory) => SERVICE_PAGE[c].title;
+
+/**
+ * Páginas de servicios. JSON-LD: lista de `Service` con su oferta cuando hay precio fijo («Consultar» no lleva
+ * precio). Los servicios no se venden en la web: no hay `availability` ni enlace de compra.
+ */
+export function servicesMeta(
+  category: ServiceCategory,
+  s: Pick<SiteSettings, 'producerName' | 'servicesOnlineIntro' | 'servicesStudioIntro'>,
+  services: ServiceDTO[],
+  siteUrl: string,
+): RouteMeta {
+  const page = SERVICE_PAGE[category];
+  const path = SERVICE_PATHS[category];
+  const intro = s[page.intro].split(/\n\s*\n/)[0]!.trim();
+  return {
+    title: page.title,
+    path,
+    description: intro ? (intro.length > 155 ? `${intro.slice(0, 154).trimEnd()}…` : intro) : page.fallback,
+    jsonLd:
+      services.length > 0
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: page.title,
+            url: `${siteUrl}${path}`,
+            itemListElement: services.map((sv, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              item: {
+                '@type': 'Service',
+                name: sv.subtitle ? `${sv.title} (${sv.subtitle})` : sv.title,
+                description: sv.summary || undefined,
+                provider: { '@type': 'Organization', name: s.producerName, url: siteUrl },
+                ...(sv.priceCents !== null
+                  ? {
+                      offers: {
+                        '@type': 'Offer',
+                        price: (sv.priceCents / 100).toFixed(2),
+                        priceCurrency: 'EUR',
+                        ...(sv.priceLabel ? { description: sv.priceLabel } : {}),
+                      },
+                    }
+                  : {}),
+              },
+            })),
+          }
+        : undefined,
+  };
+}
 
 export function beatMeta(beat: BeatDetail, siteName: string, siteUrl: string): RouteMeta {
   const key = formatKeyLong(beat.keyRoot, beat.keyMode);

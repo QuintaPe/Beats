@@ -1,5 +1,17 @@
-import type { BeatDetail, SiteSettings } from '@beats/shared';
-import { aboutMeta, beatMeta, catalogMeta, contactMeta, headTags, homeMeta, licensesMeta, type HeadTag, type RouteMeta } from '../lib/routeMeta';
+import type { BeatDetail, ServiceCategory, ServiceDTO, SiteSettings } from '@beats/shared';
+import {
+  aboutMeta,
+  beatMeta,
+  catalogMeta,
+  contactMeta,
+  headTags,
+  homeMeta,
+  licensesMeta,
+  SERVICE_PATHS,
+  servicesMeta,
+  type HeadTag,
+  type RouteMeta,
+} from '../lib/routeMeta';
 
 /**
  * Metadatos de una URL para el HTML inicial (ADR-0012). Lo ejecuta la middleware de Vercel para que buscadores
@@ -32,6 +44,13 @@ export async function resolvePage(pathname: string, fetchJson: FetchJson, siteUr
   const staticMeta = STATIC[path];
   if (staticMeta) return done(staticMeta(settings));
   if (PRIVATE.some((p) => path === p || path.startsWith(`${p}/`))) return done({ title: siteName, noindex: true });
+
+  const category = (Object.keys(SERVICE_PATHS) as ServiceCategory[]).find((c) => SERVICE_PATHS[c] === path);
+  if (category) {
+    const res = await fetchJson(`/api/v1/services?category=${category}`);
+    if (res.status !== 200) throw new Error(`services ${res.status}`);
+    return done(servicesMeta(category, settings, (res.body as { items: ServiceDTO[] }).items, siteUrl));
+  }
 
   const beat = /^\/beats\/([^/]+)$/.exec(path);
   if (beat) {

@@ -22,7 +22,7 @@ npm run create-admin -- --email tu@correo.com --name "Tu Nombre"
 npm run dev:api                            # API → http://localhost:4000/health
 npm run dev:web                            # Web → http://localhost:5173 (otra terminal)
 stripe listen --forward-to localhost:4000/api/v1/payments/webhook/stripe   # webhooks en local
-npm test                                   # 103 pruebas de API + 52 de web
+npm test                                   # 103 pruebas de API + 55 de web
 ```
 
 ## Estructura

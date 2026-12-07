@@ -67,7 +67,8 @@ Regla: `components/` no sabe nada del negocio; `features/` agrupa lo de un domin
 | `/` | Inicio: hero, destacados, últimos lanzamientos, resumen "sobre", licencias | Público |
 | `/beats` | Catálogo con filtros (en la URL) y paginación | Público |
 | `/beats/:slug` | Ficha del beat: preview con forma de onda, datos, etiquetas, licencias y condiciones | Público |
-| `/licencias` · `/sobre-nosotros` · `/contacto` | Comparativa de licencias · texto del productor · formulario | Público |
+| `/servicios-online` · `/estudio` | Servicios por categoría con precio y «Consultar este servicio» (sin pago); información importante y cierre de contacto | Público |
+| `/licencias` · `/sobre-nosotros` · `/contacto` | Comparativa de licencias · texto del productor · formulario (`?servicio=<slug>` preselecciona el servicio) | Público |
 | `/entrar` · `/registro` | Login y registro (aceptan `?next=` interno) | Solo sin sesión |
 | `/recuperar-contrasena` · `/restablecer-contrasena?token=` · `/verificar-email?token=` | Flujos por correo | Público |
 | `/carrito` | Carrito con el presupuesto del servidor; pagar (con sesión) o iniciar sesión/registrarse (`?next=/carrito`). `?cancelado=` al volver de Stripe sin pagar | Público |
@@ -86,7 +87,7 @@ la API** en cada endpoint (`/admin/*` exige rol admin a nivel de router). `?next
 ## 4. Datos y estado
 
 - **Estado del servidor con TanStack Query.** Claves: `['session']`, `['site-settings']`, `['catalog', …]`,
-  `['licenses']` y todo lo del panel bajo `['admin', …]` (se borra entero al cerrar sesión). No se reintentan los 4xx.
+  `['licenses']`, `['services', categoría|'all']` (el panel las invalida al editar) y todo lo del panel bajo `['admin', …]` (se borra entero al cerrar sesión). No se reintentan los 4xx.
 - **Estado de la interfaz en la URL** cuando debe poder compartirse o sobrevivir a una recarga: filtros y página del
   catálogo y de los listados del panel. En el catálogo, cambiar un filtro añade una entrada al historial (el botón
   atrás lo deshace); escribir en el buscador la reemplaza. Los parámetros se leen con el **mismo esquema Zod que usa
