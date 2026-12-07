@@ -8,6 +8,7 @@ import type {
   LicenseDTO,
   Paginated,
   PublicUser,
+  ServiceDTO,
   SiteSettings,
   TagDTO,
 } from '@beats/shared';
@@ -19,6 +20,7 @@ export const adminKeys = {
   beats: (q: object) => ['admin', 'beats', q] as const,
   beat: (id: string) => ['admin', 'beat', id] as const,
   licenses: ['admin', 'licenses'] as const,
+  services: ['admin', 'services'] as const,
   genres: ['admin', 'genres'] as const,
   tags: ['admin', 'tags'] as const,
   messages: (q: object) => ['admin', 'messages', q] as const,
@@ -86,13 +88,16 @@ export const useAdminBeat = (id: string) =>
 export const useAdminLicenses = () =>
   useQuery({ queryKey: adminKeys.licenses, queryFn: () => api.get<{ items: LicenseDTO[] }>('/admin/licenses').then((r) => r.items) });
 
+export const useAdminServices = () =>
+  useQuery({ queryKey: adminKeys.services, queryFn: () => api.get<{ items: ServiceDTO[] }>('/admin/services').then((r) => r.items) });
+
 export const useAdminGenres = () =>
   useQuery({ queryKey: adminKeys.genres, queryFn: () => api.get<{ items: CountedGenre[] }>('/admin/genres').then((r) => r.items) });
 
 export const useAdminTags = () =>
   useQuery({ queryKey: adminKeys.tags, queryFn: () => api.get<{ items: CountedTag[] }>('/admin/tags').then((r) => r.items) });
 
-export const useAdminMessages = (q: { page: number; status?: string }) =>
+export const useAdminMessages = (q: { page: number; status?: string; serviceId?: string }) =>
   useQuery({
     queryKey: adminKeys.messages(q),
     queryFn: () => api.get<Paginated<ContactMessageDTO> & { unread: number }>('/admin/messages', { ...q, pageSize: 25 }),

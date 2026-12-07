@@ -7,6 +7,7 @@ import type {
   MessageStatus,
   OrderStatus,
   PreviewStatus,
+  ServiceCategory,
   UserRole,
 } from './constants.js';
 
@@ -149,6 +150,29 @@ export interface ContactMessageDTO {
   status: MessageStatus;
   readAt: string | null;
   createdAt: string;
+  /** Servicio por el que se preguntó; `serviceTitle` es la copia del nombre en ese momento. */
+  serviceId: string | null;
+  serviceTitle: string | null;
+  replyContact: string | null;
+}
+
+// ── Servicios ────────────────────────────────────────────────────────
+
+export interface ServiceDTO {
+  id: string;
+  category: ServiceCategory;
+  title: string;
+  subtitle: string;
+  slug: string;
+  priceCents: number | null;
+  priceLabel: string;
+  summary: string;
+  body: string;
+  note: string;
+  idealFor: string;
+  sortOrder: number;
+  isFeatured: boolean;
+  isActive: boolean;
 }
 
 // ── Compra ───────────────────────────────────────────────────────────

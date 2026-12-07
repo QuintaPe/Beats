@@ -23,6 +23,9 @@ interface MessageRow {
   status: ContactMessageDTO['status'];
   read_at: string | null;
   created_at: string;
+  service_id: string | null;
+  service_title: string | null;
+  reply_contact: string | null;
 }
 
 const toDTO = (m: MessageRow): ContactMessageDTO => ({
@@ -34,11 +37,15 @@ const toDTO = (m: MessageRow): ContactMessageDTO => ({
   status: m.status,
   readAt: m.read_at,
   createdAt: m.created_at,
+  serviceId: m.service_id,
+  serviceTitle: m.service_title,
+  replyContact: m.reply_contact,
 });
 
 /**
  * POST /contact: guarda el mensaje, avisa al administrador (con Reply-To del remitente)
- * y envía una confirmación al remitente. La IP solo se guarda como HMAC (detección de abuso sin datos personales en claro).
+ * y envía una confirmación al remitente. Si indica un servicio, se guarda con una copia de su nombre; un id que ya
+ * no existe (servicio borrado mientras se escribía) no impide enviar el mensaje: se guarda sin servicio. La IP solo se guarda como HMAC (detección de abuso sin datos personales en claro).
  */
 export function createContactRouter(ctx: AppContext, limits: Limiters) {
   const r = Router();
@@ -53,13 +60,24 @@ export function createContactRouter(ctx: AppContext, limits: Limiters) {
       return void res.status(202).json(accepted);
     }
     const id = uuidv7();
+    const service = input.serviceId
+      ? first<{ id: string; title: string }>(
+          await db.execute({ sql: 'SELECT id, title FROM services WHERE id = ?', args: [input.serviceId] }),
+        )
+      : undefined;
+    const replyContact = input.replyContact || null;
     await db.execute({
-      sql: 'INSERT INTO contact_messages (id, name, email, subject, message, ip_hash) VALUES (?, ?, ?, ?, ?, ?)',
-      args: [id, input.name, input.email, input.subject, input.message, hmac(config.secret, 'ip', req.ip ?? '')],
+      sql: `INSERT INTO contact_messages (id, name, email, subject, message, ip_hash, service_id, service_title, reply_contact)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [
+        id, input.name, input.email, input.subject, input.message, hmac(config.secret, 'ip', req.ip ?? ''),
+        service?.id ?? null, service?.title ?? null, replyContact,
+      ],
     });
-    const data = { name: input.name, email: input.email, subject: input.subject, message: input.message };
+    const data = { name: input.name, email: input.email, subject: input.subject, message: input.message, service: service?.title ?? null };
     await mailer.queue('contactAdminNotification', config.mail.adminEmail, {
       ...data,
+      replyContact,
       adminUrl: `${config.appUrl}/admin/mensajes/${id}`,
     }, { replyTo: input.email });
     await mailer.queue('contactConfirmation', input.email, data);
@@ -76,8 +94,17 @@ export function createAdminMessagesRouter(ctx: AppContext) {
 
   r.get('/', async (req, res) => {
     const q = parse(adminMessagesQuerySchema, req.query);
-    const where = q.status ? 'WHERE status = ?' : '';
-    const args = q.status ? [q.status] : [];
+    const conds: string[] = [];
+    const args: string[] = [];
+    if (q.status) {
+      conds.push('status = ?');
+      args.push(q.status);
+    }
+    if (q.serviceId) {
+      conds.push('service_id = ?');
+      args.push(q.serviceId);
+    }
+    const where = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
     const total = first<{ n: number }>(await db.execute({ sql: `SELECT COUNT(*) AS n FROM contact_messages ${where}`, args }))!.n;
     const unread = first<{ n: number }>(
       await db.execute("SELECT COUNT(*) AS n FROM contact_messages WHERE status = 'unread'"),

@@ -11,6 +11,7 @@ import s from './AdminLayout.module.css';
 
 const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/admin', label: 'Resumen', icon: 'chart', end: true },
+  { to: '/admin/servicios', label: 'Servicios', icon: 'grid' },
   { to: '/admin/beats', label: 'Beats', icon: 'music' },
   { to: '/admin/ventas', label: 'Ventas', icon: 'receipt' },
   { to: '/admin/licencias', label: 'Licencias', icon: 'file' },

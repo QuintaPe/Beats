@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { parseRichText } from '@beats/shared';
 import { createDb } from '../src/db/client.js';
 import { runMigrations } from '../src/db/migrator.js';
 import { renderEmail } from '../src/emails/templates.js';
@@ -73,8 +74,10 @@ describe('plantillas de correo', () => {
       name: '<script>alert(1)</script>',
       subject: '"><img src=x onerror=alert(1)>',
       message: 'Hola <b>mundo</b>',
+      service: '<i>Mezcla</i>',
     });
     expect(e.html).not.toContain('<script>');
+    expect(e.html).toContain('&lt;i&gt;Mezcla&lt;/i&gt;');
     expect(e.html).not.toContain('<img src=x');
     expect(e.html).toContain('&lt;b&gt;mundo&lt;/b&gt;');
     expect(e.html).toContain('Test &lt;Beats&gt;');
@@ -128,3 +131,29 @@ describe('migraciones', () => {
     await rm(dir, { recursive: true, force: true });
   });
 });
+
+describe('formato de texto de los servicios (parseRichText)', () => {
+  it('reconoce subtítulos, listas, listas numeradas y párrafos', () => {
+    const blocks = parseRichText(
+      'Intro en\ndos líneas.\n\n## ¿Qué incluye?\n- Uno\n* Dos\n\n## Pasos\n1. Primero\n2) Segundo\nCierre.',
+    );
+    expect(blocks).toEqual([
+      { type: 'paragraph', text: 'Intro en dos líneas.' },
+      { type: 'heading', text: '¿Qué incluye?' },
+      { type: 'list', ordered: false, items: ['Uno', 'Dos'] },
+      { type: 'heading', text: 'Pasos' },
+      { type: 'list', ordered: true, items: ['Primero', 'Segundo'] },
+      { type: 'paragraph', text: 'Cierre.' },
+    ]);
+  });
+
+  it('separa listas de distinto tipo, ignora líneas vacías y no interpreta HTML', () => {
+    expect(parseRichText('- a\n1. b\n\n\n<b>x</b>\r\n')).toEqual([
+      { type: 'list', ordered: false, items: ['a'] },
+      { type: 'list', ordered: true, items: ['b'] },
+      { type: 'paragraph', text: '<b>x</b>' },
+    ]);
+    expect(parseRichText('')).toEqual([]);
+  });
+});
+

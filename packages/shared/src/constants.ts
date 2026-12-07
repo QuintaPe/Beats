@@ -31,6 +31,14 @@ export type PreviewStatus = (typeof PREVIEW_STATUSES)[number];
 export const MESSAGE_STATUSES = ['unread', 'read', 'archived'] as const;
 export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
 
+/** Servicios: online (a distancia) o en el estudio (presenciales). Se contratan por el formulario, sin pago en la web. */
+export const SERVICE_CATEGORIES = ['online', 'studio'] as const;
+export type ServiceCategory = (typeof SERVICE_CATEGORIES)[number];
+export const SERVICE_CATEGORY_LABELS: Record<ServiceCategory, string> = {
+  online: 'Servicios online',
+  studio: 'Servicios presenciales',
+};
+
 export const ORDER_STATUSES = [
   'pending',
   'paid',

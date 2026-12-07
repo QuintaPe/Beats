@@ -26,6 +26,10 @@ export function parseMoneyInput(input: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
+/** Precio de un servicio: «50,00 € por canción», o solo el texto («Consultar») cuando no tiene precio. */
+export const formatServicePrice = (s: { priceCents: number | null; priceLabel: string }) =>
+  s.priceCents === null ? s.priceLabel : `${formatMoney(s.priceCents)} ${s.priceLabel}`.trim();
+
 export const centsToInput = (cents: number) => (cents / 100).toFixed(2).replace('.', ',');
 
 export function formatDuration(totalSeconds: number | null | undefined): string {

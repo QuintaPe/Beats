@@ -40,7 +40,7 @@ Cada prueba falla además si hay **errores en la consola del navegador** (salvo 
 | `publico.spec.ts` | Inicio, catálogo con filtros, ficha (título y metadatos sin duplicar) — también en móvil —, reproductor persistente, contacto, 404 |
 | `cuentas.spec.ts` | Registro, perfil, cierre de sesión, entrada, credenciales incorrectas, cliente sin acceso al panel ni a su API |
 | `compra.spec.ts` | Carrito sin sesión → registro → pago → webhook → biblioteca, descargas (302 firmado) y contrato PDF; recompra bloqueada; beat reservado; enlace caducado |
-| `panel.spec.ts` | Ventas → detalle → diálogo de reembolso → reembolso confirmado por Stripe → licencia anulada; liberar una reserva |
+| `panel.spec.ts` | Ventas → detalle → diálogo de reembolso → reembolso confirmado por Stripe → licencia anulada; liberar una reserva; servicios (editar con vista previa, regla de precio, ocultar, reordenar) |
 | `accesibilidad.spec.ts` | "Saltar al contenido", foco visible (también en alto contraste), campos etiquetados, `alt` en imágenes, un `h1` por página |
 
 Resultados: `e2e/.report/index.html` (`npx playwright show-report e2e/.report`); trazas y capturas de los fallos en

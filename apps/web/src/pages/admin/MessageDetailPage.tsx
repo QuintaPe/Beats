@@ -52,8 +52,15 @@ export default function MessageDetailPage() {
           </Link>
           <h1 className={a.title}>{m.subject}</h1>
           <p className={a.sub}>
-            {m.name} · {m.email} · {formatDateTime(m.createdAt)}
+            {m.name} · {m.email}
+            {m.replyContact && <> · {m.replyContact}</>} · {formatDateTime(m.createdAt)}
           </p>
+          {m.serviceTitle && (
+            <p className={a.sub}>
+              Servicio: <Badge tone="accent">{m.serviceTitle}</Badge>
+              {!m.serviceId && <span className={a.muted}> (ya no existe en el catálogo)</span>}
+            </p>
+          )}
         </div>
         {m.status === 'archived' && <Badge>Archivado</Badge>}
       </div>

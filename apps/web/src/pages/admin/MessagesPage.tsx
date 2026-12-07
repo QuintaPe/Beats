@@ -1,18 +1,19 @@
 import { Link } from 'react-router';
-import { MESSAGE_STATUSES, type MessageStatus } from '@beats/shared';
-import { EmptyState, ErrorState, LoadingState } from '../../components/Feedback';
+import { MESSAGE_STATUSES, SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS, type MessageStatus } from '@beats/shared';
+import { Badge, EmptyState, ErrorState, LoadingState } from '../../components/Feedback';
 import { Select } from '../../components/Form';
 import { Pagination } from '../../components/Pagination';
 import a from '../../features/admin/admin.module.css';
-import { useAdminMessages } from '../../features/admin/api';
+import { useAdminMessages, useAdminServices } from '../../features/admin/api';
 import { useListParams } from '../../features/admin/useListParams';
 import { formatDateTime } from '../../lib/format';
 
 const MESSAGE_STATUS_LABEL: Record<MessageStatus, string> = { unread: 'Sin leer', read: 'Leídos', archived: 'Archivados' };
 
 export default function MessagesPage() {
-  const { page, filters, set } = useListParams(['status'] as const);
-  const { data, isPending, isError, error, refetch } = useAdminMessages({ page, status: filters.status });
+  const { page, filters, set } = useListParams(['status', 'serviceId'] as const);
+  const { data, isPending, isError, error, refetch } = useAdminMessages({ page, status: filters.status, serviceId: filters.serviceId });
+  const services = useAdminServices();
   return (
     <>
       <div className={a.head}>
@@ -28,6 +29,20 @@ export default function MessagesPage() {
             <option key={st} value={st}>
               {MESSAGE_STATUS_LABEL[st]}
             </option>
+          ))}
+        </Select>
+        <Select aria-label="Filtrar por servicio" value={filters.serviceId ?? ''} onChange={(e) => set({ serviceId: e.target.value })}>
+          <option value="">Todos los servicios</option>
+          {SERVICE_CATEGORIES.map((c) => (
+            <optgroup key={c} label={SERVICE_CATEGORY_LABELS[c]}>
+              {services.data
+                ?.filter((s) => s.category === c)
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+            </optgroup>
           ))}
         </Select>
       </div>
@@ -59,6 +74,12 @@ export default function MessagesPage() {
                       <Link to={`/admin/mensajes/${m.id}`} className={a.rowLink} style={{ fontWeight: m.status === 'unread' ? 700 : 400 }}>
                         {m.subject}
                       </Link>
+                      {m.serviceTitle && (
+                        <>
+                          {' '}
+                          <Badge tone="accent">{m.serviceTitle}</Badge>
+                        </>
+                      )}
                     </td>
                     <td className={a.muted} style={{ whiteSpace: 'nowrap' }}>
                       {formatDateTime(m.createdAt)}

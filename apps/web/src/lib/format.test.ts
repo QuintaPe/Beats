@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { centsToInput, formatBytes, formatDuration, formatKeyLong, formatLimit, formatMoney, parseMoneyInput } from './format';
+import { centsToInput, formatBytes, formatDuration, formatKeyLong, formatLimit, formatMoney, formatServicePrice, parseMoneyInput } from './format';
 
 describe('parseMoneyInput', () => {
   it.each([
@@ -48,5 +48,14 @@ describe('formateadores', () => {
     expect(formatBytes(300 * 1024 * 1024)).toBe('300 MB');
     expect(formatLimit(null, 'reproducciones')).toBe('reproducciones ilimitadas');
     expect(formatLimit(100000, 'reproducciones')).toBe('100.000 reproducciones');
+  });
+});
+
+describe('formatServicePrice', () => {
+  it('precio con su texto, solo el precio, o solo el texto si no hay precio', () => {
+    const nb = (x: string) => x.replace(/\s/g, ' ');
+    expect(nb(formatServicePrice({ priceCents: 5000, priceLabel: 'por canción' }))).toBe('50,00 € por canción');
+    expect(nb(formatServicePrice({ priceCents: 2000, priceLabel: '' }))).toBe('20,00 €');
+    expect(formatServicePrice({ priceCents: null, priceLabel: 'Consultar' })).toBe('Consultar');
   });
 });

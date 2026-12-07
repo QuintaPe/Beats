@@ -70,7 +70,9 @@ Enlaces que generan los correos (rutas que debe implementar el frontend): `/veri
 | ✅ | GET | `/catalog/genres` · `/catalog/tags` · `/catalog/keys` | Valores de filtro con beats publicados (con `beatCount`) |
 | ✅ | GET | `/licenses` | Licencias activas con condiciones (página comparativa). `fileTypes` en orden MP3 · WAV · Stems |
 | ✅ | GET | `/site/settings` | Nombre del productor, eslogan, "Sobre nosotros", redes |
-| ✅ | POST | `/contact` | `{name, email, subject, message, website?}` (`website` = honeypot oculto) → 202 |
+| ✅ | GET | `/services` | Servicios activos (`?category=online\|studio`), ordenados por categoría y `sortOrder`. `Cache-Control: no-cache` |
+| ✅ | GET | `/services/:slug` | Ficha de un servicio activo (404 si no existe o está oculto) |
+| ✅ | POST | `/contact` | `{name, email, subject, message, serviceId?, replyContact?, website?}` (`website` = honeypot oculto) → 202. Un `serviceId` que ya no existe no impide el envío: se guarda sin servicio |
 | ✅ | GET | `/sitemap.xml` | Fuera de `/api/v1`. Páginas públicas y beats publicados (`APP_URL` como base). Caché 1 h. ADR-0009 |
 
 **Caché HTTP de las lecturas públicas:** listados del catálogo `max-age` 15–30 s (con `stale-while-revalidate`);
@@ -133,10 +135,20 @@ stems 2 GB (ZIP), voice tag 10 MB.
 | ✅ | GET/POST | `/admin/genres` · `/admin/tags` | Listado con `beatCount` / crear (etiquetas: idempotente por nombre) |
 | ✅ | PATCH/DELETE | `/admin/genres/:id` · `/admin/tags/:id` | Editar / eliminar |
 
+> **Actualizaciones parciales** (todos los `PATCH` y el `PUT /admin/settings`): solo cambian los campos enviados.
+> `parsePatch` descarta los valores por defecto que Zod rellenaría en los campos ausentes.
+
+### Servicios (Fase 7)
+| | Método | Ruta | Descripción |
+|---|---|---|---|
+| ✅ | GET/POST | `/admin/services` | Listado (incluye ocultos) / crear (al final de su categoría; slug automático si no se envía) |
+| ✅ | PUT | `/admin/services/order` | `{ids}`: todos los servicios de **una** categoría en el nuevo orden; si no, 400 `INVALID_ORDER` |
+| ✅ | GET/PATCH/DELETE | `/admin/services/:id` | Sin `priceCents` es obligatorio `priceLabel` (400). Cambiar de categoría lo lleva al final. Al borrar, los mensajes conservan el nombre del servicio |
+
 ### Mensajes, usuarios, correos, ajustes y resumen
 | | Método | Ruta | Descripción |
 |---|---|---|---|
-| ✅ | GET | `/admin/messages` | `status`, paginación; incluye contador `unread` |
+| ✅ | GET | `/admin/messages` | `status`, `serviceId`, paginación; incluye contador `unread`. Cada mensaje trae `serviceId`, `serviceTitle` y `replyContact` |
 | ✅ | GET/PATCH | `/admin/messages/:id` | Detalle / `{status: unread\|read\|archived}` |
 | ✅ | GET | `/admin/users` · `/admin/users/:id` | Búsqueda, rol; pedidos y gasto total |
 | ✅ | GET | `/admin/emails` | Registro de correos (`status`) |

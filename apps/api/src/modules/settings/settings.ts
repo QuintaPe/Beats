@@ -5,7 +5,7 @@ import { rows, first, type Executor } from '../../db/client.js';
 import { audit } from '../../lib/audit.js';
 import { unprocessable } from '../../lib/errors.js';
 import { nowIso } from '../../lib/time.js';
-import { parse } from '../../lib/validation.js';
+import { parse, parsePatch } from '../../lib/validation.js';
 
 /**
  * Ajustes editables del sitio (`site_settings`, clave → JSON).
@@ -77,7 +77,7 @@ export function createAdminSettingsRouter(ctx: AppContext) {
   });
 
   r.put('/', async (req, res) => {
-    const patch = parse(siteSettingsUpdateSchema, req.body);
+    const patch = parsePatch(siteSettingsUpdateSchema, req.body);
     await db.tx(async (tx) => {
       await settingsRepository.setValues(tx, patch);
       await audit(tx, { actorId: req.user?.id, action: 'settings.update', entity: 'site_settings', data: Object.keys(patch) });

@@ -137,7 +137,10 @@ export const uploadRequestSchema = z
 export type UploadRequestInput = z.infer<typeof uploadRequestSchema>;
 
 // ── Mensajes, usuarios, correos ────────────────────────────────────
-export const adminMessagesQuerySchema = paginationSchema.extend({ status: z.enum(MESSAGE_STATUSES).optional() });
+export const adminMessagesQuerySchema = paginationSchema.extend({
+  status: z.enum(MESSAGE_STATUSES).optional(),
+  serviceId: idSchema.optional(),
+});
 export const messageStatusSchema = z.strictObject({ status: z.enum(MESSAGE_STATUSES) });
 
 export const adminUsersQuerySchema = paginationSchema.extend({
@@ -162,6 +165,13 @@ export const siteSettingsSchema = z.strictObject({
   spotifyUrl: optionalUrl,
   soundcloudUrl: optionalUrl,
   tiktokUrl: optionalUrl,
+  // Páginas de servicios (formato de parseRichText en los textos largos).
+  servicesOnlineIntro: multilineText(0, 2000, 'La introducción').default(''),
+  servicesOnlineInfo: multilineText(0, 5000, 'La información').default(''),
+  servicesStudioIntro: multilineText(0, 2000, 'La introducción').default(''),
+  servicesStudioInfo: multilineText(0, 5000, 'La información').default(''),
+  contactCtaTitle: lineText(0, 120, 'El título').default(''),
+  contactCtaBody: multilineText(0, 2000, 'El texto').default(''),
 });
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export const siteSettingsUpdateSchema = siteSettingsSchema.partial();

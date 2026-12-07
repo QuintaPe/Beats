@@ -29,6 +29,7 @@ const BeatEditPage = lazy(() => import('../pages/admin/BeatEditPage'));
 const SalesPage = lazy(() => import('../pages/admin/SalesPage'));
 const SaleDetailPage = lazy(() => import('../pages/admin/SaleDetailPage'));
 const LicensesAdminPage = lazy(() => import('../pages/admin/LicensesAdminPage'));
+const ServicesAdminPage = lazy(() => import('../pages/admin/ServicesAdminPage'));
 const TaxonomyPage = lazy(() => import('../pages/admin/TaxonomyPage'));
 const MessagesPage = lazy(() => import('../pages/admin/MessagesPage'));
 const MessageDetailPage = lazy(() => import('../pages/admin/MessageDetailPage'));
@@ -100,6 +101,7 @@ export const router = createBrowserRouter([
           { path: 'ventas', element: <SalesPage /> },
           { path: 'ventas/:id', element: <SaleDetailPage /> },
           { path: 'licencias', element: <LicensesAdminPage /> },
+          { path: 'servicios', element: <ServicesAdminPage /> },
           { path: 'generos', element: <TaxonomyPage /> },
           { path: 'mensajes', element: <MessagesPage /> },
           { path: 'mensajes/:id', element: <MessageDetailPage /> },

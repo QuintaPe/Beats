@@ -25,6 +25,7 @@ import { createPaymentsService } from './modules/payments/payments.service.js';
 import { createStripeWebhookRouter } from './modules/payments/webhook.routes.js';
 import { createSitemapRouter } from './modules/seo/sitemap.js';
 import { createMediaRouter } from './modules/media/media.js';
+import { createAdminServicesRouter, createPublicServicesRouter } from './modules/services/services.js';
 import { createAdminSettingsRouter, createPublicSettingsRouter } from './modules/settings/settings.js';
 import { createAdminTaxonomyRouter, createPublicTaxonomyRouter } from './modules/taxonomy/taxonomy.js';
 import { createUploadsRouter } from './modules/uploads/uploads.js';
@@ -104,6 +105,7 @@ export function createApp(ctx: AppContext) {
   api.use('/catalog', createPublicTaxonomyRouter(ctx));
   api.use('/licenses', createPublicLicensesRouter(ctx));
   api.use('/site', createPublicSettingsRouter(ctx));
+  api.use('/services', createPublicServicesRouter(ctx));
   api.use('/contact', createContactRouter(ctx, limits));
   api.use('/checkout', createCheckoutRouter(ctx, checkout));
   api.use('/downloads', createDownloadsRouter(ctx, limits));
@@ -118,6 +120,7 @@ export function createApp(ctx: AppContext) {
   admin.use('/beats', createAdminBeatsRouter(beats));
   admin.use('/', createAdminOrdersRouter(ctx, checkout));
   admin.use('/licenses', createAdminLicensesRouter(ctx));
+  admin.use('/services', createAdminServicesRouter(ctx));
   admin.use('/uploads', createUploadsRouter(ctx));
   admin.use('/messages', createAdminMessagesRouter(ctx));
   admin.use('/settings', createAdminSettingsRouter(ctx));

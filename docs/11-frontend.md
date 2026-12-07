@@ -73,7 +73,7 @@ Regla: `components/` no sabe nada del negocio; `features/` agrupa lo de un domin
 | `/carrito` | Carrito con el presupuesto del servidor; pagar (con sesión) o iniciar sesión/registrarse (`?next=/carrito`). `?cancelado=` al volver de Stripe sin pagar | Público |
 | `/compra/completada?pedido=` | Vuelta de Stripe: consulta el pedido hasta que el webhook lo confirma | Cliente |
 | `/cuenta` | Pestañas (`?tab=`): Licencias y descargas · Pedidos · Perfil (perfil, contraseña, verificación). `?aviso=` muestra avisos de enlaces caducados o licencias anuladas | Cliente |
-| `/admin` … | Resumen, Beats (lista, nuevo, editor con disponibilidad), Ventas (lista y detalle con reembolso y reenvío), Licencias, Géneros y etiquetas, Mensajes, Usuarios, Correos, Ajustes | Admin |
+| `/admin` … | Resumen, Servicios, Beats (lista, nuevo, editor con disponibilidad), Ventas (lista y detalle con reembolso y reenvío), Licencias, Géneros y etiquetas, Mensajes, Usuarios, Correos, Ajustes | Admin |
 
 Las URLs de los correos y de Stripe las genera también la API (`/verificar-email`, `/restablecer-contrasena`,
 `/recuperar-contrasena`, `/admin/mensajes/:id`, `/admin/ventas/:id`, `/cuenta`, `/cuenta?aviso=…`, `/compra/completada`,
@@ -123,7 +123,14 @@ separados (estado y acciones / tiempo actual) para que el avance del tiempo no v
   API responde `NO_VOICE_TAG` y el panel enlaza a Ajustes.
 - **Publicación:** la API calcula lo que falta (`publishProblems`) y el panel lo lista; publicar está deshabilitado
   hasta que no falte nada. Archivar/eliminar piden confirmación; eliminar solo aparece si el beat no tiene ventas.
-- **Mensajes:** abrir uno sin leer lo marca como leído; "Responder" abre el cliente de correo (`mailto:`).
+- **Servicios** (`/admin/servicios`): tablas por categoría (online y presenciales) con precio, estado y orden
+  (↑/↓ → `PUT /admin/services/order`). El editor separa precio (opcional) y texto del precio, y muestra la vista
+  previa del contenido con el mismo componente que la web (`RichText`, formato de `parseRichText` en
+  `@beats/shared`: `## ` subtítulo, `- ` lista, `1. ` pasos). «Textos de las páginas» edita las introducciones, la
+  información importante y el cierre de contacto (claves de `site_settings`, `PUT` parcial).
+- **Mensajes:** abrir uno sin leer lo marca como leído; "Responder" abre el cliente de correo (`mailto:`). Filtro por
+  servicio; el servicio consultado aparece como etiqueta y, en el detalle, junto al contacto alternativo
+  («Instagram o teléfono»). Si el servicio se borró, se conserva su nombre.
 - **Resumen:** ingresos, clientes, beats y mensajes; gráfico de reproducciones de 30 días (una sola serie, sin
   leyenda, tooltip por barra y tabla equivalente para lectores de pantalla) y los más escuchados.
 

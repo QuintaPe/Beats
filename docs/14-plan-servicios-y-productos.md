@@ -58,26 +58,38 @@ Objetivo: dejar el código sin restos antes de ampliarlo. No cambia nada para el
       `pino-pretty`, `typescript`) o dependencias que exige otra librería (`@testing-library/dom`).
 - [x] `npm run ci` en verde: 89 pruebas de API, 51 de web y 18 E2E; `middleware.js` sin cambios.
 
-### Fase 7 — Servicios: datos, API y panel
+### Fase 7 — Servicios: datos, API y panel ✅ (2026-12-07)
 
 Objetivo: que el cliente pueda gestionar sus servicios y precios desde el panel, sin tocar código (D-40).
 
-- [ ] Migración `0004_services.sql`: tabla `services` con categoría (`online` | `studio`), título, slug, precio en
-      céntimos (opcional), texto del precio («por canción», «Consultar», «Presupuesto personalizado», «por hora
-      adicional»), resumen, contenido, nota importante, «Ideal para», orden, destacado y activo.
-- [ ] Formato del contenido: el mismo texto simple que ya usan las condiciones de las licencias, ampliado con
-      subtítulos (`## ¿Qué incluye?`), listas con `-` y listas numeradas con `1.`. Un único renderizador
-      compartido, sin dependencias nuevas.
-- [ ] Carga inicial con los **9 servicios del texto del cliente** (contenido real, no de ejemplo), editables luego.
-- [ ] Ajustes nuevos: introducción de la página de servicios, «Información importante» por apartado (online,
-      presencial, productos) y texto de cierre.
-- [ ] API pública: `GET /services` (por categoría) y `GET /services/:slug`. API del panel: alta, edición,
-      ordenación, activar/desactivar y borrado.
-- [ ] Contacto: campo opcional `serviceId`. El mensaje guarda una copia del nombre del servicio y el correo al
-      administrador lo indica en el asunto. Campo opcional «Instagram o teléfono» (D-39).
-- [ ] Panel: sección **Servicios** (lista por categoría con orden, editor con vista previa); la bandeja de
-      mensajes muestra y filtra por servicio.
-- [ ] Pruebas de API (validación, permisos, orden, contacto con servicio) y de los componentes nuevos.
+- [x] Migración `0004_services.sql`: tabla `services` con categoría (`online` | `studio`), título, subtítulo
+      («2 canciones completas»), slug, precio en céntimos (opcional), texto del precio, resumen, contenido, nota
+      importante, «Ideal para», orden, destacado y activo. Una restricción `CHECK` impide guardar un servicio sin
+      precio y sin texto del precio.
+- [x] Formato del contenido: `parseRichText` en `@beats/shared` (`## ` subtítulo, `- `/`* `/`• ` lista, `1. `
+      pasos, línea en blanco entre párrafos) y el componente `RichText` de la web, sin dependencias nuevas y sin
+      HTML (no hay inyección posible). Las condiciones de las licencias siguen como texto con saltos de línea;
+      pasarlas a este formato queda para la Fase 11.
+- [x] Carga inicial con los **9 servicios del texto del cliente** y su redacción, editables luego.
+- [x] Ajustes nuevos: introducción e «Información importante» de servicios online y de servicios presenciales, y
+      el cierre «¿Tienes un proyecto en mente?» (título y texto). La «Información importante» de productos se
+      añade con los productos (Fase 9).
+- [x] API pública: `GET /services` (`?category=`) y `GET /services/:slug`, solo activos. API del panel: alta,
+      edición, ordenación por categoría (`PUT /admin/services/order`), activar/desactivar y borrado, todo auditado.
+- [x] Contacto: campos opcionales `serviceId` y `replyContact` («Instagram o teléfono», D-39). El mensaje guarda
+      una copia del nombre del servicio (se conserva si el servicio se borra o renombra); el correo al
+      administrador lo indica en el asunto (`[Contacto · Doble] …`) y en la tabla de datos, y la confirmación al
+      remitente también.
+- [x] Panel: sección **Servicios** (tablas por categoría con orden ↑/↓, editor con vista previa del contenido,
+      «Textos de las páginas»); la bandeja de mensajes muestra el servicio y filtra por él.
+- [x] **Corrección encontrada al probar:** con `.partial()`, Zod rellenaba los valores por defecto de los campos
+      no enviados, así que editar solo el nombre de una licencia devolvía su descripción, límites, orden y estado a
+      los valores por defecto (y lo mismo con beats, géneros y ajustes). Nuevo `parsePatch`, que solo deja pasar
+      los campos enviados, en todos los `PATCH` y en `PUT /admin/settings`; pruebas de regresión en
+      `test/patch.test.ts` (fallan sin el arreglo).
+- [x] Pruebas: `services.test.ts`, `patch.test.ts`, `parseRichText` y plantilla de correo en `unit.test.ts`,
+      `formatServicePrice` en la web y un E2E del panel (editar con vista previa, regla de precio, ocultar y
+      reordenar). `npm run ci` en verde: 103 pruebas de API, 52 de web y 19 E2E.
 
 ### Fase 8 — Servicios: web pública
 

@@ -5,7 +5,7 @@ import { audit } from '../../lib/audit.js';
 import { uuidv7 } from '../../lib/crypto.js';
 import { conflict, notFound } from '../../lib/errors.js';
 import { uniqueSlug } from '../../lib/uniqueSlug.js';
-import { parse } from '../../lib/validation.js';
+import { parse, parsePatch } from '../../lib/validation.js';
 import { licensesRepository as repo, toLicenseDTO } from './licenses.repository.js';
 
 export function createPublicLicensesRouter(ctx: AppContext) {
@@ -50,7 +50,7 @@ export function createAdminLicensesRouter(ctx: AppContext) {
    */
   r.patch('/:id', async (req, res) => {
     const id = parse(idSchema, req.params.id);
-    const patch = parse(licenseUpdateSchema, req.body);
+    const patch = parsePatch(licenseUpdateSchema, req.body);
     await db.tx(async (tx) => {
       const current = await repo.findById(tx, id);
       if (!current) throw notFound('Licencia');

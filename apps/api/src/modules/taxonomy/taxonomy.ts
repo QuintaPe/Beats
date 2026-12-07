@@ -6,7 +6,7 @@ import { audit } from '../../lib/audit.js';
 import { uuidv7 } from '../../lib/crypto.js';
 import { notFound } from '../../lib/errors.js';
 import { uniqueSlug } from '../../lib/uniqueSlug.js';
-import { parse } from '../../lib/validation.js';
+import { parse, parsePatch } from '../../lib/validation.js';
 
 /** Géneros y etiquetas: listados públicos (para filtros) y CRUD de administración. */
 
@@ -92,7 +92,7 @@ export function createAdminTaxonomyRouter(ctx: AppContext) {
 
   r.patch('/genres/:id', async (req, res) => {
     const id = parse(idSchema, req.params.id);
-    const input = parse(genreInputSchema.partial(), req.body);
+    const input = parsePatch(genreInputSchema.partial(), req.body);
     const current = first<GenreRow>(await db.execute({ sql: 'SELECT * FROM genres WHERE id = ?', args: [id] }));
     if (!current) throw notFound('Género');
     await db.tx(async (tx) => {
@@ -144,7 +144,7 @@ export function createAdminTaxonomyRouter(ctx: AppContext) {
 
   r.patch('/tags/:id', async (req, res) => {
     const id = parse(idSchema, req.params.id);
-    const input = parse(tagInputSchema.partial(), req.body);
+    const input = parsePatch(tagInputSchema.partial(), req.body);
     const current = first<TagRow>(await db.execute({ sql: 'SELECT * FROM tags WHERE id = ?', args: [id] }));
     if (!current) throw notFound('Etiqueta');
     await db.tx(async (tx) => {

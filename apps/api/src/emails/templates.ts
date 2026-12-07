@@ -15,8 +15,16 @@ export interface EmailTemplates {
   verifyEmail: { name: string; verifyUrl: string };
   passwordReset: { name: string; resetUrl: string; expiresMinutes: number };
   passwordChanged: { name: string };
-  contactConfirmation: { name: string; subject: string; message: string };
-  contactAdminNotification: { name: string; email: string; subject: string; message: string; adminUrl: string };
+  contactConfirmation: { name: string; subject: string; message: string; service: string | null };
+  contactAdminNotification: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+    service: string | null;
+    replyContact: string | null;
+    adminUrl: string;
+  };
   orderConfirmation: {
     name: string;
     orderNumber: string;
@@ -130,14 +138,15 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
         h1('Mensaje recibido') +
         p(`Hola, ${esc(firstName(d.name))}. Gracias por escribirnos; te responderemos lo antes posible.`) +
         muted('Copia de tu mensaje:') +
+        (d.service ? p(`Servicio: <strong>${esc(d.service)}</strong>`) : '') +
         p(`<strong>${esc(d.subject)}</strong>`) +
         quote(d.message),
     }),
-    text: `Hola, ${d.name}.\n\nGracias por escribirnos; te responderemos lo antes posible.\n\nTu mensaje:\n${d.subject}\n\n${d.message}`,
+    text: `Hola, ${d.name}.\n\nGracias por escribirnos; te responderemos lo antes posible.\n\nTu mensaje:\n${d.service ? `Servicio: ${d.service}\n` : ''}${d.subject}\n\n${d.message}`,
   }),
 
   contactAdminNotification: (brand, d) => ({
-    subject: `[Contacto] ${d.subject}`,
+    subject: `[Contacto${d.service ? ` · ${d.service}` : ''}] ${d.subject}`,
     html: layout(brand, {
       preheader: `Nuevo mensaje de ${d.name}`,
       body:
@@ -145,13 +154,15 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
         table([
           ['Nombre', esc(d.name)],
           ['Correo', link(d.email, `mailto:${d.email}`)],
+          ...(d.replyContact ? [['Instagram o teléfono', esc(d.replyContact)] as [string, string]] : []),
+          ...(d.service ? [['Servicio', esc(d.service)] as [string, string]] : []),
           ['Asunto', esc(d.subject)],
         ]) +
         quote(d.message) +
         button('Ver en el panel', d.adminUrl) +
         muted('Puedes responder directamente a este correo para contestar al remitente.'),
     }),
-    text: `Nuevo mensaje de contacto\n\nNombre: ${d.name}\nCorreo: ${d.email}\nAsunto: ${d.subject}\n\n${d.message}\n\nPanel: ${d.adminUrl}`,
+    text: `Nuevo mensaje de contacto\n\nNombre: ${d.name}\nCorreo: ${d.email}\n${d.replyContact ? `Instagram o teléfono: ${d.replyContact}\n` : ''}${d.service ? `Servicio: ${d.service}\n` : ''}Asunto: ${d.subject}\n\n${d.message}\n\nPanel: ${d.adminUrl}`,
   }),
 
   orderConfirmation: (brand, d) => ({

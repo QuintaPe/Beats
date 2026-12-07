@@ -59,4 +59,38 @@ test.describe('panel de administración', () => {
     expect((await after.execute({ sql: 'SELECT status FROM orders WHERE id = ?', args: [orderId] })).rows[0]!.status).toBe('cancelled');
     after.close();
   });
+
+  test('servicios: editar con vista previa, reordenar y ocultar', async ({ page }) => {
+    await loginAdmin(page);
+    await page.getByRole('navigation', { name: 'Administración' }).getByRole('link', { name: 'Servicios' }).click();
+    const online = page.getByRole('region', { name: 'Servicios online' });
+    await expect(online.getByRole('row')).toHaveCount(6); // cabecera + 5 servicios de la carga inicial
+    await expect(online.getByText('50,00 € por canción')).toBeVisible();
+
+    // Editar: el contenido se previsualiza con su formato (subtítulos y listas).
+    await online.getByRole('row', { name: /Master online/ }).getByRole('button', { name: 'Editar' }).click();
+    const form = page.locator('form', { has: page.getByRole('heading', { name: /Editar «Master online»/ }) });
+    await form.getByLabel('Contenido').fill('## Qué incluye\n- Ecualización\n- Limitación');
+    await expect(form.getByRole('heading', { name: 'Qué incluye' })).toBeVisible();
+    await expect(form.getByRole('listitem')).toHaveCount(2);
+    // Sin precio hace falta el texto del precio.
+    await form.getByLabel('Precio (€)').fill('');
+    await form.getByLabel('Texto del precio').fill('');
+    await form.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(form.getByText(/Sin precio, indica qué mostrar/).first()).toBeVisible();
+    await form.getByLabel('Precio (€)').fill('35');
+    await form.getByLabel('Activo (visible en la web)').uncheck();
+    await form.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(form).toBeHidden();
+    const master = online.getByRole('row', { name: /Master online/ });
+    await expect(master).toContainText('35,00 €');
+    await expect(master).toContainText('Oculto');
+
+    // Reordenar: «Master online» sube al primer puesto.
+    await online.getByRole('button', { name: 'Subir Master online' }).click();
+    await expect(online.getByRole('row').nth(1)).toContainText('Master online');
+    await page.reload();
+    await expect(page.getByRole('region', { name: 'Servicios online' }).getByRole('row').nth(1)).toContainText('Master online');
+    await page.screenshot({ path: 'e2e/.results/servicios-panel.png', fullPage: true });
+  });
 });

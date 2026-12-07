@@ -10,7 +10,7 @@ import {
   previewGenerateSchema,
 } from '@beats/shared';
 import { z } from 'zod';
-import { parse } from '../../lib/validation.js';
+import { parse, parsePatch } from '../../lib/validation.js';
 import type { BeatsService } from './beats.service.js';
 
 const fileTypeParam = z.enum(FILE_TYPES, { message: 'Tipo de archivo no válido' });
@@ -34,7 +34,7 @@ export function createAdminBeatsRouter(beats: BeatsService) {
   });
 
   r.patch('/:id', async (req, res) => {
-    res.json({ beat: await beats.update(id(req.params.id), parse(beatUpdateSchema, req.body), req.user?.id) });
+    res.json({ beat: await beats.update(id(req.params.id), parsePatch(beatUpdateSchema, req.body), req.user?.id) });
   });
 
   r.delete('/:id', async (req, res) => {

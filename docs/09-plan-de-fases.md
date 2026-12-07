@@ -87,7 +87,7 @@ Pendiente de configuración (no de código): dominios, cuentas de los servicios 
 El cliente vende sobre todo servicios (online y en su estudio) y productos digitales; los beats pasan a segundo plano.
 Plan detallado en [14](14-plan-servicios-y-productos.md) y decisiones D-35 a D-45 en [07](07-decisiones-pendientes.md).
 - [x] Fase 6 — Limpieza del código, sin cambios visibles (2026-12-07)
-- [ ] Fase 7 — Servicios: datos, API y panel
+- [x] Fase 7 — Servicios: datos, API y panel (2026-12-07)
 - [ ] Fase 8 — Servicios: web pública (precio visible y consulta por el formulario, sin pago)
 - [ ] Fase 9 — Productos digitales con pago y descarga (drumkits y plantillas vocales)
 - [ ] Fase 10 — Portada nueva, beats como sección secundaria y marca MPR Beats

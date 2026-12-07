@@ -45,6 +45,8 @@ genres ─< beats ─┬─< beat_tags >─ tags
                  ├─< beat_licenses >─ licenses ─< license_file_types
                  └─< beat_play_stats
 
+services ─< contact_messages (service_id, ON DELETE SET NULL)
+
 payment_events (webhooks, idempotencia) · contact_messages · email_log · audit_log · site_settings · schema_migrations
 ```
 
@@ -305,6 +307,38 @@ CREATE INDEX ix_downloads_grant ON downloads(license_grant_id);
 > Nota: `beats.reserved_order_id` referencia `orders`, que se crea después; en SQLite las FK se resuelven en tiempo
 > de ejecución, por lo que el orden de creación no rompe la migración.
 
+### Servicios (migración 0004, Fase 7)
+
+Servicios online y presenciales: se muestran con su precio y se consultan por el formulario de contacto, **sin pago
+en la web** (docs/14). `price_cents` es opcional: sin precio fijo se muestra solo `price_label` («Consultar»,
+«Presupuesto personalizado»); con precio, `price_label` lo acompaña («por canción»).
+
+```sql
+CREATE TABLE services (
+  id          TEXT PRIMARY KEY,
+  category    TEXT NOT NULL CHECK (category IN ('online','studio')),
+  title       TEXT NOT NULL,
+  subtitle    TEXT NOT NULL DEFAULT '',                 -- «2 canciones completas»
+  slug        TEXT NOT NULL UNIQUE,
+  price_cents INTEGER CHECK (price_cents IS NULL OR price_cents >= 0),
+  price_label TEXT NOT NULL DEFAULT '',
+  summary     TEXT NOT NULL DEFAULT '',
+  body        TEXT NOT NULL DEFAULT '',                 -- formato simple: «## », «- », «1. » (parseRichText)
+  note        TEXT NOT NULL DEFAULT '',
+  ideal_for   TEXT NOT NULL DEFAULT '',
+  sort_order  INTEGER NOT NULL DEFAULT 0,               -- orden dentro de la categoría (de 10 en 10)
+  is_featured INTEGER NOT NULL DEFAULT 0,
+  is_active   INTEGER NOT NULL DEFAULT 1,
+  created_at, updated_at,
+  CHECK (price_cents IS NOT NULL OR price_label <> '')  -- sin precio, siempre hay un texto que mostrar
+);
+CREATE INDEX ix_services_category ON services(category, is_active, sort_order);
+```
+
+`0004` carga los 9 servicios del cliente y los textos de las páginas de servicios en `site_settings`
+(`servicesOnlineIntro`, `servicesOnlineInfo`, `servicesStudioIntro`, `servicesStudioInfo`, `contactCtaTitle`,
+`contactCtaBody`; con `ON CONFLICT DO NOTHING`).
+
 ### Comunicación, auditoría y ajustes
 
 ```sql
@@ -317,9 +351,14 @@ CREATE TABLE contact_messages (
   status     TEXT NOT NULL DEFAULT 'unread' CHECK (status IN ('unread','read','archived')),
   ip_hash    TEXT,
   read_at    TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  -- 0004: servicio consultado y contacto alternativo
+  service_id    TEXT REFERENCES services(id) ON DELETE SET NULL,
+  service_title TEXT,                                   -- copia del nombre: se conserva si el servicio se borra o renombra
+  reply_contact TEXT                                    -- «Instagram o teléfono» (opcional, D-39)
 );
 CREATE INDEX ix_contact_status ON contact_messages(status, created_at DESC);
+CREATE INDEX ix_contact_service ON contact_messages(service_id, created_at DESC);
 
 CREATE TABLE email_log (                                -- trazabilidad y reintentos de correo
   id          TEXT PRIMARY KEY,
@@ -382,3 +421,4 @@ CREATE TABLE schema_migrations (
 | `0001_init.sql` | Esquema inicial |
 | `0002_default_catalog_config.sql` | Licencias y géneros iniciales (D-13) |
 | `0003_checkout.sql` | `payments.checkout_url`; índices para el checkout (`orders(status, expires_at)`, `license_grants(beat_id, license_id, user_id)`, `beats(reserved_order_id)`) |
+| `0004_services.sql` | Tabla `services` con los 9 servicios del cliente; `contact_messages.service_id/service_title/reply_contact`; textos de las páginas de servicios en `site_settings` |

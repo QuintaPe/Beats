@@ -1,7 +1,7 @@
 import { first, type Executor } from '../db/client.js';
 import { slugify } from './slug.js';
 
-const TABLES = new Set(['beats', 'genres', 'tags', 'licenses']);
+const TABLES = new Set(['beats', 'genres', 'tags', 'licenses', 'services']);
 
 /** Devuelve un slug libre en `table` a partir de `base` (añade -2, -3… si hace falta). */
 export async function uniqueSlug(db: Executor, table: string, base: string, excludeId?: string): Promise<string> {

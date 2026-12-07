@@ -38,7 +38,7 @@ de entorno o una migración ya aplicada fue modificada, con un mensaje que indic
 
 ```
 apps/api/
-├── migrations/                 0001_init.sql · 0002_default_catalog_config.sql · 0003_checkout.sql
+├── migrations/                 0001_init.sql · 0002_default_catalog_config.sql · 0003_checkout.sql · 0004_services.sql
 ├── src/
 │   ├── app.ts                  Ensambla Express (middlewares, routers, errores). Sin listen → testable
 │   ├── server.ts               Arranque: config, BD, servicios, jobs, cierre ordenado (SIGTERM)
@@ -57,7 +57,8 @@ apps/api/
 │   │   ├── licenses/           tipos de licencia
 │   │   ├── taxonomy/           géneros y etiquetas
 │   │   ├── uploads/            subidas prefirmadas y limpieza
-│   │   ├── contact/            formulario y bandeja de mensajes
+│   │   ├── services/           servicios online y presenciales (sin pago: se consultan por contacto)
+│   │   ├── contact/            formulario (con servicio consultado) y bandeja de mensajes
 │   │   ├── settings/           ajustes del sitio y voice tag
 │   │   ├── checkout/           presupuesto, sesión de pago, reservas, cancelación, caducidad
 │   │   ├── payments/           webhook de Stripe y procesamiento de eventos (venta, caducidad, reembolso, disputa)
@@ -75,7 +76,7 @@ apps/api/
 - **Servicios** (`*.service.ts`): reglas de negocio y transacciones. No conocen Express.
 - **Repositorios** (`*.repository.ts`): SQL parametrizado. Reciben un `Executor` (cliente o transacción abierta),
   así la misma función sirve dentro y fuera de una transacción.
-- Los módulos pequeños (taxonomía, contacto, ajustes) agrupan las tres capas en un archivo: separarlas no aportaría nada.
+- Los módulos pequeños (taxonomía, servicios, contacto, ajustes) agrupan las tres capas en un archivo: separarlas no aportaría nada.
 
 ## 3. Convenciones
 
@@ -83,6 +84,7 @@ apps/api/
 |---|---|
 | Errores | Lanzar `AppError` (o `notFound`, `conflict`…) con un `code` estable. Express 5 propaga los errores async al manejador central |
 | Validación | Siempre con esquemas de `@beats/shared`; los objetos de entrada son `strictObject` (campos extra → 400) |
+| Actualizaciones parciales | `parsePatch(schema.partial(), body)`, nunca `parse`: con `.partial()` Zod rellena los `.default()` de los campos no enviados y los sobrescribiría. Devuelve solo lo enviado (`test/patch.test.ts`) |
 | SQL | Solo parámetros `?`. Las columnas de ordenación salen de mapas cerrados (`ORDER` en catálogo). `LIKE` con `escapeLike` |
 | Transacciones | `db.tx(async (tx) => …)`; todo lo que deba ser atómico usa `tx` como `Executor` |
 | Auditoría | Toda escritura del panel llama a `audit(tx, …)` dentro de la misma transacción |
@@ -162,13 +164,15 @@ con `npm run create-admin:prod`. Guía completa en [12](12-despliegue.md).
 
 ## 6. Pruebas
 
-`npm test` ejecuta 89 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
+`npm test` ejecuta 103 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
 S3 en memoria, un transporte SMTP que captura los mensajes y un doble de la pasarela que firma y verifica los webhooks
 con la librería real de Stripe. La generación de previews usa **ffmpeg real** (se omite si no está instalado).
 
 | Archivo | Cubre |
 |---|---|
-| `unit.test.ts` | uuidv7, scrypt, slugs, configuración, escape de plantillas de correo, migraciones (checksum, rollback) |
+| `unit.test.ts` | uuidv7, scrypt, slugs, configuración, escape de plantillas de correo, migraciones (checksum, rollback), formato de texto de los servicios (`parseRichText`) |
+| `services.test.ts` | Carga inicial (9 servicios y textos), API pública (activos, orden, categoría, slug), panel (permisos, slug único, regla de precio, ocultar, cambio de categoría, reordenar), contacto con servicio y contacto alternativo, borrado que conserva el nombre en los mensajes |
+| `patch.test.ts` | Las actualizaciones parciales (licencia, beat, género, ajustes) no devuelven a sus valores por defecto los campos no enviados |
 | `auth.test.ts` | Registro, login, logout, verificación, recuperación (un solo uso, último token), cambio de contraseña, RBAC, CSRF, CORS, formato de errores, helmet, rate limit |
 | `beats.test.ts` | Subidas (validación, buckets, verificación), CRUD de beats, reglas de publicación, pipeline de preview, catálogo (filtros, orden, escape), reproducciones, precios por beat, licencias desactivadas, exclusiva vendida, archivado y borrado |
 | `contact.test.ts` | Contacto (avisos, Reply-To, honeypot, validación), bandeja de mensajes, cola de correo (backoff, fallos, reenvío, sin duplicados), ajustes del sitio |
