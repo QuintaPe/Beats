@@ -64,7 +64,12 @@ describe('middleware de Vercel', () => {
 
 describe('middleware.js generado (el que despliega Vercel)', () => {
   it('es autocontenido y se comporta igual que el fuente', async () => {
-    const generated = await import('../../middleware.js');
+    // Ruta en variable: es JavaScript generado sin tipos (no se deja un .d.ts junto a él en la raíz de Vercel).
+    const path = '../../middleware.js';
+    const generated = (await import(/* @vite-ignore */ path)) as {
+      config: { matcher: string[] };
+      default: (req: Request) => Promise<Response>;
+    };
     expect(generated.config.matcher).toContain('/sitemap.xml');
     vi.stubEnv('VITE_API_URL', 'https://api.example/api/v1');
     stubFetch('ok');
