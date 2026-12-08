@@ -26,14 +26,6 @@ export function useFeatured() {
   });
 }
 
-export function useLatest() {
-  return useQuery({
-    queryKey: ['catalog', 'latest'],
-    queryFn: () => api.get<{ items: BeatListItem[] }>('/catalog/beats/latest').then((r) => r.items),
-    staleTime: 60_000,
-  });
-}
-
 export function useBeat(slug: string) {
   return useQuery({
     queryKey: catalogKeys.detail(slug),

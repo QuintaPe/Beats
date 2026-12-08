@@ -64,12 +64,11 @@ Enlaces que generan los correos (rutas que debe implementar el frontend): `/veri
 |---|---|---|---|
 | ✅ | GET | `/catalog/beats` | Filtros: `q` (título o etiqueta), `genre` (slug), `tag` (slug), `bpmMin`, `bpmMax`, `keyRoot` (`C`…`B`, `C#`), `keyMode` (`major`/`minor`), `availableOnly=true`, `sort=newest\|popular\|price_asc\|price_desc`, paginación |
 | ✅ | GET | `/catalog/beats/featured` | Hasta 8 destacados disponibles |
-| ✅ | GET | `/catalog/beats/latest` | 8 últimos lanzamientos |
 | ✅ | GET | `/catalog/beats/:slug` | `BeatDetail`: licencias ofrecidas con `purchasable` calculado en servidor, forma de onda, moneda |
 | ✅ | POST | `/catalog/beats/:id/play` | Cuenta una reproducción (1 por IP, beat y 10 min; el exceso se ignora con 204) |
 | ✅ | GET | `/catalog/genres` · `/catalog/tags` · `/catalog/keys` | Valores de filtro con beats publicados (con `beatCount`) |
 | ✅ | GET | `/licenses` | Licencias activas con condiciones (página comparativa). `fileTypes` en orden MP3 · WAV · Stems |
-| ✅ | GET | `/site/settings` | Nombre del productor, eslogan, "Sobre nosotros", redes |
+| ✅ | GET | `/site/settings` | Nombre del sitio («MPR Beats» por defecto), descripción de la portada (`heroTagline`), "Sobre nosotros", redes y textos de servicios y productos |
 | ✅ | GET | `/services` | Servicios activos (`?category=online\|studio`), ordenados por categoría y `sortOrder`. `Cache-Control: no-cache` |
 | ✅ | GET | `/services/:slug` | Ficha de un servicio activo (404 si no existe o está oculto) |
 | ✅ | GET | `/products` | Productos publicados (`?type=drumkit\|vocal_template\|other`) → `ProductDTO[]` (portada y demo públicas; del archivo solo el tamaño). `Cache-Control: no-cache` |

@@ -37,7 +37,7 @@ Cada prueba falla además si hay **errores en la consola del navegador** (salvo 
 
 | Archivo | Flujos |
 |---|---|
-| `publico.spec.ts` | Inicio, catálogo con filtros, ficha (título y metadatos sin duplicar) — también en móvil —, reproductor persistente, contacto, servicios (precio sin compra, desplegable, «Consultar este servicio» → contacto preseleccionado → mensaje en el panel con servicio y filtro), estudio en móvil, 404 |
+| `publico.spec.ts` | Portada (orden de secciones, título de la marca, tres accesos), Licencias bajo Beats en el menú, catálogo con filtros, ficha (título y metadatos sin duplicar) — también en móvil —, reproductor persistente, contacto, servicios (precio sin compra, desplegable, «Consultar este servicio» → contacto preseleccionado → mensaje en el panel con servicio y filtro), estudio en móvil, 404 |
 | `cuentas.spec.ts` | Registro, perfil, cierre de sesión, entrada, credenciales incorrectas, cliente sin acceso al panel ni a su API |
 | `compra.spec.ts` | Carrito sin sesión → registro → pago → webhook → biblioteca, descargas (302 firmado) y contrato PDF; recompra bloqueada; producto digital (menú → tienda → ficha → carrito → pago → descarga del ZIP con sus condiciones y sin PDF → recompra bloqueada); beat reservado; enlace caducado |
 | `panel.spec.ts` | Ventas → detalle → diálogo de reembolso → reembolso confirmado por Stripe → licencia anulada; liberar una reserva; servicios (editar con vista previa, regla de precio, ocultar, reordenar); productos (crear un borrador, qué falta para publicar, precio, borrador fuera de la tienda, textos de la página) |

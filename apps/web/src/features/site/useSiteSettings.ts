@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { SiteSettings } from '@beats/shared';
+import { DEFAULT_SITE_NAME, type SiteSettings } from '@beats/shared';
 import { api } from '../../lib/api';
 
 export function useSiteSettings() {
@@ -11,5 +11,5 @@ export function useSiteSettings() {
 }
 
 export function useSiteName() {
-  return useSiteSettings().data?.producerName ?? 'Beats';
+  return useSiteSettings().data?.producerName ?? DEFAULT_SITE_NAME;
 }

@@ -18,7 +18,16 @@ export function LicensesList() {
   if (isError) return <ErrorState error={error} onRetry={() => void refetch()} />;
   if (data.length === 0) {
     return (
-      <EmptyState icon="music" title="Aún no tienes compras" action={<ButtonLink to="/beats" variant="primary">Explorar beats</ButtonLink>}>
+      <EmptyState
+        icon="music"
+        title="Aún no tienes compras"
+        action={
+          <div style={{ display: 'flex', gap: 'var(--s-3)', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <ButtonLink to="/productos" variant="primary">Ver productos</ButtonLink>
+            <ButtonLink to="/beats" variant="secondary">Explorar beats</ButtonLink>
+          </div>
+        }
+      >
         Cuando compres un beat o un producto, aquí tendrás sus archivos (y el contrato de cada licencia), sin límite de descargas.
       </EmptyState>
     );

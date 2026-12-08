@@ -112,3 +112,9 @@
     display: none;
   }
 }
+
+.leadLink {
+  color: var(--c-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

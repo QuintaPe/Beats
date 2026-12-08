@@ -1,15 +1,44 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router';
 import { ButtonLink } from '../components/Button';
-import { ErrorState, Skeleton } from '../components/Feedback';
-import { Prose, Section, pageStyles } from '../components/Page';
+import { Skeleton } from '../components/Feedback';
+import { Icon, type IconName } from '../components/Icon';
+import { Section } from '../components/Page';
 import { BeatGrid } from '../features/catalog/BeatCard';
-import { BeatList } from '../features/catalog/BeatRow';
-import { useFeatured, useLatest, useLicenses } from '../features/catalog/api';
+import { useFeatured } from '../features/catalog/api';
+import { useProducts } from '../features/products/api';
+import { ProductGrid } from '../features/products/ProductCard';
+import { ContactCta } from '../features/services/ServiceSections';
 import { useSiteSettings } from '../features/site/useSiteSettings';
-import { formatMoney } from '../lib/format';
+import { DEFAULT_SITE_NAME } from '@beats/shared';
 import { homeMeta } from '../lib/routeMeta';
 import { Seo } from '../lib/seo';
 import s from './HomePage.module.css';
+
+/** Accesos a los tres apartados del negocio (D-45). Textos fijos (D-49). */
+const AREAS: { to: string; icon: IconName; title: string; text: string; cta: string }[] = [
+  {
+    to: '/servicios-online',
+    icon: 'mail',
+    title: 'Servicios online',
+    text: 'Mezcla, master, plantillas vocales y beats personalizados sin necesidad de venir al estudio: envíanos tus archivos y cuéntanos qué buscas.',
+    cta: 'Ver servicios online',
+  },
+  {
+    to: '/estudio',
+    icon: 'music',
+    title: 'Estudio en Palma',
+    text: 'Sesiones de grabación en nuestro estudio de Palma de Mallorca, con mezcla y mastering incluidos en todos los paquetes.',
+    cta: 'Ver paquetes de estudio',
+  },
+  {
+    to: '/productos',
+    icon: 'download',
+    title: 'Productos digitales',
+    text: 'Drumkits y plantillas vocales para FL Studio, con pago seguro y descarga inmediata.',
+    cta: 'Ver productos',
+  },
+];
 
 function Spectrum() {
   // Perfil pseudoaleatorio determinista (siempre igual, sin parpadeos entre renders).
@@ -26,125 +55,89 @@ function Spectrum() {
   );
 }
 
-function ListSkeleton({ rows = 5 }: { rows?: number }) {
-  return (
-    <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
-      {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} height={64} />
-      ))}
-    </div>
-  );
-}
+const GridSkeleton = () => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 'var(--s-5)' }}>
+    {Array.from({ length: 4 }, (_, i) => (
+      <Skeleton key={i} height={260} radius="var(--r-md)" />
+    ))}
+  </div>
+);
 
+/**
+ * Portada (Fase 10, D-45): presentación del estudio → tres apartados → productos → beats destacados (sección
+ * secundaria) → «¿Tienes un proyecto en mente?».
+ */
 export default function HomePage() {
   const { data: settings } = useSiteSettings();
+  const products = useProducts();
   const featured = useFeatured();
-  const latest = useLatest();
-  const licenses = useLicenses();
-  const name = settings?.producerName ?? 'Beats';
-  const minPrice = licenses.data?.length ? Math.min(...licenses.data.map((l) => l.defaultPriceCents)) : null;
+  const name = settings?.producerName ?? DEFAULT_SITE_NAME;
+  // La API los ordena con los destacados primero.
+  const topProducts = products.data?.slice(0, 4) ?? [];
 
   return (
     <>
-      <Seo {...homeMeta({ producerName: name, heroTagline: settings?.heroTagline ?? '', aboutBody: '' })} siteName={name} />
+      <Seo {...homeMeta({ producerName: name, heroTagline: settings?.heroTagline ?? '' })} siteName={name} />
 
       <section className={s.hero}>
         <Spectrum />
         <div className={`container ${s.heroInner}`}>
-          <p className="label">{name} · Beats originales</p>
+          <p className="label">{name} · Palma de Mallorca y online</p>
           <h1 className={s.heroTitle}>
-            {settings?.heroTagline ? (
-              settings.heroTagline
-            ) : (
-              <>
-                Instrumentales para tu <em>próximo tema</em>.
-              </>
-            )}
+            Servicios musicales <em>y producción</em>
           </h1>
           <p className={s.heroLead}>
-            Escucha cada beat completo, elige la licencia que encaja con tu lanzamiento y descarga los archivos al momento.
+            Grabamos, mezclamos y masterizamos tus canciones en nuestro estudio de Palma de Mallorca o a distancia, estés
+            donde estés. Y si buscas sonidos para producir, tienes nuestros drumkits, plantillas y beats.
           </p>
           <div className={s.ctas}>
-            <ButtonLink to="/beats" variant="primary" size="lg" iconRight="arrowRight">
-              Explorar beats
+            <ButtonLink to="/servicios-online" variant="primary" size="lg" iconRight="arrowRight">
+              Servicios online
             </ButtonLink>
-            <ButtonLink to="/licencias" variant="secondary" size="lg">
-              Ver licencias
+            <ButtonLink to="/estudio" variant="secondary" size="lg">
+              Grabar en el estudio
             </ButtonLink>
-          </div>
-          <div className={`${s.specs} label`}>
-            <span>MP3 · WAV · Stems</span>
-            <span>Descarga inmediata</span>
-            <span>Licencias exclusivas</span>
           </div>
         </div>
       </section>
 
-      {(featured.isPending || (featured.data && featured.data.length > 0)) && (
-        <Section title="Destacados" id="destacados" link={{ to: '/beats', label: 'Ver todos' }}>
-          {featured.isPending ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 'var(--s-5)' }}>
-              {Array.from({ length: 4 }, (_, i) => (
-                <Skeleton key={i} height={260} radius="var(--r-md)" />
-              ))}
-            </div>
-          ) : (
-            <BeatGrid beats={featured.data!} />
-          )}
-        </Section>
-      )}
-
-      <Section title="Últimos lanzamientos" id="ultimos" link={{ to: '/beats', label: 'Catálogo completo' }}>
-        {latest.isPending ? (
-          <ListSkeleton />
-        ) : latest.isError ? (
-          <ErrorState error={latest.error} onRetry={() => void latest.refetch()} />
-        ) : latest.data.length ? (
-          <BeatList beats={latest.data} />
-        ) : (
-          <p style={{ color: 'var(--c-text-muted)' }}>Muy pronto publicaremos los primeros beats.</p>
-        )}
+      <Section title="¿Qué necesitas?" id="apartados">
+        <ul className={s.areas}>
+          {AREAS.map((a) => (
+            <li key={a.to} className={s.area}>
+              <span className={s.areaIcon} aria-hidden="true">
+                <Icon name={a.icon} size={22} />
+              </span>
+              <h3 className={s.areaTitle}>
+                <Link to={a.to}>{a.title}</Link>
+              </h3>
+              <p className={s.areaText}>{a.text}</p>
+              <span className={s.areaCta} aria-hidden="true">
+                {a.cta} <Icon name="arrowRight" size={16} />
+              </span>
+            </li>
+          ))}
+        </ul>
       </Section>
 
-      {settings?.aboutBody && (
-        <Section id="sobre">
-          <div className={`${pageStyles.card} ${s.aboutGrid}`}>
-            <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
-              <p className="label">Sobre el productor</p>
-              <h2 className={pageStyles.sectionTitle}>{settings.aboutTitle || name}</h2>
-            </div>
-            <div style={{ display: 'grid', gap: 'var(--s-5)', justifyItems: 'start' }}>
-              <Prose text={settings.aboutBody.split(/\n{2,}/)[0] ?? ''} />
-              <ButtonLink to="/sobre-nosotros" variant="ghost" iconRight="arrowRight">
-                Conocer más
-              </ButtonLink>
-            </div>
+      {(products.isPending || topProducts.length > 0) && (
+        <Section title="Productos digitales" id="productos" link={{ to: '/productos', label: 'Ver todos' }}>
+          {products.isPending ? <GridSkeleton /> : <ProductGrid products={topProducts} />}
+        </Section>
+      )}
+
+      {(featured.isPending || (featured.data && featured.data.length > 0)) && (
+        <Section title="Beats destacados" id="beats" link={{ to: '/beats', label: 'Catálogo de beats' }}>
+          <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
+            {featured.isPending ? <GridSkeleton /> : <BeatGrid beats={featured.data!} />}
+            <p className={s.custom}>
+              ¿Buscas algo a medida? <Link to="/servicios-online">Encarga un beat personalizado</Link>.
+            </p>
           </div>
         </Section>
       )}
 
-      {licenses.data && licenses.data.length > 0 && (
-        <Section id="licencias">
-          <div className={s.licenseStrip}>
-            <div style={{ display: 'grid', gap: 'var(--s-4)' }}>
-              <h2 className={pageStyles.sectionTitle}>
-                Licencias {minPrice !== null && <>desde {formatMoney(minPrice)}</>}
-              </h2>
-              <ul className={s.licenseList}>
-                {licenses.data.map((l) => (
-                  <li key={l.id} className={s.licenseItem}>
-                    <strong>{l.name}</strong>
-                    <span className="label">{l.fileTypes.join(' · ')}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <ButtonLink to="/licencias" variant="secondary" iconRight="arrowRight">
-              Comparar licencias
-            </ButtonLink>
-          </div>
-        </Section>
-      )}
+      {settings && <ContactCta title={settings.contactCtaTitle} body={settings.contactCtaBody} />}
     </>
   );
 }

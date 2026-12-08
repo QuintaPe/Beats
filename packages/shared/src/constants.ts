@@ -119,3 +119,6 @@ export function formatKey(root: KeyRoot | null, mode: KeyMode | null): string | 
   if (!root) return null;
   return mode === 'minor' ? `${root}m` : root;
 }
+
+/** Nombre de la marca mientras no se cambie en Ajustes (Fase 10, D-17). */
+export const DEFAULT_SITE_NAME = 'MPR Beats';

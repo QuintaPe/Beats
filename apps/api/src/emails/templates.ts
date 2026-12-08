@@ -266,14 +266,14 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
           ['Importe devuelto', formatMoney(d.totalCents, d.currency)],
         ) +
         p('El dinero vuelve al mismo medio de pago; según tu banco puede tardar de 5 a 10 días hábiles en aparecer.') +
-        (d.couldNotFulfill ? '' : muted('Las licencias de este pedido quedan anuladas y sus archivos ya no se pueden descargar.')) +
+        (d.couldNotFulfill ? '' : muted('Las compras de este pedido (licencias y productos) quedan anuladas y sus archivos ya no se pueden descargar.')) +
         p(`¿Dudas? ${link('Escríbenos', d.contactUrl)}.`),
     }),
     text:
       `Hola, ${d.name}.\n\n` +
       (d.couldNotFulfill
         ? `No hemos podido completar tu pedido ${d.orderNumber}: algún artículo dejó de estar disponible mientras pagabas.`
-        : `Se ha reembolsado tu pedido ${d.orderNumber}. Sus licencias quedan anuladas.`) +
+        : `Se ha reembolsado tu pedido ${d.orderNumber}. Sus compras quedan anuladas y ya no se pueden descargar.`) +
       `\n\nImporte devuelto: ${formatMoney(d.totalCents, d.currency)} (puede tardar de 5 a 10 días hábiles).\n\nContacto: ${d.contactUrl}`,
   }),
 

@@ -40,7 +40,12 @@ function SettingsForm({ initial }: { initial: SiteSettings }) {
       <Field label="Nombre artístico" error={errors.producerName} hint="Aparece en la cabecera, el título de las páginas y los correos.">
         <Input {...text('producerName')} />
       </Field>
-      <Field label="Eslogan de la portada" error={errors.heroTagline} optional>
+      <Field
+        label="Descripción de la portada"
+        error={errors.heroTagline}
+        hint="La ven los buscadores y las redes sociales al compartir la web. Vacía: se usa una descripción de los servicios."
+        optional
+      >
         <Textarea rows={2} {...text('heroTagline')} />
       </Field>
       <Field label="Título de «Sobre nosotros»" error={errors.aboutTitle} optional>

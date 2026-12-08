@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { ErrorState, Skeleton } from '../components/Feedback';
 import { PageHeader } from '../components/Page';
 import { LicenseCard, licenseGridClass } from '../features/beat/LicenseCard';
@@ -13,7 +14,11 @@ export default function LicensesPage() {
     <>
       <Seo {...licensesMeta()} siteName={siteName} />
       <PageHeader
-        eyebrow="Licencias"
+        eyebrow={
+          <>
+            <Link to="/beats">Beats</Link> / Licencias
+          </>
+        }
         title="Elige cómo usar cada beat"
         lead="Precios orientativos: cada beat puede tener su propio precio por licencia. Las licencias no exclusivas pueden venderse a varios artistas; la exclusiva solo una vez."
       />

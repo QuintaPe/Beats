@@ -38,7 +38,7 @@ de entorno o una migración ya aplicada fue modificada, con un mensaje que indic
 
 ```
 apps/api/
-├── migrations/                 0001_init.sql · 0002_default_catalog_config.sql · 0003_checkout.sql · 0004_services.sql · 0005_products.sql
+├── migrations/                 0001_init.sql · 0002_default_catalog_config.sql · 0003_checkout.sql · 0004_services.sql · 0005_products.sql · 0006_brand.sql
 ├── src/
 │   ├── app.ts                  Ensambla Express (middlewares, routers, errores). Sin listen → testable
 │   ├── server.ts               Arranque: config, BD, servicios, jobs, cierre ordenado (SIGTERM)
@@ -173,7 +173,7 @@ con `npm run create-admin:prod`. Guía completa en [12](12-despliegue.md).
 
 ## 6. Pruebas
 
-`npm test` ejecuta 112 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
+`npm test` ejecuta 113 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
 S3 en memoria, un transporte SMTP que captura los mensajes y un doble de la pasarela que firma y verifica los webhooks
 con la librería real de Stripe. La generación de previews usa **ffmpeg real** (se omite si no está instalado).
 
@@ -184,6 +184,7 @@ con la librería real de Stripe. La generación de previews usa **ffmpeg real** 
 | `patch.test.ts` | Las actualizaciones parciales (licencia, beat, género, ajustes) no devuelven a sus valores por defecto los campos no enviados |
 | `products.test.ts` | Productos: permisos, qué falta para publicar, tipos de archivo, producto publicado protegido, demo pública, sustitución del archivo; catálogo y sitemap; carrito mixto (presupuesto, líneas de Stripe, venta, correo con condiciones y un solo PDF, «Mis compras», descargas por sesión y enlace, sin PDF), ya comprado, borrar con ventas, archivado, reembolso, pago duplicado, carritos antiguos sin `kind` |
 | `migration-0005.test.ts` | La migración 0005 sobre ventas reales: conserva filas, orden y datos, `foreign_key_check` vacío, sin tablas `_new`, restricciones vigentes (exclusiva única, RESTRICT, `CHECK` por tipo, producto único por pedido y por cliente) y textos de productos |
+| `migration-0006.test.ts` | La migración 0006 cambia el nombre genérico a «MPR Beats» y respeta uno personalizado |
 | `auth.test.ts` | Registro, login, logout, verificación, recuperación (un solo uso, último token), cambio de contraseña, RBAC, CSRF, CORS, formato de errores, helmet, rate limit |
 | `beats.test.ts` | Subidas (validación, buckets, verificación), CRUD de beats, reglas de publicación, pipeline de preview, catálogo (filtros, orden, escape), reproducciones, precios por beat, licencias desactivadas, exclusiva vendida, archivado y borrado |
 | `contact.test.ts` | Contacto (avisos, Reply-To, honeypot, validación), bandeja de mensajes, cola de correo (backoff, fallos, reenvío, sin duplicados), ajustes del sitio |

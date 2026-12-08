@@ -159,13 +159,6 @@ export function createCatalogRouter(ctx: AppContext, limits: Limiters) {
     res.set('Cache-Control', cache(30)).json({ items: list.map(toItem) });
   });
 
-  r.get('/beats/latest', async (_req, res) => {
-    const list = rows<ListRow>(
-      await db.execute(`${SELECT_LIST} WHERE b.status = 'published' ORDER BY b.published_at DESC LIMIT 8`),
-    );
-    res.set('Cache-Control', cache(30)).json({ items: list.map(toItem) });
-  });
-
   r.get('/beats/:slug', async (req, res) => {
     const slug = parse(slugSchema, req.params.slug);
     const b = first<ListRow>(

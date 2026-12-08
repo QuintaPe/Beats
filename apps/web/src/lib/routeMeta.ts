@@ -20,10 +20,13 @@ type Brand = Pick<SiteSettings, 'producerName' | 'heroTagline' | 'aboutBody'>;
 
 const fullTitle = (title: string, siteName?: string) => (siteName && title !== siteName ? `${title} · ${siteName}` : title);
 
-export const homeMeta = (s: Brand): RouteMeta => ({
-  title: s.producerName,
+/** Portada (Fase 10). El «eslogan» de Ajustes es su descripción para buscadores y redes. */
+export const homeMeta = (s: Pick<SiteSettings, 'producerName' | 'heroTagline'>): RouteMeta => ({
+  title: 'Servicios musicales y producción', // + « · <marca>» al componer el título
   path: '/',
-  description: s.heroTagline || `Instrumentales originales de ${s.producerName}. Escucha, elige tu licencia y descarga al instante.`,
+  description:
+    s.heroTagline ||
+    `Grabación, mezcla, mastering y producción en Palma de Mallorca y online. Drumkits, plantillas vocales y beats de ${s.producerName}.`,
 });
 
 export const catalogMeta = (): RouteMeta => ({

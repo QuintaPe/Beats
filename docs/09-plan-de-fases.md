@@ -90,5 +90,5 @@ Plan detallado en [14](14-plan-servicios-y-productos.md) y decisiones D-35 a D-4
 - [x] Fase 7 — Servicios: datos, API y panel (2026-12-07)
 - [x] Fase 8 — Servicios: web pública (precio visible y consulta por el formulario, sin pago)
 - [x] Fase 9 — Productos digitales con pago y descarga (drumkits y plantillas vocales) (2026-12-08)
-- [ ] Fase 10 — Portada nueva, beats como sección secundaria y marca MPR Beats
+- [x] Fase 10 — Portada nueva, beats como sección secundaria y marca MPR Beats (2026-12-08)
 - [ ] Fase 11 — Documentación, pruebas y puesta en producción

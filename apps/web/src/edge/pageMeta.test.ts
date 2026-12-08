@@ -105,6 +105,14 @@ describe('metadatos en el edge', () => {
     expect(missing.html).toContain('noindex');
   });
 
+  it('portada: título de los servicios con la marca y descripción de Ajustes o, si falta, la de los servicios', async () => {
+    const { html: h } = await html('/');
+    expect(h).toContain('<title data-head="edge">Servicios musicales y producción · Nova &quot;Beats&quot;</title>');
+    expect(h).toContain('name="description" content="Beats &lt;oscuros&gt;"');
+    const empty = await html('/', api({ '/api/v1/site/settings': { status: 200, body: { settings: { ...settings, heroTagline: '' } } } }));
+    expect(empty.html).toContain('Grabación, mezcla, mastering y producción en Palma de Mallorca y online.');
+  });
+
   it('escapa los textos del productor', async () => {
     const { html: h } = await html('/');
     expect(h).toContain('content="Beats &lt;oscuros&gt;"');

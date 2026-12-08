@@ -1,5 +1,6 @@
+import { DEFAULT_SITE_NAME } from '@beats/shared';
 import { Suspense, useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { ButtonLink } from '../../components/Button';
 import { LoadingState } from '../../components/Feedback';
 import { Icon } from '../../components/Icon';
@@ -11,17 +12,29 @@ import { useSiteSettings } from '../../features/site/useSiteSettings';
 import s from './PublicLayout.module.css';
 
 /** Navegación (D-41). */
-const NAV = [
+const NAV: { to: string; label: string; also?: string[] }[] = [
   { to: '/servicios-online', label: 'Servicios online' },
   { to: '/estudio', label: 'Estudio' },
   { to: '/productos', label: 'Productos' },
-  { to: '/beats', label: 'Beats' },
+  { to: '/beats', label: 'Beats', also: ['/licencias'] },
   { to: '/sobre-nosotros', label: 'Sobre nosotros' },
   { to: '/contacto', label: 'Contacto' },
 ];
 
 /** El pie añade las licencias de los beats, que ya no están en la navegación principal. */
 const FOOTER_NAV = [...NAV, { to: '/licencias', label: 'Licencias' }];
+
+/** Enlace del menú; `also` lo marca activo en páginas que cuelgan de él (Licencias → Beats). */
+function NavItem({ item }: { item: (typeof NAV)[number] }) {
+  const { pathname } = useLocation();
+  const within = (p: string) => pathname === p || pathname.startsWith(`${p}/`);
+  const active = within(item.to) || !!item.also?.some(within);
+  return (
+    <Link to={item.to} className={s.navLink} aria-current={active ? 'page' : undefined}>
+      {item.label}
+    </Link>
+  );
+}
 
 function Logo({ name }: { name: string }) {
   return (
@@ -77,7 +90,7 @@ export function PublicLayout() {
   const { track } = usePlayer();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
-  const name = settings?.producerName ?? 'Beats';
+  const name = settings?.producerName ?? DEFAULT_SITE_NAME;
 
   useEffect(() => setMenuOpen(false), [location.pathname]);
 
@@ -99,9 +112,7 @@ export function PublicLayout() {
           <Logo name={name} />
           <nav className={s.nav} aria-label="Principal">
             {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} className={s.navLink}>
-                {n.label}
-              </NavLink>
+              <NavItem key={n.to} item={n} />
             ))}
           </nav>
           <div className={s.actions}>
@@ -123,9 +134,7 @@ export function PublicLayout() {
       {menuOpen && (
         <nav id="menu-movil" className={s.mobileNav} aria-label="Principal">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} className={s.navLink}>
-              {n.label}
-            </NavLink>
+            <NavItem key={n.to} item={n} />
           ))}
         </nav>
       )}

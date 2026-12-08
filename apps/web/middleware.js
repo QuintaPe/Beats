@@ -70,10 +70,11 @@ new Intl.DateTimeFormat("es-ES", {
 });
 // src/lib/routeMeta.ts
 var fullTitle = (title, siteName) => siteName && title !== siteName ? `${title} · ${siteName}` : title;
+/** Portada (Fase 10). El «eslogan» de Ajustes es su descripción para buscadores y redes. */
 var homeMeta = (s) => ({
-	title: s.producerName,
+	title: "Servicios musicales y producción",
 	path: "/",
-	description: s.heroTagline || `Instrumentales originales de ${s.producerName}. Escucha, elige tu licencia y descarga al instante.`
+	description: s.heroTagline || `Grabación, mezcla, mastering y producción en Palma de Mallorca y online. Drumkits, plantillas vocales y beats de ${s.producerName}.`
 });
 var catalogMeta = () => ({
 	title: "Catálogo de beats",

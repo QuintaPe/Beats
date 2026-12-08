@@ -4,6 +4,7 @@ import {
   BEAT_STATUSES,
   BPM_MAX,
   BPM_MIN,
+  DEFAULT_SITE_NAME,
   FILE_TYPES,
   KEY_MODES,
   KEY_ROOTS,
@@ -156,8 +157,8 @@ export const adminEmailsQuerySchema = paginationSchema.extend({
 const optionalUrl = z.union([z.literal(''), z.url({ protocol: /^https$/, message: 'URL https no válida' })]).default('');
 
 export const siteSettingsSchema = z.strictObject({
-  producerName: lineText(1, 80, 'El nombre del productor').default('Productor'),
-  heroTagline: multilineText(0, 200, 'El eslogan').default(''),
+  producerName: lineText(1, 80, 'El nombre del productor').default(DEFAULT_SITE_NAME),
+  heroTagline: multilineText(0, 200, 'La descripción').default(''), // descripción de la portada para buscadores (Fase 10)
   aboutTitle: lineText(0, 120, 'El título').default(''),
   aboutBody: multilineText(0, 20_000, 'El texto').default(''),
   instagramUrl: optionalUrl,

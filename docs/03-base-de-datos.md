@@ -479,6 +479,7 @@ CREATE TABLE schema_migrations (
 | `0003_checkout.sql` | `payments.checkout_url`; índices para el checkout (`orders(status, expires_at)`, `license_grants(beat_id, license_id, user_id)`, `beats(reserved_order_id)`) |
 | `0004_services.sql` | Tabla `services` con los 9 servicios del cliente; `contact_messages.service_id/service_title/reply_contact`; textos de las páginas de servicios en `site_settings` |
 | `0005_products.sql` | Tabla `products`; `order_items`, `license_grants` y `downloads` admiten productos (`kind`, `product_id`, `title`, `downloads.asset_id`); textos de la página de productos |
+| `0006_brand.sql` | Marca (Fase 10): el nombre del sitio pasa a «MPR Beats» solo si sigue siendo el genérico «Productor» |
 
 **Cómo se reconstruyen tablas referenciadas (0005).** SQLite no permite quitar un `NOT NULL` ni cambiar un `CHECK`
 con `ALTER TABLE`, y dentro de la transacción de la migración no se pueden desactivar las claves foráneas.

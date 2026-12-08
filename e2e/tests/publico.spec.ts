@@ -2,9 +2,24 @@ import { expect, hasPreviewAudio, loginAdmin, test } from '../support/fixtures.t
 
 test.describe('web pública', () => {
   test('inicio, catálogo con filtros en la URL y ficha de un beat @movil', async ({ page }) => {
+    // Portada (D-45): estudio → tres apartados → productos → beats destacados → contacto.
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByText('Midnight Drill').first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Servicios musicales y producción' })).toBeVisible();
+    await expect(page).toHaveTitle('Servicios musicales y producción · MPR Beats');
+    const areas = page.getByRole('region', { name: '¿Qué necesitas?' });
+    for (const name of ['Servicios online', 'Estudio en Palma', 'Productos digitales']) {
+      await expect(areas.getByRole('link', { name })).toBeVisible();
+    }
+    await expect(page.getByRole('region', { name: 'Productos digitales' }).getByRole('link', { name: 'Drumkit E2E' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Beats destacados' }).getByText('Midnight Drill')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '¿Tienes un proyecto en mente?' })).toBeVisible();
+    await areas.getByRole('link', { name: 'Estudio en Palma' }).click();
+    await expect(page).toHaveURL(/\/estudio$/);
+
+    // Licencias cuelga de Beats: ruta «Beats / Licencias» y «Beats» marcado en el menú.
+    await page.goto('/licencias');
+    await expect(page.getByRole('main').getByRole('link', { name: 'Beats', exact: true })).toBeVisible();
+    await expect(page.locator('nav[aria-label=Principal] a[aria-current=page]').first()).toHaveText('Beats');
 
     await page.goto('/beats?genre=trap');
     await expect(page.getByText('Neon Rain')).toBeVisible();

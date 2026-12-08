@@ -1,3 +1,4 @@
+import { DEFAULT_SITE_NAME } from '@beats/shared';
 import { ButtonLink } from '../components/Button';
 import { ErrorState, Skeleton } from '../components/Feedback';
 import { PageHeader, Prose } from '../components/Page';
@@ -7,7 +8,7 @@ import { Seo } from '../lib/seo';
 
 export default function AboutPage() {
   const { data: settings, isPending, isError, error, refetch } = useSiteSettings();
-  const name = settings?.producerName ?? 'Beats';
+  const name = settings?.producerName ?? DEFAULT_SITE_NAME;
   return (
     <>
       <Seo {...aboutMeta({ producerName: name, heroTagline: '', aboutBody: settings?.aboutBody ?? '' })} siteName={name} />

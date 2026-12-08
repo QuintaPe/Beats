@@ -65,13 +65,13 @@ Regla: `components/` no sabe nada del negocio; `features/` agrupa lo de un domin
 
 | Ruta | Página | Acceso |
 |---|---|---|
-| `/` | Inicio: hero, destacados, últimos lanzamientos, resumen "sobre", licencias | Público |
-| `/beats` | Catálogo con filtros (en la URL) y paginación | Público |
+| `/` | Portada (D-45, textos fijos D-49): presentación del estudio, tres apartados (Servicios online, Estudio, Productos), productos (destacados primero), beats destacados con enlace a beats personalizados y «¿Tienes un proyecto en mente?» | Público |
+| `/beats` | Catálogo con filtros (en la URL) y paginación; enlaza a Licencias y a beats personalizados | Público |
 | `/beats/:slug` | Ficha del beat: preview con forma de onda, datos, etiquetas, licencias y condiciones | Público |
 | `/productos` | Productos digitales agrupados por tipo, con textos editables, información importante y cierre de contacto | Público |
 | `/productos/:slug` | Ficha del producto: portada, demo, precio, formato, tamaño, descripción, «Qué incluye», requisitos, condiciones y «Añadir al carrito» | Público |
 | `/servicios-online` · `/estudio` | Servicios por categoría con precio y «Consultar este servicio» (sin pago); información importante y cierre de contacto | Público |
-| `/licencias` · `/sobre-nosotros` · `/contacto` | Comparativa de licencias · texto del productor · formulario (`?servicio=<slug>` preselecciona el servicio) | Público |
+| `/licencias` · `/sobre-nosotros` · `/contacto` | Comparativa de licencias (cuelga de Beats: ruta «Beats / Licencias» y «Beats» marcado en el menú, D-50) · texto del productor · formulario (`?servicio=<slug>` preselecciona el servicio) | Público |
 | `/entrar` · `/registro` | Login y registro (aceptan `?next=` interno) | Solo sin sesión |
 | `/recuperar-contrasena` · `/restablecer-contrasena?token=` · `/verificar-email?token=` | Flujos por correo | Público |
 | `/carrito` | Carrito con el presupuesto del servidor; pagar (con sesión) o iniciar sesión/registrarse (`?next=/carrito`). `?cancelado=` al volver de Stripe sin pagar | Público |
@@ -196,7 +196,7 @@ Accesibilidad: enlace "Saltar al contenido", foco visible, etiquetas asociadas a
 
 ## 10. Pruebas y verificación
 
-`npm test` (58 pruebas): formateadores (incluido el análisis de importes en formato español), cliente de la API
+`npm test` (59 pruebas): formateadores (incluido el análisis de importes en formato español), cliente de la API
 (cabeceras, 204, errores y fallos de red), `useForm` (validación compartida, errores del servidor), validación de
 subidas, `settingsSubset`, carrito (una licencia por beat, productos una vez, límite, carritos antiguos sin `kind`,
 datos corruptos, sincronización entre pestañas), tarjetas de servicio y metadatos del edge (beats, servicios y

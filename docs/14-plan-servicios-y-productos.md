@@ -172,16 +172,36 @@ sabiendo que en producción solo hay pedidos de prueba (D-47).
       el edge y E2E de compra de un producto (con Stripe real si hay `E2E_STRIPE_SECRET_KEY`) y del editor del
       panel. Resultado: 112 pruebas de API, 58 de web y 24 E2E en verde.
 
-### Fase 10 — Portada, beats en segundo plano y marca
+### Fase 10 — Portada, beats en segundo plano y marca ✅ (2026-12-08)
 
-- [ ] Portada nueva: presentación del estudio («Servicios musicales y producción», Palma de Mallorca y online),
-      tres accesos (Servicios online, Estudio, Productos), productos destacados, beats destacados como sección
-      secundaria y cierre «¿Tienes un proyecto en mente?» (D-45).
-- [ ] Beats: siguen en `/beats` con su ficha, licencias y compra. Se añade un enlace a «Beats personalizados» («¿Buscas
-      algo a medida?»). La página «Licencias» pasa a colgar de Beats.
-- [ ] Marca MPR Beats: nombre en Ajustes, logo y colores si el cliente los facilita (D-17), textos de los correos
-      y metadatos por defecto.
-- [ ] Revisión completa en móvil y accesibilidad.
+Decisiones: logotipo de texto mientras no haya logo (D-48), textos de la portada fijos en el código (D-49) y
+`/licencias` sin cambio de dirección (D-50).
+
+- [x] **Portada nueva** en el orden de D-45:
+      - Presentación: «Servicios musicales y producción», Palma de Mallorca y online, con accesos a Servicios
+        online y al estudio.
+      - «¿Qué necesitas?»: tres tarjetas enlazadas (Servicios online, Estudio en Palma, Productos digitales).
+      - Productos (los destacados primero, hasta 4) y beats destacados como sección secundaria, con «¿Buscas algo
+        a medida? Encarga un beat personalizado».
+      - Cierre «¿Tienes un proyecto en mente?» (el mismo bloque editable de las páginas de servicios).
+      - Salen de la portada «Últimos lanzamientos», el resumen de «Sobre nosotros» y la tira de licencias; el
+        endpoint `GET /catalog/beats/latest`, que solo usaba la portada, se elimina.
+- [x] **Beats en segundo plano:** el catálogo enlaza a Licencias y a beats personalizados; Licencias muestra la
+      ruta «Beats / Licencias» y el menú marca «Beats» en esa página. La URL `/licencias` no cambia.
+- [x] **Marca MPR Beats:**
+      - Nombre por defecto `DEFAULT_SITE_NAME` = «MPR Beats» en `@beats/shared` (API, correos, PDF y web usan el
+        mismo). La migración `0006_brand.sql` cambia el nombre guardado solo si sigue siendo el genérico.
+      - Metadatos: título de la portada «Servicios musicales y producción · MPR Beats»; descripción desde Ajustes
+        («Descripción de la portada», antes «Eslogan») o, si está vacía, una de los servicios. `index.html` con
+        los metadatos por defecto de la marca.
+      - Logotipo de texto con el símbolo de barras y favicon a juego. Correos de reembolso con «compras» en lugar
+        de solo «licencias».
+- [x] **Revisión en móvil (390 px) y escritorio (1366 px)** de portada, productos, ficha de producto, catálogo y
+      licencias: sin desbordamiento horizontal ni errores en consola. Corregido al revisar: los enlaces de las tres
+      tarjetas no quedaban alineados abajo. Accesibilidad: un `h1` por página, títulos de sección `h2` y de tarjeta
+      `h3`, tarjetas enteras clicables con un único enlace (sin enlaces duplicados para lectores de pantalla).
+- [x] Pruebas: migración 0006, metadatos de la portada en el edge, E2E de la portada (orden de secciones, título,
+      accesos) y de Licencias bajo Beats. Resultado: 113 pruebas de API, 59 de web y 24 E2E en verde.
 
 ### Fase 11 — Documentación, pruebas y puesta en producción
 

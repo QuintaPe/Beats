@@ -1,10 +1,11 @@
 # Beats — Plataforma de venta de instrumentales
 
-Plataforma web para publicar, escuchar y vender instrumentales (beats) con un sistema de licencias
-(incluida la exclusiva), pagos reales, descargas protegidas y panel de administración.
+Web de **MPR Beats** (estudio en Palma de Mallorca): servicios musicales online y de estudio con contacto,
+productos digitales (drumkits y plantillas vocales) y beats con licencias (incluida la exclusiva), con pagos reales,
+descargas protegidas y panel de administración.
 
-> **Estado actual:** las cinco fases completadas (Fase 5: pruebas E2E, revisión de seguridad, rendimiento,
-> accesibilidad y despliegue). Para ponerla en producción: [docs/12-despliegue.md](docs/12-despliegue.md).
+> **Estado actual:** fases 1–10 completadas: tienda de beats, servicios online y de estudio, productos digitales
+> con pago y descarga, y portada de MPR Beats. Queda la Fase 11 (documentación de entrega y puesta en producción). Para ponerla en producción: [docs/12-despliegue.md](docs/12-despliegue.md).
 > Plan y progreso en [docs/09-plan-de-fases.md](docs/09-plan-de-fases.md).
 
 ## Inicio rápido
@@ -22,7 +23,7 @@ npm run create-admin -- --email tu@correo.com --name "Tu Nombre"
 npm run dev:api                            # API → http://localhost:4000/health
 npm run dev:web                            # Web → http://localhost:5173 (otra terminal)
 stripe listen --forward-to localhost:4000/api/v1/payments/webhook/stripe   # webhooks en local
-npm test                                   # 112 pruebas de API + 58 de web
+npm test                                   # 113 pruebas de API + 59 de web
 ```
 
 ## Estructura

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { BPM_MAX, BPM_MIN, catalogQuerySchema, CATALOG_SORTS, type CatalogSort, type KeyMode, type KeyRoot } from '@beats/shared';
-import { Button } from '../components/Button';
+import { Button, ButtonLink } from '../components/Button';
 import { EmptyState, ErrorState, Skeleton } from '../components/Feedback';
 import { Checkbox, Input, Select } from '../components/Form';
 import { Icon } from '../components/Icon';
@@ -83,7 +83,24 @@ export default function CatalogPage() {
   return (
     <>
       <Seo {...catalogMeta()} siteName={siteName} />
-      <PageHeader eyebrow="Catálogo" title="Todos los beats" lead="Filtra por género, tempo y tonalidad. Pulsa play para escuchar sin salir de la lista." />
+      <PageHeader
+        eyebrow="Beats"
+        title="Todos los beats"
+        lead={
+          <>
+            Filtra por género, tempo y tonalidad y pulsa play para escuchar sin salir de la lista. ¿Buscas algo a medida?{' '}
+            <Link to="/servicios-online" className={s.leadLink}>
+              Encarga un beat personalizado
+            </Link>
+            .
+          </>
+        }
+        actions={
+          <ButtonLink to="/licencias" variant="secondary" icon="file">
+            Licencias
+          </ButtonLink>
+        }
+      />
 
       <div className="container">
         <div className={s.toolbar} role="search">

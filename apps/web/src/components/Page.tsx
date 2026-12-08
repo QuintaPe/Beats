@@ -5,7 +5,8 @@ import s from './Page.module.css';
 
 export const pageStyles = s;
 
-export function PageHeader({ eyebrow, title, lead, actions }: { eyebrow?: string; title: ReactNode; lead?: ReactNode; actions?: ReactNode }) {
+/** Cabecera de página. `eyebrow` admite una ruta de navegación (p. ej. «Beats / Licencias» con enlace). */
+export function PageHeader({ eyebrow, title, lead, actions }: { eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; actions?: ReactNode }) {
   return (
     <header className={`container ${s.header}`}>
       {eyebrow && <p className="label">{eyebrow}</p>}
