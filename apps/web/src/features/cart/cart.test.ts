@@ -20,11 +20,25 @@ describe('carrito', () => {
     cart.set(id(2), id(100));
     cart.set(id(1), id(200));
     expect(cart.items()).toEqual([
-      { beatId: id(1), licenseId: id(200) },
-      { beatId: id(2), licenseId: id(100) },
+      { kind: 'beat', beatId: id(1), licenseId: id(200) },
+      { kind: 'beat', beatId: id(2), licenseId: id(100) },
     ]);
-    cart.remove([id(1)]);
-    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([{ beatId: id(2), licenseId: id(100) }]);
+    cart.remove([`beat:${id(1)}`]);
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([{ kind: 'beat', beatId: id(2), licenseId: id(100) }]);
+  });
+
+  it('mezcla productos y beats; cada producto, una vez', async () => {
+    const { cart, cartKey } = await load();
+    cart.set(id(1), id(100));
+    cart.addProduct(id(50));
+    cart.addProduct(id(50));
+    expect(cart.items()).toEqual([
+      { kind: 'beat', beatId: id(1), licenseId: id(100) },
+      { kind: 'product', productId: id(50) },
+    ]);
+    expect(cart.items().map(cartKey)).toEqual([`beat:${id(1)}`, `product:${id(50)}`]);
+    cart.remove([`product:${id(50)}`]);
+    expect(cart.items()).toHaveLength(1);
   });
 
   it(`no admite más de ${CART_MAX_ITEMS} beats`, async () => {
@@ -36,9 +50,13 @@ describe('carrito', () => {
   });
 
   it('ignora datos corruptos en localStorage', async () => {
-    localStorage.setItem(KEY, '[{"beatId":1},"x",{"beatId":"a","licenseId":"b"}]');
+    // Las líneas guardadas antes de los productos no llevan «kind»: se leen como beats.
+    localStorage.setItem(KEY, '[{"beatId":1},"x",{"beatId":"a","licenseId":"b"},{"kind":"product"},{"kind":"product","productId":"p"},{"kind":"otro","beatId":"c","licenseId":"d"}]');
     const { cart } = await load();
-    expect(cart.items()).toEqual([{ beatId: 'a', licenseId: 'b' }]);
+    expect(cart.items()).toEqual([
+      { kind: 'beat', beatId: 'a', licenseId: 'b' },
+      { kind: 'product', productId: 'p' },
+    ]);
     localStorage.setItem(KEY, '{no json');
     const again = await load();
     expect(again.cart.items()).toEqual([]);
@@ -55,6 +73,8 @@ describe('carrito', () => {
       localStorage.setItem(KEY, JSON.stringify([{ beatId: id(5), licenseId: id(300) }]));
       window.dispatchEvent(new StorageEvent('storage', { key: KEY }));
     });
-    expect(result.current.items).toEqual([{ beatId: id(5), licenseId: id(300) }]);
+    expect(result.current.items).toEqual([{ kind: 'beat', beatId: id(5), licenseId: id(300) }]);
+    act(() => void cart.addProduct(id(9)));
+    expect(result.current.hasProduct(id(9))).toBe(true);
   });
 });

@@ -1,4 +1,5 @@
 import type { Transaction } from '@libsql/client';
+import { PRODUCT_TYPE_LABELS, type ProductType } from '@beats/shared';
 import type {
   CartItem,
   CheckoutSessionInput,
@@ -18,22 +19,33 @@ import { parseFileTypes } from '../licenses/licenses.repository.js';
 import { orderNumber, releaseReservations } from './checkout.repository.js';
 
 /**
- * Checkout (docs/05 §3, ADR-0006). Reglas:
+ * Checkout (docs/05 §3, ADR-0006, ADR-0014). Líneas de dos tipos: licencia de un beat o producto digital. Reglas:
  * - Precios y disponibilidad salen siempre de la BD; lo que envía el navegador son solo identificadores.
  * - Una exclusiva se reserva con un UPDATE condicional dentro de una transacción de escritura: libSQL serializa las
  *   escrituras, así que dos checkouts simultáneos nunca reservan el mismo beat.
  * - Mientras un beat está reservado no se vende ninguna otra licencia suya (D-08), y una exclusiva no se reserva si
  *   otro pedido pendiente incluye ese beat: así nunca queda una venta a medias en conflicto con la exclusiva.
  * - Cada cliente tiene como mucho un checkout abierto: abrir otro cancela el anterior y libera sus reservas.
+ * - Los productos no se reservan ni son exclusivos: solo deben seguir publicados y no estar ya comprados.
  */
 
-const PROBLEM_MESSAGES: Record<QuoteProblem, string> = {
-  NOT_FOUND: 'Este beat ya no existe.',
-  NOT_PUBLISHED: 'Este beat ya no está a la venta.',
-  LICENSE_UNAVAILABLE: 'Esta licencia ya no se ofrece para este beat.',
-  SOLD_EXCLUSIVE: 'Este beat se ha vendido en exclusiva.',
-  RESERVED: 'Hay una compra de este beat en curso. Inténtalo de nuevo en unos minutos.',
-  ALREADY_OWNED: 'Ya tienes esta licencia para este beat.',
+const PROBLEM_MESSAGES: Record<'beat' | 'product', Record<QuoteProblem, string>> = {
+  beat: {
+    NOT_FOUND: 'Este beat ya no existe.',
+    NOT_PUBLISHED: 'Este beat ya no está a la venta.',
+    LICENSE_UNAVAILABLE: 'Esta licencia ya no se ofrece para este beat.',
+    SOLD_EXCLUSIVE: 'Este beat se ha vendido en exclusiva.',
+    RESERVED: 'Hay una compra de este beat en curso. Inténtalo de nuevo en unos minutos.',
+    ALREADY_OWNED: 'Ya tienes esta licencia para este beat.',
+  },
+  product: {
+    NOT_FOUND: 'Este producto ya no existe.',
+    NOT_PUBLISHED: 'Este producto ya no está a la venta.',
+    LICENSE_UNAVAILABLE: 'Este producto ya no está a la venta.',
+    SOLD_EXCLUSIVE: 'Este producto ya no está a la venta.',
+    RESERVED: 'Este producto ya no está a la venta.',
+    ALREADY_OWNED: 'Ya tienes este producto: lo encontrarás en «Mis compras».',
+  },
 };
 
 interface Row {
@@ -53,12 +65,26 @@ interface Row {
   file_types: string | null;
 }
 
+interface ProductRow {
+  id: string;
+  slug: string;
+  title: string;
+  type: ProductType;
+  status: string;
+  price_cents: number;
+  terms: string;
+  cover_key: string | null;
+}
+
 /** Línea validada, con los datos que se congelan en `order_items` (snapshot). */
 interface PricedItem extends QuoteItem {
   licenseTerms: string | null;
 }
 
-async function loadRow(db: Executor, item: CartItem) {
+type BeatItem = Extract<CartItem, { kind: 'beat' }>;
+type ProductItem = Extract<CartItem, { kind: 'product' }>;
+
+async function loadRow(db: Executor, item: BeatItem) {
   return first<Row>(
     await db.execute({
       sql: `SELECT b.id AS beat_id, b.slug, b.title, b.status, b.availability, b.reserved_order_id, b.reserved_until,
@@ -76,64 +102,109 @@ async function loadRow(db: Executor, item: CartItem) {
   );
 }
 
+async function priceBeat(ctx: AppContext, db: Executor, item: BeatItem, userId: string | null, now: string): Promise<PricedItem> {
+  const r = await loadRow(db, item);
+  let problem: QuoteProblem | null = null;
+
+  if (!r) problem = 'NOT_FOUND';
+  else if (r.status !== 'published') problem = 'NOT_PUBLISHED';
+  else if (!r.license_id || r.price_cents === null) problem = 'LICENSE_UNAVAILABLE';
+  else if (r.availability === 'sold_exclusive') problem = 'SOLD_EXCLUSIVE';
+  else if (r.availability === 'reserved' && r.reserved_until && r.reserved_until > now) {
+    const owner = r.reserved_order_id
+      ? first<{ user_id: string }>(await db.execute({ sql: 'SELECT user_id FROM orders WHERE id = ?', args: [r.reserved_order_id] }))
+      : undefined;
+    if (!userId || owner?.user_id !== userId) problem = 'RESERVED';
+  }
+
+  if (!problem && r && bool(r.is_exclusive)) {
+    // Una exclusiva no se puede reservar mientras otro cliente tenga un pago pendiente que incluya el beat.
+    const busy = first(
+      await db.execute({
+        sql: `SELECT 1 FROM order_items oi JOIN orders o ON o.id = oi.order_id
+              WHERE oi.beat_id = ? AND o.status = 'pending' AND o.expires_at > ? AND o.user_id != ?`,
+        args: [r.beat_id, now, userId ?? ''],
+      }),
+    );
+    if (busy) problem = 'RESERVED';
+  }
+
+  if (!problem && r && userId) {
+    const owned = first(
+      await db.execute({
+        sql: `SELECT 1 FROM license_grants WHERE beat_id = ? AND license_id = ? AND user_id = ? AND status = 'active'`,
+        args: [r.beat_id, item.licenseId, userId],
+      }),
+    );
+    if (owned) problem = 'ALREADY_OWNED';
+  }
+
+  return {
+    kind: 'beat',
+    beatId: item.beatId,
+    licenseId: item.licenseId,
+    productId: null,
+    title: r?.title ?? null,
+    slug: r?.slug ?? null,
+    coverUrl: r?.cover_key ? ctx.storage.publicUrl(r.cover_key) : null,
+    licenseName: r?.license_name ?? null,
+    licenseTerms: r?.license_terms ?? null,
+    isExclusive: bool(r?.is_exclusive),
+    fileTypes: parseFileTypes(r?.file_types ?? null),
+    priceCents: r?.price_cents ?? null,
+    problem,
+    problemMessage: problem ? PROBLEM_MESSAGES.beat[problem] : null,
+  };
+}
+
+/** Productos: sin exclusividad ni reservas; solo se comprueba que sigan a la venta y que el cliente no lo tenga ya. */
+async function priceProduct(ctx: AppContext, db: Executor, item: ProductItem, userId: string | null): Promise<PricedItem> {
+  const p = first<ProductRow>(
+    await db.execute({
+      sql: `SELECT p.id, p.slug, p.title, p.type, p.status, p.price_cents, p.terms, ma.storage_key AS cover_key
+            FROM products p LEFT JOIN media_assets ma ON ma.id = p.cover_asset_id WHERE p.id = ?`,
+      args: [item.productId],
+    }),
+  );
+  let problem: QuoteProblem | null = null;
+  if (!p) problem = 'NOT_FOUND';
+  else if (p.status !== 'published' || p.price_cents <= 0) problem = 'NOT_PUBLISHED';
+  else if (userId) {
+    const owned = first(
+      await db.execute({
+        sql: "SELECT 1 FROM license_grants WHERE product_id = ? AND user_id = ? AND status = 'active'",
+        args: [p.id, userId],
+      }),
+    );
+    if (owned) problem = 'ALREADY_OWNED';
+  }
+  return {
+    kind: 'product',
+    beatId: null,
+    licenseId: null,
+    productId: item.productId,
+    title: p?.title ?? null,
+    slug: p?.slug ?? null,
+    coverUrl: p?.cover_key ? ctx.storage.publicUrl(p.cover_key) : null,
+    licenseName: p ? PRODUCT_TYPE_LABELS[p.type] : null,
+    licenseTerms: p?.terms ?? null,
+    isExclusive: false,
+    fileTypes: [],
+    priceCents: p?.price_cents ?? null,
+    problem,
+    problemMessage: problem ? PROBLEM_MESSAGES.product[problem] : null,
+  };
+}
+
 /**
- * Valida cada línea del carrito con los datos actuales. `userId` (opcional) permite detectar licencias ya compradas
+ * Valida cada línea del carrito con los datos actuales. `userId` (opcional) permite detectar compras previas
  * y no considerar bloqueante una reserva del propio cliente (se cancela al abrir el nuevo checkout).
  */
 async function priceItems(ctx: AppContext, db: Executor, items: CartItem[], userId: string | null): Promise<PricedItem[]> {
   const now = nowIso();
   const out: PricedItem[] = [];
   for (const item of items) {
-    const r = await loadRow(db, item);
-    let problem: QuoteProblem | null = null;
-
-    if (!r) problem = 'NOT_FOUND';
-    else if (r.status !== 'published') problem = 'NOT_PUBLISHED';
-    else if (!r.license_id || r.price_cents === null) problem = 'LICENSE_UNAVAILABLE';
-    else if (r.availability === 'sold_exclusive') problem = 'SOLD_EXCLUSIVE';
-    else if (r.availability === 'reserved' && r.reserved_until && r.reserved_until > now) {
-      const owner = r.reserved_order_id
-        ? first<{ user_id: string }>(await db.execute({ sql: 'SELECT user_id FROM orders WHERE id = ?', args: [r.reserved_order_id] }))
-        : undefined;
-      if (!userId || owner?.user_id !== userId) problem = 'RESERVED';
-    }
-
-    if (!problem && r && bool(r.is_exclusive)) {
-      // Una exclusiva no se puede reservar mientras otro cliente tenga un pago pendiente que incluya el beat.
-      const busy = first(
-        await db.execute({
-          sql: `SELECT 1 FROM order_items oi JOIN orders o ON o.id = oi.order_id
-                WHERE oi.beat_id = ? AND o.status = 'pending' AND o.expires_at > ? AND o.user_id != ?`,
-          args: [r.beat_id, now, userId ?? ''],
-        }),
-      );
-      if (busy) problem = 'RESERVED';
-    }
-
-    if (!problem && r && userId) {
-      const owned = first(
-        await db.execute({
-          sql: `SELECT 1 FROM license_grants WHERE beat_id = ? AND license_id = ? AND user_id = ? AND status = 'active'`,
-          args: [r.beat_id, item.licenseId, userId],
-        }),
-      );
-      if (owned) problem = 'ALREADY_OWNED';
-    }
-
-    out.push({
-      beatId: item.beatId,
-      licenseId: item.licenseId,
-      beatTitle: r?.title ?? null,
-      beatSlug: r?.slug ?? null,
-      coverUrl: r?.cover_key ? ctx.storage.publicUrl(r.cover_key) : null,
-      licenseName: r?.license_name ?? null,
-      licenseTerms: r?.license_terms ?? null,
-      isExclusive: bool(r?.is_exclusive),
-      fileTypes: parseFileTypes(r?.file_types ?? null),
-      priceCents: r?.price_cents ?? null,
-      problem,
-      problemMessage: problem ? PROBLEM_MESSAGES[problem] : null,
-    });
+    out.push(item.kind === 'product' ? await priceProduct(ctx, db, item, userId) : await priceBeat(ctx, db, item, userId, now));
   }
   return out;
 }
@@ -234,10 +305,11 @@ export function createCheckoutService(ctx: AppContext) {
         });
         for (const i of priced) {
           await tx.execute({
-            sql: `INSERT INTO order_items (id, order_id, beat_id, license_id, beat_title, license_name, license_terms,
+            sql: `INSERT INTO order_items (id, order_id, kind, beat_id, license_id, product_id, title, license_name, license_terms,
                                            file_types, is_exclusive, unit_price_cents)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            args: [uuidv7(), orderId, i.beatId, i.licenseId, i.beatTitle!, i.licenseName!, i.licenseTerms!, i.fileTypes.join(','), i.isExclusive ? 1 : 0, i.priceCents!],
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            args: [uuidv7(), orderId, i.kind, i.beatId, i.licenseId, i.productId, i.title!, i.licenseName!, i.licenseTerms ?? '',
+              i.fileTypes.join(','), i.isExclusive ? 1 : 0, i.priceCents!],
           });
         }
 
@@ -253,7 +325,7 @@ export function createCheckoutService(ctx: AppContext) {
             args: [orderId, expiresAt.toISOString(), now, i.beatId, now, now, orderId],
           });
           if (r.rowsAffected !== 1) {
-            throw conflict('EXCLUSIVE_UNAVAILABLE', `La exclusiva de «${i.beatTitle}» acaba de reservarla otra persona.`);
+            throw conflict('EXCLUSIVE_UNAVAILABLE', `La exclusiva de «${i.title}» acaba de reservarla otra persona.`);
           }
         }
         return { priced, cancelledSessions };
@@ -267,11 +339,15 @@ export function createCheckoutService(ctx: AppContext) {
           orderNumber: number,
           customerEmail: user.email,
           currency: config.commerce.currency,
-          lines: priced.map((i) => ({
-            name: `${i.beatTitle} — ${i.licenseName}`,
-            description: `Licencia ${i.isExclusive ? 'exclusiva' : 'no exclusiva'} · ${i.fileTypes.map((t) => t.toUpperCase()).join(' + ')}`,
-            amountCents: i.priceCents!,
-          })),
+          lines: priced.map((i) =>
+            i.kind === 'product'
+              ? { name: i.title!, description: `${i.licenseName} · descarga digital`, amountCents: i.priceCents! }
+              : {
+                  name: `${i.title} — ${i.licenseName}`,
+                  description: `Licencia ${i.isExclusive ? 'exclusiva' : 'no exclusiva'} · ${i.fileTypes.map((t) => t.toUpperCase()).join(' + ')}`,
+                  amountCents: i.priceCents!,
+                },
+          ),
           expiresAt,
           successUrl: `${config.appUrl}/compra/completada?pedido=${orderId}`,
           cancelUrl: `${config.appUrl}/carrito?cancelado=${orderId}`,

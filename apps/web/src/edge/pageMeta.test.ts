@@ -9,11 +9,16 @@ const settings = {
   aboutBody: 'Productor de Madrid.',
   servicesOnlineIntro: 'Trabajamos a distancia.\n\nSegundo párrafo.',
   servicesStudioIntro: '',
+  productsIntro: 'Drumkits y plantillas para productores.\n\nMás texto.',
 };
 const services = [
   { title: 'Mezcla y master', subtitle: '', summary: 'Tu canción terminada.', priceCents: 5000, priceLabel: 'por canción' },
   { title: 'EP / Álbum', subtitle: '', summary: '', priceCents: null, priceLabel: 'Presupuesto personalizado' },
 ];
+const product = {
+  id: 'p1', type: 'drumkit', slug: 'kit-trap', title: 'Kit Trap', summary: '120 sonidos de trap.', priceCents: 1999, currency: 'eur',
+  coverUrl: 'https://cdn.example/k.webp',
+};
 const beat = {
   slug: 'noche', title: 'Noche', bpm: 140, keyRoot: 'A', keyMode: 'minor', description: null, genre: { name: 'Trap' },
   coverUrl: 'https://cdn.example/c.webp', currency: 'eur', availability: 'available',
@@ -32,7 +37,11 @@ const api =
           ? { status: 200, body: { items: services } }
           : path === '/api/v1/services?category=studio'
             ? { status: 200, body: { items: [] } }
-            : { status: 404, body: null });
+            : path === '/api/v1/products'
+              ? { status: 200, body: { items: [product] } }
+              : path === '/api/v1/products/kit-trap'
+                ? { status: 200, body: { product } }
+                : { status: 404, body: null });
 
 const INDEX = `<html><head>
     <title data-head="static">Beats</title>
@@ -72,6 +81,28 @@ describe('metadatos en el edge', () => {
     expect(studio.html).toContain('Sesiones de grabación');
     expect(studio.html).not.toContain('ld+json');
     await expect(resolvePage('/estudio', api({ '/api/v1/services?category=studio': { status: 500, body: null } }), SITE)).rejects.toThrow();
+  });
+
+  it('productos: lista y ficha con JSON-LD de Product, precio y disponibilidad; inexistente → 404', async () => {
+    const list = await html('/productos');
+    expect(list.html).toContain('<title data-head="edge">Productos · Nova &quot;Beats&quot;</title>');
+    expect(list.html).toContain('name="description" content="Drumkits y plantillas para productores."');
+    const ldList = JSON.parse(/ld\+json">(.*?)<\/script>/.exec(list.html)![1]!);
+    expect(ldList.itemListElement[0].item).toMatchObject({ '@type': 'Product', name: 'Kit Trap', url: `${SITE}/productos/kit-trap` });
+
+    const { status, html: h } = await html('/productos/kit-trap');
+    expect(status).toBe(200);
+    expect(h).toContain('rel="canonical" href="https://beats.example/productos/kit-trap"');
+    expect(h).toContain('property="og:image" content="https://cdn.example/k.webp"');
+    const ld = JSON.parse(/ld\+json">(.*?)<\/script>/.exec(h)![1]!);
+    expect(ld).toMatchObject({
+      '@type': 'Product',
+      category: 'Drumkit',
+      offers: { '@type': 'Offer', price: '19.99', priceCurrency: 'EUR', availability: 'https://schema.org/InStock' },
+    });
+    const missing = await html('/productos/no-existe');
+    expect(missing.status).toBe(404);
+    expect(missing.html).toContain('noindex');
   });
 
   it('escapa los textos del productor', async () => {

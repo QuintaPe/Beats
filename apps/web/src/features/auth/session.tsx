@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PublicUser } from '@beats/shared';
-import { Navigate, useLocation } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import type { ReactNode } from 'react';
 import { api } from '../../lib/api';
 import { LoadingState } from '../../components/Feedback';
@@ -21,11 +21,17 @@ export function useSetSession() {
   return (user: PublicUser | null) => qc.setQueryData(SESSION_KEY, user);
 }
 
+/**
+ * Cierra la sesión y lleva a la portada. Primero se navega y después se vacía la sesión: al revés, una ruta protegida
+ * (p. ej. /cuenta) vería la sesión vacía y redirigiría a /entrar antes de llegar a la portada.
+ */
 export function useLogout() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   return useMutation({
     mutationFn: () => api.post('/auth/logout'),
-    onSettled: () => {
+    onSettled: async () => {
+      await navigate('/', { replace: true });
       qc.setQueryData(SESSION_KEY, null);
       // Nada de datos privados en caché tras cerrar sesión.
       qc.removeQueries({ predicate: (q) => q.queryKey[0] === 'admin' || q.queryKey[0] === 'account' });

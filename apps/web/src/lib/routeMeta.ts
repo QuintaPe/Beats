@@ -1,4 +1,4 @@
-import type { BeatDetail, ServiceCategory, ServiceDTO, SiteSettings } from '@beats/shared';
+import { PRODUCT_TYPE_LABELS, type BeatDetail, type ProductDTO, type ServiceCategory, type ServiceDTO, type SiteSettings } from '@beats/shared';
 import { formatKeyLong } from './format';
 
 /**
@@ -84,7 +84,7 @@ export function servicesMeta(
   return {
     title: page.title,
     path,
-    description: intro ? (intro.length > 155 ? `${intro.slice(0, 154).trimEnd()}…` : intro) : page.fallback,
+    description: intro ? clip(intro) : page.fallback,
     jsonLd:
       services.length > 0
         ? {
@@ -114,6 +114,70 @@ export function servicesMeta(
             })),
           }
         : undefined,
+  };
+}
+
+const clip = (text: string) => (text.length > 155 ? `${text.slice(0, 154).trimEnd()}…` : text);
+
+/** Oferta schema.org de un producto digital: siempre disponible (no se agota ni es exclusivo). */
+const productOffer = (p: ProductDTO, url: string) => ({
+  '@type': 'Offer',
+  price: (p.priceCents / 100).toFixed(2),
+  priceCurrency: p.currency.toUpperCase(),
+  availability: 'https://schema.org/InStock',
+  url,
+});
+
+/** `/productos` (Fase 9): lista de `Product` con precio. */
+export function productsMeta(s: Pick<SiteSettings, 'productsIntro'>, products: ProductDTO[], siteUrl: string): RouteMeta {
+  const intro = s.productsIntro.split(/\n\s*\n/)[0]!.trim();
+  return {
+    title: 'Productos',
+    path: '/productos',
+    description: intro ? clip(intro) : 'Drumkits y plantillas vocales listos para descargar después de la compra.',
+    jsonLd:
+      products.length > 0
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: 'Productos',
+            url: `${siteUrl}/productos`,
+            itemListElement: products.map((p, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              item: {
+                '@type': 'Product',
+                name: p.title,
+                description: p.summary || undefined,
+                image: p.coverUrl ?? undefined,
+                url: `${siteUrl}/productos/${p.slug}`,
+                offers: productOffer(p, `${siteUrl}/productos/${p.slug}`),
+              },
+            })),
+          }
+        : undefined,
+  };
+}
+
+export function productMeta(p: ProductDTO, siteName: string, siteUrl: string): RouteMeta {
+  const url = `${siteUrl}/productos/${p.slug}`;
+  const description = clip(p.summary || `${PRODUCT_TYPE_LABELS[p.type]} de ${siteName}: escucha la demo y descárgalo al momento tras la compra.`);
+  return {
+    title: p.title,
+    path: `/productos/${p.slug}`,
+    description,
+    image: p.coverUrl,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: p.title,
+      description,
+      image: p.coverUrl ?? undefined,
+      url,
+      category: PRODUCT_TYPE_LABELS[p.type],
+      brand: { '@type': 'Brand', name: siteName },
+      offers: productOffer(p, url),
+    },
   };
 }
 

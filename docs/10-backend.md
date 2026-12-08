@@ -38,7 +38,7 @@ de entorno o una migración ya aplicada fue modificada, con un mensaje que indic
 
 ```
 apps/api/
-├── migrations/                 0001_init.sql · 0002_default_catalog_config.sql · 0003_checkout.sql · 0004_services.sql
+├── migrations/                 0001_init.sql · 0002_default_catalog_config.sql · 0003_checkout.sql · 0004_services.sql · 0005_products.sql
 ├── src/
 │   ├── app.ts                  Ensambla Express (middlewares, routers, errores). Sin listen → testable
 │   ├── server.ts               Arranque: config, BD, servicios, jobs, cierre ordenado (SIGTERM)
@@ -58,12 +58,13 @@ apps/api/
 │   │   ├── taxonomy/           géneros y etiquetas
 │   │   ├── uploads/            subidas prefirmadas y limpieza
 │   │   ├── services/           servicios online y presenciales (sin pago: se consultan por contacto)
+│   │   ├── products/           productos digitales (drumkits, plantillas): tienda pública y panel
 │   │   ├── contact/            formulario (con servicio consultado) y bandeja de mensajes
 │   │   ├── settings/           ajustes del sitio y voice tag
 │   │   ├── checkout/           presupuesto, sesión de pago, reservas, cancelación, caducidad
 │   │   ├── payments/           webhook de Stripe y procesamiento de eventos (venta, caducidad, reembolso, disputa)
 │   │   ├── orders/             pedidos y licencias del cliente; ventas, reembolso y reenvío en el panel
-│   │   ├── downloads/          descargas protegidas, enlaces firmados y contrato PDF
+│   │   ├── downloads/          descargas protegidas (beats y productos), enlaces firmados y contrato PDF
 │   │   └── admin/              usuarios, registro de correos, estadísticas
 │   └── scripts/                migrate.ts · create-admin.ts
 └── test/                       helpers.ts (dobles de S3 y SMTP) + *.test.ts
@@ -133,9 +134,15 @@ archivos que exigen sus licencias (p. ej. Premium → MP3 + WAV). Mientras está
 romperían estas reglas (quitar un archivo necesario, deshabilitar todas las licencias). `GET /admin/beats/:id`
 devuelve `publishProblems` para mostrarlos en el panel.
 
+Un **producto** solo puede publicarse con portada, archivo y precio > 0. Publicado, no se le puede quitar la portada
+ni el archivo ni dejarlo sin precio (`BREAKS_PUBLISHED`); la demo es opcional. `GET /admin/products/:id` devuelve
+también `publishProblems`.
+
 ### Borrado frente a archivado
 - **Eliminar** solo si el beat nunca se vendió; borra también sus archivos del almacenamiento.
 - **Archivar** lo retira del catálogo conservando historial y descargas de los compradores.
+- Los productos siguen la misma regla: con ventas solo se archivan (`PRODUCT_HAS_ORDERS`), y quien los compró los
+  sigue descargando.
 - Las licencias en uso no se borran: se desactivan. La exclusividad de una licencia ya vendida no puede cambiarse.
 
 ### Tareas periódicas (`server.ts`)
@@ -149,12 +156,14 @@ devuelve `publishProblems` para mostrarlos en el panel.
 ### Compra (ADR-0006, ADR-0010)
 Flujo completo en [05](05-compras-y-licencias.md). Piezas:
 - `checkout.service.ts` — `priceItems` (única validación de líneas, usada por el presupuesto, por el checkout y como
-  detalle del 409), `createSession` (idempotencia, cancelación del checkout anterior, reserva atómica, sesión de Stripe
+  detalle del 409; `priceBeat` y `priceProduct` según el `kind` de la línea, ADR-0014), `createSession` (idempotencia, cancelación del checkout anterior, reserva atómica, sesión de Stripe
   fuera de la transacción), `cancel`, `releaseBeat`.
 - `payments.service.ts` — `handle(event)`: registro idempotente en `payment_events`, una transacción por evento,
   revalidación del pago, emisión de licencias, encolado de correos; reembolso automático tras el commit si no cuadra.
 - `services/payments.ts` — interfaz `PaymentGateway` e implementación con Stripe; `mapStripeEvent` traduce los eventos.
-- `downloads.ts` — tokens HMAC `grantId.kind.expira.firma`, comprobación de licencia, registro y 302; contrato PDF.
+- `downloads.ts` — tokens HMAC `grantId.kind.expira.firma`, comprobación de licencia, registro y 302; contrato PDF
+  (solo beats). `grantFiles` da los archivos de una compra: los tipos del snapshot en los beats y el archivo actual
+  en los productos (`kind = file`).
 
 ## 5. Producción
 
@@ -164,7 +173,7 @@ con `npm run create-admin:prod`. Guía completa en [12](12-despliegue.md).
 
 ## 6. Pruebas
 
-`npm test` ejecuta 103 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
+`npm test` ejecuta 112 pruebas contra una base libSQL real en archivo temporal (con las migraciones reales), un doble de
 S3 en memoria, un transporte SMTP que captura los mensajes y un doble de la pasarela que firma y verifica los webhooks
 con la librería real de Stripe. La generación de previews usa **ffmpeg real** (se omite si no está instalado).
 
@@ -173,6 +182,8 @@ con la librería real de Stripe. La generación de previews usa **ffmpeg real** 
 | `unit.test.ts` | uuidv7, scrypt, slugs, configuración, escape de plantillas de correo, migraciones (checksum, rollback), formato de texto de los servicios (`parseRichText`) |
 | `services.test.ts` | Carga inicial (9 servicios y textos), API pública (activos, orden, categoría, slug), panel (permisos, slug único, regla de precio, ocultar, cambio de categoría, reordenar), contacto con servicio y contacto alternativo, borrado que conserva el nombre en los mensajes |
 | `patch.test.ts` | Las actualizaciones parciales (licencia, beat, género, ajustes) no devuelven a sus valores por defecto los campos no enviados |
+| `products.test.ts` | Productos: permisos, qué falta para publicar, tipos de archivo, producto publicado protegido, demo pública, sustitución del archivo; catálogo y sitemap; carrito mixto (presupuesto, líneas de Stripe, venta, correo con condiciones y un solo PDF, «Mis compras», descargas por sesión y enlace, sin PDF), ya comprado, borrar con ventas, archivado, reembolso, pago duplicado, carritos antiguos sin `kind` |
+| `migration-0005.test.ts` | La migración 0005 sobre ventas reales: conserva filas, orden y datos, `foreign_key_check` vacío, sin tablas `_new`, restricciones vigentes (exclusiva única, RESTRICT, `CHECK` por tipo, producto único por pedido y por cliente) y textos de productos |
 | `auth.test.ts` | Registro, login, logout, verificación, recuperación (un solo uso, último token), cambio de contraseña, RBAC, CSRF, CORS, formato de errores, helmet, rate limit |
 | `beats.test.ts` | Subidas (validación, buckets, verificación), CRUD de beats, reglas de publicación, pipeline de preview, catálogo (filtros, orden, escape), reproducciones, precios por beat, licencias desactivadas, exclusiva vendida, archivado y borrado |
 | `contact.test.ts` | Contacto (avisos, Reply-To, honeypot, validación), bandeja de mensajes, cola de correo (backoff, fallos, reenvío, sin duplicados), ajustes del sitio |

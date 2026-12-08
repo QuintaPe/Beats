@@ -1,4 +1,59 @@
 // GENERADO por scripts/build-middleware.mjs a partir de src/edge/middleware.ts. No editar a mano.
+// ../../packages/shared/dist/constants.js
+var MB = 1048576;
+var UPLOAD_RULES = {
+	cover: {
+		mimeTypes: [
+			"image/jpeg",
+			"image/png",
+			"image/webp",
+			"image/avif"
+		],
+		maxBytes: 5 * MB,
+		label: "Portada"
+	},
+	audio: {
+		mimeTypes: [
+			"audio/mpeg",
+			"audio/wav",
+			"audio/x-wav",
+			"audio/wave"
+		],
+		maxBytes: 300 * MB,
+		label: "Audio original"
+	},
+	stems: {
+		mimeTypes: ["application/zip", "application/x-zip-compressed"],
+		maxBytes: 2048 * MB,
+		label: "Stems (ZIP)"
+	},
+	voice_tag: {
+		mimeTypes: [
+			"audio/mpeg",
+			"audio/wav",
+			"audio/x-wav",
+			"audio/wave"
+		],
+		maxBytes: 10 * MB,
+		label: "Voice tag"
+	},
+	preview: {
+		mimeTypes: ["audio/mpeg"],
+		maxBytes: 30 * MB,
+		label: "Demo (MP3)"
+	},
+	document: {
+		mimeTypes: ["application/zip", "application/x-zip-compressed"],
+		maxBytes: 2048 * MB,
+		label: "Archivo del producto (ZIP)"
+	}
+};
+var PRODUCT_TYPE_LABELS = {
+	drumkit: "Drumkit",
+	vocal_template: "Plantilla vocal",
+	other: "Producto digital"
+};
+UPLOAD_RULES.stems.mimeTypes;
 // src/lib/format.ts
 function formatKeyLong(root, mode) {
 	if (!root) return null;
@@ -68,7 +123,7 @@ function servicesMeta(category, s, services, siteUrl) {
 	return {
 		title: page.title,
 		path,
-		description: intro ? intro.length > 155 ? `${intro.slice(0, 154).trimEnd()}…` : intro : page.fallback,
+		description: intro ? clip(intro) : page.fallback,
 		jsonLd: services.length > 0 ? {
 			"@context": "https://schema.org",
 			"@type": "ItemList",
@@ -95,6 +150,66 @@ function servicesMeta(category, s, services, siteUrl) {
 				}
 			}))
 		} : void 0
+	};
+}
+var clip = (text) => text.length > 155 ? `${text.slice(0, 154).trimEnd()}…` : text;
+/** Oferta schema.org de un producto digital: siempre disponible (no se agota ni es exclusivo). */
+var productOffer = (p, url) => ({
+	"@type": "Offer",
+	price: (p.priceCents / 100).toFixed(2),
+	priceCurrency: p.currency.toUpperCase(),
+	availability: "https://schema.org/InStock",
+	url
+});
+/** `/productos` (Fase 9): lista de `Product` con precio. */
+function productsMeta(s, products, siteUrl) {
+	const intro = s.productsIntro.split(/\n\s*\n/)[0].trim();
+	return {
+		title: "Productos",
+		path: "/productos",
+		description: intro ? clip(intro) : "Drumkits y plantillas vocales listos para descargar después de la compra.",
+		jsonLd: products.length > 0 ? {
+			"@context": "https://schema.org",
+			"@type": "ItemList",
+			name: "Productos",
+			url: `${siteUrl}/productos`,
+			itemListElement: products.map((p, i) => ({
+				"@type": "ListItem",
+				position: i + 1,
+				item: {
+					"@type": "Product",
+					name: p.title,
+					description: p.summary || void 0,
+					image: p.coverUrl ?? void 0,
+					url: `${siteUrl}/productos/${p.slug}`,
+					offers: productOffer(p, `${siteUrl}/productos/${p.slug}`)
+				}
+			}))
+		} : void 0
+	};
+}
+function productMeta(p, siteName, siteUrl) {
+	const url = `${siteUrl}/productos/${p.slug}`;
+	const description = clip(p.summary || `${PRODUCT_TYPE_LABELS[p.type]} de ${siteName}: escucha la demo y descárgalo al momento tras la compra.`);
+	return {
+		title: p.title,
+		path: `/productos/${p.slug}`,
+		description,
+		image: p.coverUrl,
+		jsonLd: {
+			"@context": "https://schema.org",
+			"@type": "Product",
+			name: p.title,
+			description,
+			image: p.coverUrl ?? void 0,
+			url,
+			category: PRODUCT_TYPE_LABELS[p.type],
+			brand: {
+				"@type": "Brand",
+				name: siteName
+			},
+			offers: productOffer(p, url)
+		}
 	};
 }
 function beatMeta(beat, siteName, siteUrl) {
@@ -256,6 +371,18 @@ async function resolvePage(pathname, fetchJson, siteUrl) {
 		const res = await fetchJson(`/api/v1/services?category=${category}`);
 		if (res.status !== 200) throw new Error(`services ${res.status}`);
 		return done(servicesMeta(category, settings, res.body.items, siteUrl));
+	}
+	if (path === "/productos") {
+		const res = await fetchJson("/api/v1/products");
+		if (res.status !== 200) throw new Error(`products ${res.status}`);
+		return done(productsMeta(settings, res.body.items, siteUrl));
+	}
+	const product = /^\/productos\/([^/]+)$/.exec(path);
+	if (product) {
+		const res = await fetchJson(`/api/v1/products/${encodeURIComponent(decodeURIComponent(product[1]))}`);
+		if (res.status === 404) return done(notFound(), 404);
+		if (res.status !== 200) throw new Error(`product ${res.status}`);
+		return done(productMeta(res.body.product, siteName, siteUrl));
 	}
 	const beat = /^\/beats\/([^/]+)$/.exec(path);
 	if (beat) {

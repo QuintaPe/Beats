@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { ButtonAnchor, ButtonLink } from '../../components/Button';
 import { Badge, EmptyState, ErrorState, LoadingState } from '../../components/Feedback';
 import { Icon } from '../../components/Icon';
+import { RichText } from '../../components/RichText';
 import { API_BASE } from '../../lib/api';
 import { formatBytes, formatDate, formatMoney } from '../../lib/format';
 import { useMyLicenses, useMyOrders } from '../cart/api';
@@ -17,19 +18,23 @@ export function LicensesList() {
   if (isError) return <ErrorState error={error} onRetry={() => void refetch()} />;
   if (data.length === 0) {
     return (
-      <EmptyState icon="music" title="Aún no tienes licencias" action={<ButtonLink to="/beats" variant="primary">Explorar beats</ButtonLink>}>
-        Cuando compres un beat, aquí tendrás sus archivos y el contrato de licencia, sin límite de descargas.
+      <EmptyState icon="music" title="Aún no tienes compras" action={<ButtonLink to="/beats" variant="primary">Explorar beats</ButtonLink>}>
+        Cuando compres un beat o un producto, aquí tendrás sus archivos (y el contrato de cada licencia), sin límite de descargas.
       </EmptyState>
     );
   }
   return (
     <ul className={s.list}>
-      {data.map((g) => (
+      {data.map((g) => {
+        const product = g.kind === 'product';
+        return (
         <li key={g.id} className={[s.item, g.status === 'revoked' && s.revoked].filter(Boolean).join(' ')}>
-          <div className={s.cover}>{g.coverUrl ? <img src={g.coverUrl} alt="" loading="lazy" /> : <Icon name="music" />}</div>
+          <div className={s.cover}>{g.coverUrl ? <img src={g.coverUrl} alt="" loading="lazy" /> : <Icon name={product ? 'grid' : 'music'} />}</div>
           <div className={s.body}>
             <div className={s.head}>
-              <strong className={s.title}>{g.beatSlug ? <Link to={`/beats/${g.beatSlug}`}>{g.beatTitle}</Link> : g.beatTitle}</strong>
+              <strong className={s.title}>
+                {g.slug ? <Link to={`/${product ? 'productos' : 'beats'}/${g.slug}`}>{g.title}</Link> : g.title}
+              </strong>
               <span className={s.meta}>
                 {g.licenseName}
                 {g.isExclusive && <Badge tone="accent">Exclusiva</Badge>}
@@ -43,7 +48,7 @@ export function LicensesList() {
               <div className={s.downloads}>
                 {g.files.length === 0 && (
                   <p className={s.small}>
-                    Los archivos de esta licencia no están disponibles ahora mismo. <Link to="/contacto">Escríbenos</Link> y te los enviamos.
+                    Los archivos de esta compra no están disponibles ahora mismo. <Link to="/contacto">Escríbenos</Link> y te los enviamos.
                   </p>
                 )}
                 {g.files.map((f) => (
@@ -51,16 +56,25 @@ export function LicensesList() {
                     {f.label} <span className={s.size}>{formatBytes(f.sizeBytes)}</span>
                   </ButtonAnchor>
                 ))}
-                <ButtonAnchor href={downloadUrl(g.id, 'pdf')} size="sm" variant="ghost" icon="file">
-                  Contrato (PDF)
-                </ButtonAnchor>
+                {!product && (
+                  <ButtonAnchor href={downloadUrl(g.id, 'pdf')} size="sm" variant="ghost" icon="file">
+                    Contrato (PDF)
+                  </ButtonAnchor>
+                )}
               </div>
             ) : (
-              <p className={s.small}>Esta licencia se anuló por un reembolso o una disputa del pago y sus archivos ya no se pueden descargar.</p>
+              <p className={s.small}>Esta compra se anuló por un reembolso o una disputa del pago y sus archivos ya no se pueden descargar.</p>
+            )}
+            {g.terms && g.status === 'active' && (
+              <details className={s.terms}>
+                <summary>Condiciones de uso</summary>
+                <RichText text={g.terms} />
+              </details>
             )}
           </div>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }
@@ -84,7 +98,7 @@ export function OrdersList() {
             {o.items.map((i) => (
               <li key={i.id}>
                 <span>
-                  {i.beatTitle} · <span className={s.small}>{i.licenseName}</span>
+                  {i.title} · <span className={s.small}>{i.licenseName}</span>
                 </span>
                 <span className="mono">{formatMoney(i.priceCents, o.currency)}</span>
               </li>

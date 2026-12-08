@@ -5,7 +5,7 @@ import { Button, ButtonLink } from '../components/Button';
 import { Alert, ErrorState, Spinner } from '../components/Feedback';
 import { PageHeader, pageStyles } from '../components/Page';
 import { useOrder } from '../features/cart/api';
-import { cart } from '../features/cart/cart';
+import { cart, cartKey } from '../features/cart/cart';
 import { formatMoney } from '../lib/format';
 import { Seo } from '../lib/seo';
 
@@ -24,10 +24,10 @@ export default function PurchaseCompletePage() {
     return () => clearTimeout(t);
   }, []);
 
-  // Pagado: se quitan del carrito los beats comprados y se refresca la biblioteca.
+  // Pagado: se quitan del carrito los beats y productos comprados y se refresca la biblioteca.
   useEffect(() => {
     if (order?.status !== 'paid') return;
-    cart.remove(order.items.map((i) => i.beatId));
+    cart.remove(order.items.map(cartKey));
     void qc.invalidateQueries({ queryKey: ['account'] });
   }, [order?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -44,7 +44,7 @@ export default function PurchaseCompletePage() {
         <Alert tone="info">
           <div style={{ display: 'grid', gap: 'var(--s-3)', justifyItems: 'start' }}>
             <span>
-              Todavía no hemos recibido la confirmación del pago. Si se ha completado, recibirás un correo con tus licencias en cuanto llegue y
+              Todavía no hemos recibido la confirmación del pago. Si se ha completado, recibirás un correo con tus descargas en cuanto llegue y
               aparecerán en tu cuenta.
             </span>
             <Button size="sm" icon="refresh" onClick={() => void refetch()}>
@@ -64,7 +64,7 @@ export default function PurchaseCompletePage() {
             {order.items.map((i) => (
               <li key={i.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--s-4)' }}>
                 <span>
-                  <strong>{i.beatTitle}</strong> · {i.licenseName}
+                  <strong>{i.title}</strong> · {i.licenseName}
                 </span>
                 <span className="mono">{formatMoney(i.priceCents, order.currency)}</span>
               </li>
@@ -84,7 +84,7 @@ export default function PurchaseCompletePage() {
     if (order.status === 'needs_review' || order.status === 'refunded') {
       return (
         <Alert tone="danger">
-          Hemos recibido tu pago, pero alguno de los beats dejó de estar disponible mientras pagabas. Te devolvemos el importe completo
+          Hemos recibido tu pago, pero algún artículo dejó de estar disponible mientras pagabas (o ya lo habías comprado). Te devolvemos el importe completo
           automáticamente y te lo confirmaremos por correo. Si tienes dudas, <Link to="/contacto">escríbenos</Link>.
         </Alert>
       );

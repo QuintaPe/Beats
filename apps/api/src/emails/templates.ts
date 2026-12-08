@@ -4,8 +4,9 @@ import { button, esc, formatMoney, h1, layout, link, muted, p, quote, table, typ
  * Catálogo central de plantillas. Para añadir un correo: declarar sus datos en `EmailTemplates`
  * y su función de render en `templates`. El tipado impide encolar un correo con datos incorrectos.
  */
+/** Línea comprada: licencia de un beat (`licenseName` = licencia) o producto (`licenseName` = su tipo). */
 interface PurchasedItem {
-  beatTitle: string;
+  title: string;
   licenseName: string;
   priceCents: number;
 }
@@ -36,7 +37,14 @@ export interface EmailTemplates {
   licenseDelivery: {
     name: string;
     orderNumber: string;
-    items: { beatTitle: string; licenseName: string; licenseNumber: string; files: { label: string; url: string }[] }[];
+    items: {
+      title: string;
+      licenseName: string;
+      licenseNumber: string;
+      files: { label: string; url: string }[];
+      /** Condiciones de uso de un producto (D-44: sin contrato PDF). */
+      terms: string | null;
+    }[];
     linksExpireDays: number;
     accountUrl: string;
   };
@@ -84,7 +92,7 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
       preheader: 'Tu cuenta está lista. Confirma tu correo para empezar.',
       body:
         h1(`¡Hola, ${firstName(d.name)}!`) +
-        p(`Tu cuenta en <strong>${esc(brand.name)}</strong> está lista. Desde ella podrás consultar tus compras, tus licencias y descargar tus instrumentales en cualquier momento.`) +
+        p(`Tu cuenta en <strong>${esc(brand.name)}</strong> está lista. Desde ella podrás consultar tus compras y descargar tus archivos en cualquier momento.`) +
         p('Confirma tu dirección de correo para asegurarte de recibir tus archivos y licencias:') +
         button('Confirmar mi correo', d.verifyUrl) +
         muted('El enlace caduca en 48 horas.'),
@@ -173,7 +181,7 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
         h1('¡Gracias por tu compra!') +
         p(`Hola, ${esc(firstName(d.name))}. Hemos recibido el pago de tu pedido <strong>${esc(d.orderNumber)}</strong>.`) +
         table(
-          d.items.map((i) => [`${esc(i.beatTitle)}<br><span style="font-size:12px;">${esc(i.licenseName)}</span>`, formatMoney(i.priceCents, d.currency)]),
+          d.items.map((i) => [`${esc(i.title)}<br><span style="font-size:12px;">${esc(i.licenseName)}</span>`, formatMoney(i.priceCents, d.currency)]),
           ['Total', formatMoney(d.totalCents, d.currency)],
         ) +
         p('En un correo aparte te enviamos los enlaces de descarga y tus números de licencia. También los tienes siempre disponibles en tu cuenta.') +
@@ -181,12 +189,12 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
     }),
     text:
       `Hola, ${d.name}.\n\nHemos recibido el pago de tu pedido ${d.orderNumber}.\n\n` +
-      d.items.map((i) => `- ${i.beatTitle} (${i.licenseName}): ${formatMoney(i.priceCents, d.currency)}`).join('\n') +
+      d.items.map((i) => `- ${i.title} (${i.licenseName}): ${formatMoney(i.priceCents, d.currency)}`).join('\n') +
       `\n\nTotal: ${formatMoney(d.totalCents, d.currency)}\n\nTus compras: ${d.accountUrl}`,
   }),
 
   licenseDelivery: (brand, d) => ({
-    subject: `Tus instrumentales están listas · ${d.orderNumber}`,
+    subject: `Tus descargas están listas · ${d.orderNumber}`,
     html: layout(brand, {
       preheader: 'Descarga tus archivos y guarda tus números de licencia.',
       body:
@@ -196,20 +204,25 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
           .map(
             (i) =>
               `<div style="margin:0 0 20px;padding:16px;border:1px solid #2c2a27;border-radius:8px;">` +
-              p(`<strong>${esc(i.beatTitle)}</strong><br><span style="font-size:13px;color:#a39f98;">${esc(i.licenseName)} · Nº ${esc(i.licenseNumber)}</span>`) +
+              p(`<strong>${esc(i.title)}</strong><br><span style="font-size:13px;color:#a39f98;">${esc(i.licenseName)} · Nº ${esc(i.licenseNumber)}</span>`) +
               i.files.map((f) => `<div style="margin:0 0 6px;font-size:14px;">${link(`Descargar ${f.label}`, f.url)}</div>`).join('') +
+              (i.terms ? muted('Condiciones de uso:') + quote(i.terms) : '') +
               `</div>`,
           )
           .join('') +
         muted(`Por seguridad, estos enlaces caducan en ${d.linksExpireDays} días. Después podrás descargar tus archivos desde tu cuenta en cualquier momento.`) +
-        button('Ir a mis licencias', d.accountUrl),
+        button('Ir a mis compras', d.accountUrl),
     }),
     text:
       `Hola, ${d.name}.\n\nArchivos de tu pedido ${d.orderNumber}:\n\n` +
       d.items
-        .map((i) => `${i.beatTitle} — ${i.licenseName} (Nº ${i.licenseNumber})\n${i.files.map((f) => `  ${f.label}: ${f.url}`).join('\n')}`)
+        .map(
+          (i) =>
+            `${i.title} — ${i.licenseName} (Nº ${i.licenseNumber})\n${i.files.map((f) => `  ${f.label}: ${f.url}`).join('\n')}` +
+            (i.terms ? `\n  Condiciones de uso:\n${i.terms}` : ''),
+        )
         .join('\n\n') +
-      `\n\nLos enlaces caducan en ${d.linksExpireDays} días. Tus licencias: ${d.accountUrl}`,
+      `\n\nLos enlaces caducan en ${d.linksExpireDays} días. Tus compras: ${d.accountUrl}`,
   }),
 
   adminNewSale: (brand, d) => ({
@@ -224,7 +237,7 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
         ]) +
         table(
           d.items.map((i) => [
-            `${esc(i.beatTitle)}<br><span style="font-size:12px;">${esc(i.licenseName)}${i.isExclusive ? ' · <strong style="color:#f2a93b;">EXCLUSIVA</strong>' : ''}</span>`,
+            `${esc(i.title)}<br><span style="font-size:12px;">${esc(i.licenseName)}${i.isExclusive ? ' · <strong style="color:#f2a93b;">EXCLUSIVA</strong>' : ''}</span>`,
             formatMoney(i.priceCents, d.currency),
           ]),
           ['Total', formatMoney(d.totalCents, d.currency)],
@@ -233,7 +246,7 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
     }),
     text:
       `Nueva venta ${d.orderNumber}\nCliente: ${d.customerName} <${d.customerEmail}>\n\n` +
-      d.items.map((i) => `- ${i.beatTitle} (${i.licenseName}${i.isExclusive ? ', EXCLUSIVA' : ''}): ${formatMoney(i.priceCents, d.currency)}`).join('\n') +
+      d.items.map((i) => `- ${i.title} (${i.licenseName}${i.isExclusive ? ', EXCLUSIVA' : ''}): ${formatMoney(i.priceCents, d.currency)}`).join('\n') +
       `\n\nTotal: ${formatMoney(d.totalCents, d.currency)}\n${d.adminUrl}`,
   }),
 
@@ -245,11 +258,11 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
         h1(d.couldNotFulfill ? 'No hemos podido completar tu compra' : 'Pedido reembolsado') +
         p(
           d.couldNotFulfill
-            ? `Hola, ${esc(firstName(d.name))}. Lo sentimos: alguno de los beats de tu pedido <strong>${esc(d.orderNumber)}</strong> dejó de estar disponible mientras pagabas, así que no se ha completado la compra.`
+            ? `Hola, ${esc(firstName(d.name))}. Lo sentimos: algún artículo de tu pedido <strong>${esc(d.orderNumber)}</strong> dejó de estar disponible mientras pagabas, así que no se ha completado la compra.`
             : `Hola, ${esc(firstName(d.name))}. Se ha reembolsado tu pedido <strong>${esc(d.orderNumber)}</strong>.`,
         ) +
         table(
-          d.items.map((i) => [`${esc(i.beatTitle)}<br><span style="font-size:12px;">${esc(i.licenseName)}</span>`, formatMoney(i.priceCents, d.currency)]),
+          d.items.map((i) => [`${esc(i.title)}<br><span style="font-size:12px;">${esc(i.licenseName)}</span>`, formatMoney(i.priceCents, d.currency)]),
           ['Importe devuelto', formatMoney(d.totalCents, d.currency)],
         ) +
         p('El dinero vuelve al mismo medio de pago; según tu banco puede tardar de 5 a 10 días hábiles en aparecer.') +
@@ -259,7 +272,7 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
     text:
       `Hola, ${d.name}.\n\n` +
       (d.couldNotFulfill
-        ? `No hemos podido completar tu pedido ${d.orderNumber}: algún beat dejó de estar disponible mientras pagabas.`
+        ? `No hemos podido completar tu pedido ${d.orderNumber}: algún artículo dejó de estar disponible mientras pagabas.`
         : `Se ha reembolsado tu pedido ${d.orderNumber}. Sus licencias quedan anuladas.`) +
       `\n\nImporte devuelto: ${formatMoney(d.totalCents, d.currency)} (puede tardar de 5 a 10 días hábiles).\n\nContacto: ${d.contactUrl}`,
   }),

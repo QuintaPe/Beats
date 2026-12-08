@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon';
 import { PageHeader } from '../components/Page';
 import { useSession } from '../features/auth/session';
 import { quoteKey, useQuote, useStartCheckout } from '../features/cart/api';
-import { cart, useCart } from '../features/cart/cart';
+import { cart, cartKey, useCart } from '../features/cart/cart';
 import { api, ApiError } from '../lib/api';
 import { formatMoney } from '../lib/format';
 import { Seo } from '../lib/seo';
@@ -80,8 +80,17 @@ export default function CartPage() {
         {header}
         <div className="container">
           {cancelled && <Alert tone="info">Has cancelado el pago. No se ha realizado ningún cargo.</Alert>}
-          <EmptyState icon="cart" title="Tu carrito está vacío" action={<ButtonLink to="/beats" variant="primary">Explorar beats</ButtonLink>}>
-            Elige una licencia en la ficha de cualquier beat para añadirlo.
+          <EmptyState
+            icon="cart"
+            title="Tu carrito está vacío"
+            action={
+              <div style={{ display: 'flex', gap: 'var(--s-3)', flexWrap: 'wrap', justifyContent: 'center' }}>
+                <ButtonLink to="/beats" variant="primary">Explorar beats</ButtonLink>
+                <ButtonLink to="/productos" variant="secondary">Ver productos</ButtonLink>
+              </div>
+            }
+          >
+            Elige una licencia en la ficha de un beat, o añade un drumkit o una plantilla desde Productos.
           </EmptyState>
         </div>
       </>
@@ -89,7 +98,8 @@ export default function CartPage() {
   }
 
   const q = quote.data;
-  const unavailable = q?.items.filter((i) => i.problem).map((i) => i.beatId) ?? [];
+  const unavailable = q?.items.filter((i) => i.problem).map(cartKey) ?? [];
+  const count = items.length === 1 ? '1 artículo' : `${items.length} artículos`;
 
   return (
     <>
@@ -104,18 +114,23 @@ export default function CartPage() {
             <ErrorState error={quote.error} onRetry={() => void quote.refetch()} />
           ) : (
             <ul className={s.list}>
-              {q!.items.map((i) => (
-                <li key={i.beatId} className={[s.line, i.problem && s.problem].filter(Boolean).join(' ')}>
-                  <div className={s.cover}>{i.coverUrl ? <img src={i.coverUrl} alt="" loading="lazy" /> : <Icon name="music" />}</div>
+              {q!.items.map((i) => {
+                const product = i.kind === 'product';
+                const href = i.slug ? `/${product ? 'productos' : 'beats'}/${i.slug}` : null;
+                const fallback = product ? 'Producto no disponible' : 'Beat no disponible';
+                return (
+                <li key={cartKey(i)} className={[s.line, i.problem && s.problem].filter(Boolean).join(' ')}>
+                  <div className={s.cover}>
+                    {i.coverUrl ? <img src={i.coverUrl} alt="" loading="lazy" /> : <Icon name={product ? 'grid' : 'music'} />}
+                  </div>
                   <div className={s.info}>
-                    <strong className={s.title}>
-                      {i.beatSlug ? <Link to={`/beats/${i.beatSlug}`}>{i.beatTitle}</Link> : (i.beatTitle ?? 'Beat no disponible')}
-                    </strong>
+                    <strong className={s.title}>{href ? <Link to={href}>{i.title}</Link> : (i.title ?? fallback)}</strong>
                     <span className={s.meta}>
-                      {i.licenseName ?? 'Licencia no disponible'}
+                      {i.licenseName ?? (product ? 'Producto digital' : 'Licencia no disponible')}
                       {i.isExclusive && <Badge tone="accent">Exclusiva</Badge>}
                     </span>
                     {i.fileTypes.length > 0 && <span className={s.files}>{i.fileTypes.map((f) => FILE_TYPE_LABELS[f]).join(' · ')}</span>}
+                    {product && !i.problem && <span className={s.files}>Descarga digital</span>}
                     {i.problemMessage && (
                       <span className={s.problemText} role="status">
                         <Icon name="alert" size={14} /> {i.problemMessage}
@@ -123,9 +138,10 @@ export default function CartPage() {
                     )}
                   </div>
                   <span className={`${s.price} mono`}>{i.priceCents !== null && !i.problem ? formatMoney(i.priceCents, q!.currency) : '—'}</span>
-                  <Button variant="ghost" size="sm" icon="trash" aria-label={`Quitar ${i.beatTitle ?? 'beat'} del carrito`} onClick={() => cart.remove([i.beatId])} />
+                  <Button variant="ghost" size="sm" icon="trash" aria-label={`Quitar ${i.title ?? fallback} del carrito`} onClick={() => cart.remove([cartKey(i)])} />
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </div>
@@ -133,10 +149,10 @@ export default function CartPage() {
         <aside className={s.summary} aria-label="Resumen del pedido">
           <h2 className={s.summaryTitle}>Resumen</h2>
           <dl className={s.totals}>
-            <dt>{items.length === 1 ? '1 licencia' : `${items.length} licencias`}</dt>
+            <dt>{count}</dt>
             <dd className="mono">{q ? formatMoney(q.totalCents, q.currency) : '—'}</dd>
           </dl>
-          <p className={s.note}>Precios finales con IVA incluido. Recibirás el recibo de Stripe y tus licencias por correo.</p>
+          <p className={s.note}>Precios finales con IVA incluido. Recibirás el recibo de Stripe y tus descargas por correo.</p>
 
           {unavailable.length > 0 && (
             <Alert tone="danger">
@@ -168,12 +184,12 @@ export default function CartPage() {
                 Inicia sesión para pagar
               </ButtonLink>
               <p className={s.note}>
-                ¿No tienes cuenta? <Link to="/registro?next=/carrito">Créala en un minuto</Link>: en ella tendrás siempre tus licencias y descargas.
+                ¿No tienes cuenta? <Link to="/registro?next=/carrito">Créala en un minuto</Link>: en ella tendrás siempre tus compras y descargas.
               </p>
             </div>
           )}
           <p className={s.note}>
-            Pago seguro con Stripe. Al pagar aceptas las <Link to="/licencias">condiciones de cada licencia</Link>.
+            Pago seguro con Stripe. Al pagar aceptas las <Link to="/licencias">condiciones de cada licencia</Link> y las condiciones de uso de cada producto.
           </p>
         </aside>
       </div>

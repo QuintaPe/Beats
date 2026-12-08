@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { changePasswordSchema, updateProfileSchema, PASSWORD_MIN_LENGTH, type PublicUser } from '@beats/shared';
 import { Button } from '../components/Button';
 import { Alert, Badge } from '../components/Feedback';
@@ -84,7 +84,7 @@ function VerificationNotice() {
   return (
     <Alert tone="info">
       <div style={{ display: 'grid', gap: 'var(--s-3)', justifyItems: 'start' }}>
-        <span>Confirma tu correo para asegurarte de recibir tus licencias y enlaces de descarga.</span>
+        <span>Confirma tu correo para asegurarte de recibir tus compras y enlaces de descarga.</span>
         <Button size="sm" onClick={resend} loading={sending}>
           Reenviar correo de confirmación
         </Button>
@@ -94,7 +94,7 @@ function VerificationNotice() {
 }
 
 const TABS = [
-  { id: 'licencias', label: 'Licencias y descargas' },
+  { id: 'licencias', label: 'Compras y descargas' },
   { id: 'pedidos', label: 'Pedidos' },
   { id: 'perfil', label: 'Perfil' },
 ] as const;
@@ -109,7 +109,6 @@ const NOTICES: Record<string, string> = {
 export default function AccountPage() {
   const { data: user } = useSession();
   const logout = useLogout();
-  const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const tab: TabId = TABS.some((t) => t.id === sp.get('tab')) ? (sp.get('tab') as TabId) : 'licencias';
   const notice = NOTICES[sp.get('aviso') ?? ''];
@@ -134,7 +133,7 @@ export default function AccountPage() {
             variant="ghost"
             icon="logout"
             loading={logout.isPending}
-            onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/', { replace: true }) })}
+            onClick={() => logout.mutate()}
           >
             Cerrar sesión
           </Button>

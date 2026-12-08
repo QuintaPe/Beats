@@ -36,7 +36,7 @@ los textos legales de las licencias deben revisarse por un profesional.
 ```
 users ─┬─< sessions
        ├─< auth_tokens (reset / verificación)
-       ├─< orders ─┬─< order_items ──1:1── license_grants ─< downloads
+       ├─< orders ─┬─< order_items ──1:1── license_grants ─< downloads   (línea = licencia de beat o producto, 0005)
        │           └─< payments
        └─< license_grants
 
@@ -46,6 +46,10 @@ genres ─< beats ─┬─< beat_tags >─ tags
                  └─< beat_play_stats
 
 services ─< contact_messages (service_id, ON DELETE SET NULL)
+
+products ─┬─ media_assets (portada, demo, archivo)
+          ├─< order_items (product_id)
+          └─< license_grants (product_id)
 
 payment_events (webhooks, idempotencia) · contact_messages · email_log · audit_log · site_settings · schema_migrations
 ```
@@ -212,6 +216,9 @@ El admin no tiene que asociar archivos licencia por licencia en cada beat, y se 
 
 ### Pedidos, pagos y licencias emitidas
 
+Desde la migración `0005` (Fase 9, ADR-0014) cada línea de pedido es **una licencia de un beat o un producto
+digital** (`kind`). Las tablas `order_items`, `license_grants` y `downloads` se muestran ya con su forma actual.
+
 ```sql
 CREATE TABLE orders (
   id               TEXT PRIMARY KEY,
@@ -237,16 +244,22 @@ CREATE INDEX ix_orders_status ON orders(status, created_at DESC);
 CREATE TABLE order_items (
   id                 TEXT PRIMARY KEY,
   order_id           TEXT NOT NULL REFERENCES orders(id) ON DELETE RESTRICT,
-  beat_id            TEXT NOT NULL REFERENCES beats(id) ON DELETE RESTRICT,
-  license_id         TEXT NOT NULL REFERENCES licenses(id) ON DELETE RESTRICT,
-  beat_title         TEXT NOT NULL,                     -- snapshot
-  license_name       TEXT NOT NULL,                     -- snapshot
-  license_terms      TEXT NOT NULL,                     -- snapshot de condiciones
-  file_types         TEXT NOT NULL,                     -- snapshot JSON: ["mp3","wav"]
-  is_exclusive       INTEGER NOT NULL CHECK (is_exclusive IN (0,1)),
-  unit_price_cents   INTEGER NOT NULL,
-  UNIQUE (order_id, beat_id)                            -- un beat una sola vez por pedido
+  kind               TEXT NOT NULL CHECK (kind IN ('beat','product')),
+  beat_id            TEXT REFERENCES beats(id) ON DELETE RESTRICT,      -- solo líneas de beat
+  license_id         TEXT REFERENCES licenses(id) ON DELETE RESTRICT,   -- solo líneas de beat
+  product_id         TEXT REFERENCES products(id) ON DELETE RESTRICT,   -- solo líneas de producto
+  title              TEXT NOT NULL,                     -- snapshot: título del beat o del producto
+  license_name       TEXT NOT NULL,                     -- snapshot: licencia del beat o tipo de producto («Drumkit»)
+  license_terms      TEXT NOT NULL,                     -- snapshot de condiciones (de la licencia o del producto)
+  file_types         TEXT NOT NULL DEFAULT '',          -- snapshot «mp3,wav» (vacío en productos)
+  is_exclusive       INTEGER NOT NULL DEFAULT 0 CHECK (is_exclusive IN (0,1)),
+  unit_price_cents   INTEGER NOT NULL CHECK (unit_price_cents >= 0),
+  CHECK ((kind = 'beat' AND beat_id IS NOT NULL AND license_id IS NOT NULL AND product_id IS NULL)
+      OR (kind = 'product' AND product_id IS NOT NULL AND beat_id IS NULL AND license_id IS NULL AND is_exclusive = 0)),
+  UNIQUE (order_id, beat_id),                           -- un beat una sola vez por pedido
+  UNIQUE (order_id, product_id)                         -- un producto una sola vez por pedido
 );
+CREATE INDEX ix_order_items_product ON order_items(product_id);
 
 CREATE TABLE payments (
   id                    TEXT PRIMARY KEY,
@@ -280,22 +293,29 @@ CREATE TABLE license_grants (                           -- licencia efectivament
   license_number  TEXT NOT NULL UNIQUE,
   order_item_id   TEXT NOT NULL UNIQUE REFERENCES order_items(id) ON DELETE RESTRICT,
   user_id         TEXT NOT NULL REFERENCES users(id),
-  beat_id         TEXT NOT NULL REFERENCES beats(id) ON DELETE RESTRICT,
-  license_id      TEXT NOT NULL REFERENCES licenses(id) ON DELETE RESTRICT,
+  beat_id         TEXT REFERENCES beats(id) ON DELETE RESTRICT,
+  license_id      TEXT REFERENCES licenses(id) ON DELETE RESTRICT,
+  product_id      TEXT REFERENCES products(id) ON DELETE RESTRICT,
   is_exclusive    INTEGER NOT NULL CHECK (is_exclusive IN (0,1)),
   status          TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','revoked')),
   granted_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  revoked_at      TEXT
+  revoked_at      TEXT,
+  CHECK ((beat_id IS NOT NULL AND license_id IS NOT NULL AND product_id IS NULL)
+      OR (product_id IS NOT NULL AND beat_id IS NULL AND license_id IS NULL AND is_exclusive = 0))
 );
 -- ÚLTIMA BARRERA: imposible que existan dos exclusivas activas del mismo beat
 CREATE UNIQUE INDEX ux_one_active_exclusive_per_beat
   ON license_grants(beat_id) WHERE is_exclusive = 1 AND status = 'active';
+-- Y un cliente no puede tener dos compras activas del mismo producto
+CREATE UNIQUE INDEX ux_one_active_product_per_user
+  ON license_grants(product_id, user_id) WHERE product_id IS NOT NULL AND status = 'active';
 CREATE INDEX ix_grants_user ON license_grants(user_id);
 
 CREATE TABLE downloads (                                -- registro de cada descarga
   id                TEXT PRIMARY KEY,
   license_grant_id  TEXT NOT NULL REFERENCES license_grants(id) ON DELETE RESTRICT,
-  beat_file_id      TEXT NOT NULL REFERENCES beat_files(id),
+  beat_file_id      TEXT REFERENCES beat_files(id),     -- archivo de un beat
+  asset_id          TEXT REFERENCES media_assets(id),   -- o archivo de un producto (el vigente al descargar)
   user_id           TEXT REFERENCES users(id),
   ip                TEXT,
   user_agent        TEXT,
@@ -338,6 +358,40 @@ CREATE INDEX ix_services_category ON services(category, is_active, sort_order);
 `0004` carga los 9 servicios del cliente y los textos de las páginas de servicios en `site_settings`
 (`servicesOnlineIntro`, `servicesOnlineInfo`, `servicesStudioIntro`, `servicesStudioInfo`, `contactCtaTitle`,
 `contactCtaBody`; con `ON CONFLICT DO NOTHING`).
+
+### Productos digitales (migración 0005, Fase 9)
+
+Drumkits, plantillas vocales y otros productos con **pago y descarga** como los beats, pero sin exclusividad ni
+reservas (ADR-0014). Los archivos reutilizan los tipos de `media_assets` que ya existían: la demo es `preview`
+(bucket público) y el archivo que se entrega es `document` (bucket privado, ZIP de hasta 2 GB).
+
+```sql
+CREATE TABLE products (
+  id              TEXT PRIMARY KEY,
+  type            TEXT NOT NULL CHECK (type IN ('drumkit','vocal_template','other')),
+  title           TEXT NOT NULL,
+  slug            TEXT NOT NULL UNIQUE,
+  summary         TEXT NOT NULL DEFAULT '',
+  description     TEXT NOT NULL DEFAULT '',             -- formato de parseRichText
+  contents        TEXT NOT NULL DEFAULT '',             -- «Qué incluye»
+  delivery_format TEXT NOT NULL DEFAULT '',             -- «ZIP · WAV 24 bits»
+  requirements    TEXT NOT NULL DEFAULT '',
+  terms           TEXT NOT NULL DEFAULT '',             -- condiciones de uso; se copian a cada venta
+  price_cents     INTEGER NOT NULL CHECK (price_cents >= 0),   -- > 0 para publicar (lo comprueba la API)
+  cover_asset_id  TEXT REFERENCES media_assets(id),     -- obligatorio para publicar
+  demo_asset_id   TEXT REFERENCES media_assets(id),     -- opcional
+  file_asset_id   TEXT REFERENCES media_assets(id),     -- obligatorio para publicar
+  status          TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','archived')),
+  is_featured     INTEGER NOT NULL DEFAULT 0,
+  sales_count     INTEGER NOT NULL DEFAULT 0,
+  published_at    TEXT,
+  created_at, updated_at
+);
+CREATE INDEX ix_products_status ON products(status, is_featured, published_at DESC);
+```
+
+`0005` también carga los textos de la página de productos en `site_settings` (`productsIntro`,
+`productsDrumkitsText`, `productsTemplatesText`, `productsInfo`; con `ON CONFLICT DO NOTHING`). No crea productos.
 
 ### Comunicación, auditoría y ajustes
 
@@ -404,7 +458,9 @@ CREATE TABLE schema_migrations (
 | Doble clic en "Pagar" | `orders.idempotency_key UNIQUE` → se devuelve el mismo pedido/sesión de pago |
 | Webhook recibido dos veces | `payment_events(provider, provider_event_id) UNIQUE`; procesamiento dentro de transacción |
 | Licencia emitida dos veces | `license_grants.order_item_id UNIQUE` |
-| Beat repetido en pedido | `order_items UNIQUE(order_id, beat_id)` |
+| Beat o producto repetido en pedido | `order_items UNIQUE(order_id, beat_id)` y `UNIQUE(order_id, product_id)` |
+| Producto comprado dos veces | Comprobación en el presupuesto y al confirmar el pago (el duplicado se reembolsa) + índice único parcial `ux_one_active_product_per_user` |
+| Línea incoherente (beat sin licencia, producto con beat…) | `CHECK` por `kind` en `order_items` y `license_grants` |
 | Perder historial al borrar | `ON DELETE RESTRICT` en todo lo vendido; beats vendidos solo se archivan |
 | Cambios de precio retroactivos | Snapshots en `order_items` |
 | Migraciones alteradas | `schema_migrations.checksum` |
@@ -422,3 +478,12 @@ CREATE TABLE schema_migrations (
 | `0002_default_catalog_config.sql` | Licencias y géneros iniciales (D-13) |
 | `0003_checkout.sql` | `payments.checkout_url`; índices para el checkout (`orders(status, expires_at)`, `license_grants(beat_id, license_id, user_id)`, `beats(reserved_order_id)`) |
 | `0004_services.sql` | Tabla `services` con los 9 servicios del cliente; `contact_messages.service_id/service_title/reply_contact`; textos de las páginas de servicios en `site_settings` |
+| `0005_products.sql` | Tabla `products`; `order_items`, `license_grants` y `downloads` admiten productos (`kind`, `product_id`, `title`, `downloads.asset_id`); textos de la página de productos |
+
+**Cómo se reconstruyen tablas referenciadas (0005).** SQLite no permite quitar un `NOT NULL` ni cambiar un `CHECK`
+con `ALTER TABLE`, y dentro de la transacción de la migración no se pueden desactivar las claves foráneas.
+Reconstruir solo `order_items` falla al confirmar (la tabla está referenciada). Por eso se reconstruye **toda la
+cadena** `order_items ← license_grants ← downloads`, que nada más referencia: se crean las tablas `_new`, se copian
+las filas en su orden (`ORDER BY rowid`), se borran de la hoja a la raíz, se renombran y se recrean los índices. Al
+renombrar, SQLite reescribe las referencias. Lo comprueba `apps/api/test/migration-0005.test.ts` con datos de venta
+reales: filas, orden, `foreign_key_check` vacío y restricciones vigentes.

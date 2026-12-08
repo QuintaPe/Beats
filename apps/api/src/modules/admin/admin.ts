@@ -117,7 +117,7 @@ export function createAdminMiscRouter(ctx: AppContext) {
   // ── Resumen ───────────────────────────────────────────
   r.get('/stats', async (_req, res) => {
     const since30 = new Date(Date.now() - 30 * 86_400_000).toISOString();
-    const [beats, sales, messages, users, plays, top] = await Promise.all([
+    const [beats, sales, messages, users, plays, top, products, byKind, topProducts] = await Promise.all([
       db.execute(`SELECT status, COUNT(*) AS n FROM beats GROUP BY status`),
       db.execute({
         sql: `SELECT COUNT(*) AS orders, COALESCE(SUM(total_cents), 0) AS revenue FROM orders
@@ -132,17 +132,35 @@ export function createAdminMiscRouter(ctx: AppContext) {
               WHERE s.day >= ? GROUP BY b.id ORDER BY plays DESC LIMIT 5`,
         args: [since30.slice(0, 10)],
       }),
+      db.execute(`SELECT status, COUNT(*) AS n FROM products GROUP BY status`),
+      // Ventas de 30 días por tipo de línea (licencias de beats y productos, ADR-0014).
+      db.execute({
+        sql: `SELECT oi.kind, COUNT(*) AS items, SUM(oi.unit_price_cents) AS revenue FROM order_items oi
+              JOIN orders o ON o.id = oi.order_id WHERE o.status = 'paid' AND o.paid_at >= ? GROUP BY oi.kind`,
+        args: [since30],
+      }),
+      db.execute({
+        sql: `SELECT oi.product_id AS id, oi.title, COUNT(*) AS sales FROM order_items oi JOIN orders o ON o.id = oi.order_id
+              WHERE oi.kind = 'product' AND o.status = 'paid' AND o.paid_at >= ?
+              GROUP BY oi.product_id ORDER BY sales DESC, oi.title LIMIT 5`,
+        args: [since30],
+      }),
     ]);
+    const kinds = Object.fromEntries(rows<{ kind: string; items: number; revenue: number }>(byKind).map((k) => [k.kind, k]));
+    const kindStats = (k: string) => ({ items: kinds[k]?.items ?? 0, revenueCents: kinds[k]?.revenue ?? 0 });
     const s = first<{ orders: number; revenue: number }>(sales)!;
     const u = first<{ total: number; recent: number | null }>(users)!;
     res.json({
       beatsByStatus: Object.fromEntries(rows<{ status: string; n: number }>(beats).map((b) => [b.status, b.n])),
+      productsByStatus: Object.fromEntries(rows<{ status: string; n: number }>(products).map((b) => [b.status, b.n])),
       last30Days: {
         paidOrders: s.orders,
         revenueCents: s.revenue,
         newCustomers: u.recent ?? 0,
         playsByDay: rows<{ day: string; plays: number }>(plays),
         topBeats: rows<{ id: string; title: string; plays: number }>(top),
+        salesByKind: { beat: kindStats('beat'), product: kindStats('product') },
+        topProducts: rows<{ id: string; title: string; sales: number }>(topProducts),
       },
       totalCustomers: u.total,
       unreadMessages: first<{ n: number }>(messages)!.n,

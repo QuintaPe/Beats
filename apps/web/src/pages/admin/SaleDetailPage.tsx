@@ -109,7 +109,7 @@ export default function SaleDetailPage() {
         <div className={a.grid2}>
           <section className={a.panel} aria-labelledby="items-title">
             <h2 id="items-title" className={a.panelTitle}>
-              Licencias
+              Artículos
             </h2>
             <div className={a.tableWrap}>
               <table className={a.table}>
@@ -119,8 +119,8 @@ export default function SaleDetailPage() {
                     return (
                       <tr key={i.id}>
                         <td>
-                          <Link to={`/admin/beats/${i.beatId}`} className={a.rowLink}>
-                            {i.beatTitle}
+                          <Link to={i.kind === 'product' ? `/admin/productos/${i.productId}` : `/admin/beats/${i.beatId}`} className={a.rowLink}>
+                            {i.title}
                           </Link>
                           <br />
                           <span className={a.muted}>

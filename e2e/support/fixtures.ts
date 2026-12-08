@@ -82,10 +82,36 @@ export const confirmRefund = (paymentIntent: string) =>
  * Sin clave de Stripe no se puede crear una sesión real: se registra el pedido pendiente tal como lo deja
  * POST /checkout/session (pedido, líneas con snapshot y pago `created`) para probar todo lo posterior al pago.
  */
+type PendingItem = {
+  kind: 'beat' | 'product'; beatId: string | null; licenseId: string | null; productId: string | null; title: string;
+  licenseName: string; terms: string; fileTypes: string; isExclusive: number; priceCents: number;
+};
+
+/** Pedido pendiente con su sesión de pago, como lo deja el checkout (para pagar por webhook sin clave de Stripe). */
+async function insertPendingOrder(c: ReturnType<typeof db>, email: string, item: PendingItem) {
+  const user = (await c.execute({ sql: 'SELECT id, name FROM users WHERE email = ?', args: [email] })).rows[0]!;
+  const orderId = randomUUID();
+  const expires = new Date(Date.now() + 31 * 60_000).toISOString();
+  await c.execute({
+    sql: `INSERT INTO orders (id, order_number, user_id, customer_email, customer_name, status, currency, subtotal_cents, total_cents, idempotency_key, expires_at)
+          VALUES (?, ?, ?, ?, ?, 'pending', 'eur', ?, ?, ?, ?)`,
+    args: [orderId, `P-E2E-${orderId.slice(0, 6).toUpperCase()}`, String(user.id), email, String(user.name), item.priceCents, item.priceCents, randomUUID(), expires],
+  });
+  await c.execute({
+    sql: `INSERT INTO order_items (id, order_id, kind, beat_id, license_id, product_id, title, license_name, license_terms, file_types, is_exclusive, unit_price_cents)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [randomUUID(), orderId, item.kind, item.beatId, item.licenseId, item.productId, item.title, item.licenseName, item.terms, item.fileTypes, item.isExclusive, item.priceCents],
+  });
+  await c.execute({
+    sql: "INSERT INTO payments (id, order_id, provider, provider_session_id, status, amount_cents, currency) VALUES (?, ?, 'stripe', ?, 'created', ?, 'eur')",
+    args: [randomUUID(), orderId, `cs_test_e2e_${orderId.slice(0, 8)}`, item.priceCents],
+  });
+  return orderId;
+}
+
 export async function createPendingOrder(email: string, beatSlug: string, licenseSlug: string) {
   const c = db();
   const one = async (sql: string, args: (string | number)[]) => (await c.execute({ sql, args })).rows[0]!;
-  const user = await one('SELECT id, name FROM users WHERE email = ?', [email]);
   const beat = await one('SELECT id, title FROM beats WHERE slug = ?', [beatSlug]);
   const lic = await one(
     `SELECT l.id, l.name, l.terms, l.is_exclusive, bl.price_cents,
@@ -93,21 +119,21 @@ export async function createPendingOrder(email: string, beatSlug: string, licens
      FROM licenses l JOIN beat_licenses bl ON bl.license_id = l.id AND bl.beat_id = ? WHERE l.slug = ?`,
     [String(beat.id), licenseSlug],
   );
-  const orderId = randomUUID();
-  const expires = new Date(Date.now() + 31 * 60_000).toISOString();
-  await c.execute({
-    sql: `INSERT INTO orders (id, order_number, user_id, customer_email, customer_name, status, currency, subtotal_cents, total_cents, idempotency_key, expires_at)
-          VALUES (?, ?, ?, ?, ?, 'pending', 'eur', ?, ?, ?, ?)`,
-    args: [orderId, `P-E2E-${orderId.slice(0, 6).toUpperCase()}`, String(user.id), email, String(user.name), Number(lic.price_cents), Number(lic.price_cents), randomUUID(), expires],
+  const orderId = await insertPendingOrder(c, email, {
+    kind: 'beat', beatId: String(beat.id), licenseId: String(lic.id), productId: null, title: String(beat.title),
+    licenseName: String(lic.name), terms: String(lic.terms), fileTypes: String(lic.ft), isExclusive: Number(lic.is_exclusive),
+    priceCents: Number(lic.price_cents),
   });
-  await c.execute({
-    sql: `INSERT INTO order_items (id, order_id, beat_id, license_id, beat_title, license_name, license_terms, file_types, is_exclusive, unit_price_cents)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    args: [randomUUID(), orderId, String(beat.id), String(lic.id), String(beat.title), String(lic.name), String(lic.terms), String(lic.ft), Number(lic.is_exclusive), Number(lic.price_cents)],
-  });
-  await c.execute({
-    sql: "INSERT INTO payments (id, order_id, provider, provider_session_id, status, amount_cents, currency) VALUES (?, ?, 'stripe', ?, 'created', ?, 'eur')",
-    args: [randomUUID(), orderId, `cs_test_e2e_${orderId.slice(0, 8)}`, Number(lic.price_cents)],
+  c.close();
+  return orderId;
+}
+
+export async function createPendingProductOrder(email: string, productSlug: string) {
+  const c = db();
+  const p = (await c.execute({ sql: 'SELECT id, title, terms, price_cents FROM products WHERE slug = ?', args: [productSlug] })).rows[0]!;
+  const orderId = await insertPendingOrder(c, email, {
+    kind: 'product', beatId: null, licenseId: null, productId: String(p.id), title: String(p.title), licenseName: 'Drumkit',
+    terms: String(p.terms), fileTypes: '', isExclusive: 0, priceCents: Number(p.price_cents),
   });
   c.close();
   return orderId;

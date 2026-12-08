@@ -5,8 +5,10 @@ import type {
   KeyMode,
   KeyRoot,
   MessageStatus,
+  OrderItemKind,
   OrderStatus,
   PreviewStatus,
+  ProductType,
   ServiceCategory,
   UserRole,
 } from './constants.js';
@@ -180,11 +182,17 @@ export interface ServiceDTO {
 /** Motivos por los que una línea del carrito no se puede comprar (los decide siempre el servidor). */
 export type QuoteProblem = 'NOT_FOUND' | 'NOT_PUBLISHED' | 'LICENSE_UNAVAILABLE' | 'SOLD_EXCLUSIVE' | 'RESERVED' | 'ALREADY_OWNED';
 
+/**
+ * Línea del carrito validada por el servidor. Licencia de un beat (`beatId` + `licenseId`) o producto (`productId`),
+ * según `kind` (ADR-0014). En los productos, `licenseName` es su tipo («Drumkit»…).
+ */
 export interface QuoteItem {
-  beatId: string;
-  licenseId: string;
-  beatTitle: string | null;
-  beatSlug: string | null;
+  kind: OrderItemKind;
+  beatId: string | null;
+  licenseId: string | null;
+  productId: string | null;
+  title: string | null;
+  slug: string | null;
   coverUrl: string | null;
   licenseName: string | null;
   isExclusive: boolean;
@@ -209,9 +217,12 @@ export interface CheckoutSessionResult {
 
 export interface OrderItemDTO {
   id: string;
-  beatId: string;
-  beatTitle: string;
-  beatSlug: string | null;
+  kind: OrderItemKind;
+  beatId: string | null;
+  productId: string | null;
+  title: string;
+  /** Solo si el beat o el producto sigue publicado (para enlazar a su ficha). */
+  slug: string | null;
   coverUrl: string | null;
   licenseName: string;
   isExclusive: boolean;
@@ -231,20 +242,26 @@ export interface OrderDTO {
   items: OrderItemDTO[];
 }
 
-/** Licencia adquirida, con lo que puede descargarse. */
+/** Qué se descarga: un archivo del beat, o el archivo de un producto (`file`). */
+export type DownloadFileKind = FileType | 'file';
+
+/** Compra con derecho de descarga: licencia de un beat o producto digital. */
 export interface LicenseGrantDTO {
   id: string;
+  kind: OrderItemKind;
   licenseNumber: string;
   status: 'active' | 'revoked';
   grantedAt: string;
   orderNumber: string;
-  beatTitle: string;
-  beatSlug: string | null;
+  title: string;
+  slug: string | null;
   coverUrl: string | null;
   licenseName: string;
   isExclusive: boolean;
-  /** Archivos incluidos en la licencia que existen para el beat. */
-  files: { fileType: FileType; label: string; sizeBytes: number }[];
+  /** Condiciones de uso de un producto, copiadas al comprarlo (los beats las llevan en el contrato PDF). */
+  terms: string | null;
+  /** Archivos que pueden descargarse. */
+  files: { fileType: DownloadFileKind; label: string; sizeBytes: number }[];
 }
 
 export interface AdminOrderListItem {
@@ -275,6 +292,40 @@ export interface AdminOrderDetail extends OrderDTO {
     failureReason: string | null;
     createdAt: string;
   }[];
-  grants: { id: string; orderItemId: string; licenseNumber: string; beatTitle: string; licenseName: string; status: 'active' | 'revoked'; downloads: number }[];
+  grants: { id: string; orderItemId: string; licenseNumber: string; title: string; licenseName: string; status: 'active' | 'revoked'; downloads: number }[];
   emails: { id: string; template: string; status: 'queued' | 'sent' | 'failed'; createdAt: string }[];
+}
+
+/** Producto digital publicado (ficha pública). */
+export interface ProductDTO {
+  id: string;
+  type: ProductType;
+  title: string;
+  slug: string;
+  summary: string;
+  description: string;
+  contents: string;
+  deliveryFormat: string;
+  requirements: string;
+  terms: string;
+  priceCents: number;
+  currency: string;
+  coverUrl: string | null;
+  demoUrl: string | null;
+  /** Tamaño del archivo que se descarga. */
+  fileSizeBytes: number | null;
+  isFeatured: boolean;
+  publishedAt: string | null;
+}
+
+type AssetInfo = { assetId: string; filename: string | null; sizeBytes: number } | null;
+
+export interface AdminProduct extends Omit<ProductDTO, 'currency'> {
+  status: BeatStatus;
+  cover: AssetInfo;
+  demo: AssetInfo;
+  file: AssetInfo;
+  salesCount: number;
+  createdAt: string;
+  updatedAt: string;
 }

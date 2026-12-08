@@ -93,7 +93,7 @@ describe('plantillas de correo', () => {
       orderNumber: 'BT-1',
       customerName: 'Ana',
       customerEmail: 'ana@test.dev',
-      items: [{ beatTitle: 'X', licenseName: 'Exclusive', priceCents: 49900, isExclusive: true }],
+      items: [{ title: 'X', licenseName: 'Exclusive', priceCents: 49900, isExclusive: true }],
       totalCents: 49900,
       currency: 'eur',
       adminUrl: 'https://beats.test/admin',

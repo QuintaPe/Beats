@@ -10,10 +10,11 @@ import { usePlayer } from '../../features/player/PlayerProvider';
 import { useSiteSettings } from '../../features/site/useSiteSettings';
 import s from './PublicLayout.module.css';
 
-/** Navegación (D-41). «Productos» se añade con la tienda de productos digitales (Fase 9). */
+/** Navegación (D-41). */
 const NAV = [
   { to: '/servicios-online', label: 'Servicios online' },
   { to: '/estudio', label: 'Estudio' },
+  { to: '/productos', label: 'Productos' },
   { to: '/beats', label: 'Beats' },
   { to: '/sobre-nosotros', label: 'Sobre nosotros' },
   { to: '/contacto', label: 'Contacto' },
@@ -60,7 +61,7 @@ function AccountAction() {
 function CartAction() {
   const { count } = useCart();
   return (
-    <Link to="/carrito" className={s.cartLink} aria-label={count ? `Carrito, ${count} ${count === 1 ? 'beat' : 'beats'}` : 'Carrito vacío'}>
+    <Link to="/carrito" className={s.cartLink} aria-label={count ? `Carrito, ${count} ${count === 1 ? 'artículo' : 'artículos'}` : 'Carrito vacío'}>
       <Icon name="cart" />
       {count > 0 && (
         <span className={s.cartCount} aria-hidden="true">

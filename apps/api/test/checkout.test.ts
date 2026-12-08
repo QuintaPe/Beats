@@ -187,7 +187,7 @@ describe('compra completa', () => {
 
     // Biblioteca: archivos según la licencia.
     const lib = await c.client.get('/api/v1/account/licenses');
-    const byTitle = Object.fromEntries(lib.body.items.map((g: { beatTitle: string }) => [g.beatTitle, g]));
+    const byTitle = Object.fromEntries(lib.body.items.map((g: { title: string }) => [g.title, g]));
     expect(byTitle['Noche'].files.map((f: { fileType: string }) => f.fileType)).toEqual(['mp3']);
     expect(byTitle['Día'].files.map((f: { fileType: string }) => f.fileType)).toEqual(['mp3', 'wav', 'stems']);
 

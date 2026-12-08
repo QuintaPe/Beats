@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router';
+import { NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { LoadingState } from '../../components/Feedback';
 import { Icon, type IconName } from '../../components/Icon';
 import { useAdminStats } from '../../features/admin/api';
@@ -12,6 +12,7 @@ import s from './AdminLayout.module.css';
 const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/admin', label: 'Resumen', icon: 'chart', end: true },
   { to: '/admin/servicios', label: 'Servicios', icon: 'grid' },
+  { to: '/admin/productos', label: 'Productos', icon: 'download' },
   { to: '/admin/beats', label: 'Beats', icon: 'music' },
   { to: '/admin/ventas', label: 'Ventas', icon: 'receipt' },
   { to: '/admin/licencias', label: 'Licencias', icon: 'file' },
@@ -26,7 +27,6 @@ export function AdminLayout() {
   const { track } = usePlayer();
   const stats = useAdminStats();
   const logout = useLogout();
-  const navigate = useNavigate();
   const unread = stats.data?.unreadMessages ?? 0;
 
   return (
@@ -55,7 +55,7 @@ export function AdminLayout() {
           </NavLink>
           <button
             className={s.link}
-            onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/', { replace: true }) })}
+            onClick={() => logout.mutate()}
             disabled={logout.isPending}
           >
             <Icon name="logout" size={18} /> Cerrar sesión

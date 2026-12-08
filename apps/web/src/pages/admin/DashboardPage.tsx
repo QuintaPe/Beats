@@ -83,6 +83,8 @@ export default function DashboardPage() {
   if (isPending) return <LoadingState />;
   if (isError) return <ErrorState error={error} onRetry={() => void refetch()} />;
   const b = data.beatsByStatus;
+  const pr = data.productsByStatus;
+  const sales = data.last30Days.salesByKind;
   return (
     <>
       <div className={a.head}>
@@ -99,7 +101,9 @@ export default function DashboardPage() {
         <div className={s.tile}>
           <span className="label">Ingresos</span>
           <span className={s.tileValue}>{formatMoney(data.last30Days.revenueCents, data.currency)}</span>
-          <span className={s.tileNote}>{nf.format(data.last30Days.paidOrders)} pedidos pagados</span>
+          <span className={s.tileNote}>
+            {nf.format(data.last30Days.paidOrders)} pedidos · {nf.format(sales.beat.items)} licencias · {nf.format(sales.product.items)} productos
+          </span>
         </div>
         <div className={s.tile}>
           <span className="label">Clientes</span>
@@ -113,6 +117,13 @@ export default function DashboardPage() {
             {nf.format(b.draft ?? 0)} borradores · {nf.format(b.archived ?? 0)} archivados
           </span>
         </div>
+        <Link to="/admin/productos" className={s.tile}>
+          <span className="label">Productos publicados</span>
+          <span className={s.tileValue}>{nf.format(pr.published ?? 0)}</span>
+          <span className={s.tileNote}>
+            {formatMoney(sales.product.revenueCents, data.currency)} en ventas · {nf.format(pr.draft ?? 0)} borradores
+          </span>
+        </Link>
         <Link to="/admin/mensajes?status=unread" className={s.tile}>
           <span className="label">Mensajes sin leer</span>
           <span className={s.tileValue} style={{ color: data.unreadMessages ? 'var(--c-accent)' : undefined }}>
@@ -144,6 +155,23 @@ export default function DashboardPage() {
             </ol>
           ) : (
             <p className={a.muted}>Aún no hay reproducciones.</p>
+          )}
+        </section>
+        <section className={a.panel} aria-labelledby="top-products-title">
+          <h2 id="top-products-title" className={a.panelTitle}>
+            Productos más vendidos
+          </h2>
+          {data.last30Days.topProducts.length ? (
+            <ol className={s.top}>
+              {data.last30Days.topProducts.map((t) => (
+                <li key={t.id}>
+                  <Link to={`/admin/productos/${t.id}`}>{t.title}</Link>
+                  <span className="mono">{nf.format(t.sales)}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className={a.muted}>Aún no hay ventas de productos.</p>
           )}
         </section>
       </div>

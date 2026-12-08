@@ -70,6 +70,20 @@ for (const [i, [title, g, bpm, featured]] of BEATS.entries()) {
     await exec('INSERT INTO beat_licenses (id, beat_id, license_id, price_cents) VALUES (?, ?, ?, ?)', [id(), b, String(l.id), Number(l.default_price_cents)]);
   }
 }
+// Un producto digital publicado (Fase 9) con portada, demo y archivo.
+await exec(
+  `INSERT INTO products (id, type, slug, title, summary, contents, delivery_format, terms, price_cents, cover_asset_id, demo_asset_id,
+                         file_asset_id, status, published_at)
+   VALUES (?, 'drumkit', 'drumkit-e2e', 'Drumkit E2E', '50 sonidos de prueba.', '- 20 kicks\n- 30 hi-hats', 'ZIP · WAV 24 bits',
+           'Uso libre de royalties. Prohibida la reventa de los sonidos.', 1999, ?, ?, ?, 'published', ?)`,
+  [
+    id(),
+    await asset('public', 'covers/drumkit-e2e.png', 'cover', 'image/png'),
+    await asset('public', 'previews/drumkit-e2e.mp3', 'preview', 'audio/mpeg'),
+    await asset('private', 'documents/drumkit-e2e.zip', 'document', 'application/zip'),
+    new Date().toISOString(),
+  ],
+);
 await exec('INSERT INTO users (id, email, password_hash, name, role, email_verified_at) VALUES (?, ?, ?, ?, ?, ?)', [
   id(), E2E.admin.email, await hashPassword(E2E.admin.password), 'Admin E2E', 'admin', new Date().toISOString(),
 ]);

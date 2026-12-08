@@ -3,6 +3,7 @@ import type {
   AdminBeat,
   AdminOrderDetail,
   AdminOrderListItem,
+  AdminProduct,
   ContactMessageDTO,
   GenreDTO,
   LicenseDTO,
@@ -21,6 +22,8 @@ export const adminKeys = {
   beat: (id: string) => ['admin', 'beat', id] as const,
   licenses: ['admin', 'licenses'] as const,
   services: ['admin', 'services'] as const,
+  products: (q: object) => ['admin', 'products', q] as const,
+  product: (id: string) => ['admin', 'product', id] as const,
   genres: ['admin', 'genres'] as const,
   tags: ['admin', 'tags'] as const,
   messages: (q: object) => ['admin', 'messages', q] as const,
@@ -40,7 +43,11 @@ export interface AdminStats {
     newCustomers: number;
     playsByDay: { day: string; plays: number }[];
     topBeats: { id: string; title: string; plays: number }[];
+    /** Artículos vendidos e ingresos por tipo de línea (ADR-0014). */
+    salesByKind: Record<'beat' | 'product', { items: number; revenueCents: number }>;
+    topProducts: { id: string; title: string; sales: number }[];
   };
+  productsByStatus: Partial<Record<'draft' | 'published' | 'archived', number>>;
   totalCustomers: number;
   unreadMessages: number;
   currency: string;
@@ -87,6 +94,20 @@ export const useAdminBeat = (id: string) =>
 
 export const useAdminLicenses = () =>
   useQuery({ queryKey: adminKeys.licenses, queryFn: () => api.get<{ items: LicenseDTO[] }>('/admin/licenses').then((r) => r.items) });
+
+export const useAdminProducts = (q: { page: number; q?: string; status?: string }) =>
+  useQuery({
+    queryKey: adminKeys.products(q),
+    queryFn: () => api.get<Paginated<AdminProduct>>('/admin/products', { ...q, pageSize: 25 }),
+    placeholderData: keepPreviousData,
+  });
+
+export const useAdminProduct = (id: string) =>
+  useQuery({
+    queryKey: adminKeys.product(id),
+    queryFn: () => api.get<{ product: AdminProduct; publishProblems: string[] }>(`/admin/products/${id}`),
+    enabled: !!id,
+  });
 
 export const useAdminServices = () =>
   useQuery({ queryKey: adminKeys.services, queryFn: () => api.get<{ items: ServiceDTO[] }>('/admin/services').then((r) => r.items) });

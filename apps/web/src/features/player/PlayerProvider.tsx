@@ -7,12 +7,14 @@ import { api } from '../../lib/api';
  * - Un único HTMLAudioElement que vive fuera del árbol de rutas: la música no se corta al navegar.
  * - Solo reproduce previews (archivos con voice tag del bucket público), nunca originales.
  * - El tiempo de reproducción va en un contexto aparte para que solo la barra de progreso se re-renderice 4 veces/s.
- * - Cuenta una reproducción tras 10 s de escucha real del mismo beat.
+ * - Cuenta una reproducción tras 10 s de escucha real del mismo beat (las demos de productos no cuentan).
  */
-export type Track = Pick<
-  BeatListItem,
-  'id' | 'slug' | 'title' | 'coverUrl' | 'previewUrl' | 'bpm' | 'keyRoot' | 'keyMode' | 'durationSeconds'
->;
+export type Track = Pick<BeatListItem, 'id' | 'slug' | 'title' | 'coverUrl' | 'previewUrl' | 'durationSeconds'> &
+  Partial<Pick<BeatListItem, 'bpm' | 'keyRoot' | 'keyMode'>> & {
+    /** Demo de un producto digital (Fase 9): enlaza a su ficha y muestra `subtitle` en lugar de BPM y tonalidad. */
+    kind?: 'beat' | 'product';
+    subtitle?: string;
+  };
 
 interface PlayerState {
   track: Track | null;
@@ -75,7 +77,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setTrack(t);
     setError(null);
     setTime({ currentTime: 0, duration: t.durationSeconds ?? 0 });
-    listenedRef.current = { id: t.id, seconds: 0, last: 0, counted: false };
+    listenedRef.current = { id: t.id, seconds: 0, last: 0, counted: t.kind === 'product' };
     audio.src = t.previewUrl;
     audio.play().catch((err: Error) => {
       if (err.name !== 'AbortError') setError('No se pudo reproducir la preview');

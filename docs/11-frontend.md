@@ -52,8 +52,9 @@ apps/web/src/
 │   ├── player/              # reproductor persistente (PlayerProvider, PlayerBar, PlayButton, Waveform, EqBars)
 │   ├── catalog/             # consultas del catálogo, BeatRow/BeatList, BeatCard/BeatGrid, disponibilidad
 │   ├── beat/                # LicenseCard (oferta y condiciones de una licencia)
-│   ├── cart/                # carrito (localStorage), AddToCart, consultas de presupuesto, pedidos y licencias
-│   ├── orders/              # estado de pedidos (OrderStatusBadge), biblioteca de licencias e historial de la cuenta
+│   ├── cart/                # carrito (localStorage, beats y productos), AddToCart/AddProductToCart, presupuesto, pedidos y compras
+│   ├── products/            # consultas de la tienda y ProductCard/ProductGrid (demo en el reproductor)
+│   ├── orders/              # estado de pedidos (OrderStatusBadge), «Compras y descargas» e historial de la cuenta
 │   └── admin/               # consultas del panel, subida de archivos, formularios y piezas del panel
 └── pages/                   # una página por ruta (públicas, auth/, admin/)
 ```
@@ -67,14 +68,16 @@ Regla: `components/` no sabe nada del negocio; `features/` agrupa lo de un domin
 | `/` | Inicio: hero, destacados, últimos lanzamientos, resumen "sobre", licencias | Público |
 | `/beats` | Catálogo con filtros (en la URL) y paginación | Público |
 | `/beats/:slug` | Ficha del beat: preview con forma de onda, datos, etiquetas, licencias y condiciones | Público |
+| `/productos` | Productos digitales agrupados por tipo, con textos editables, información importante y cierre de contacto | Público |
+| `/productos/:slug` | Ficha del producto: portada, demo, precio, formato, tamaño, descripción, «Qué incluye», requisitos, condiciones y «Añadir al carrito» | Público |
 | `/servicios-online` · `/estudio` | Servicios por categoría con precio y «Consultar este servicio» (sin pago); información importante y cierre de contacto | Público |
 | `/licencias` · `/sobre-nosotros` · `/contacto` | Comparativa de licencias · texto del productor · formulario (`?servicio=<slug>` preselecciona el servicio) | Público |
 | `/entrar` · `/registro` | Login y registro (aceptan `?next=` interno) | Solo sin sesión |
 | `/recuperar-contrasena` · `/restablecer-contrasena?token=` · `/verificar-email?token=` | Flujos por correo | Público |
 | `/carrito` | Carrito con el presupuesto del servidor; pagar (con sesión) o iniciar sesión/registrarse (`?next=/carrito`). `?cancelado=` al volver de Stripe sin pagar | Público |
 | `/compra/completada?pedido=` | Vuelta de Stripe: consulta el pedido hasta que el webhook lo confirma | Cliente |
-| `/cuenta` | Pestañas (`?tab=`): Licencias y descargas · Pedidos · Perfil (perfil, contraseña, verificación). `?aviso=` muestra avisos de enlaces caducados o licencias anuladas | Cliente |
-| `/admin` … | Resumen, Servicios, Beats (lista, nuevo, editor con disponibilidad), Ventas (lista y detalle con reembolso y reenvío), Licencias, Géneros y etiquetas, Mensajes, Usuarios, Correos, Ajustes | Admin |
+| `/cuenta` | Pestañas (`?tab=`): Compras y descargas (beats y productos; en los productos, sus condiciones y sin contrato PDF) · Pedidos · Perfil (perfil, contraseña, verificación). `?aviso=` muestra avisos de enlaces caducados o licencias anuladas | Cliente |
+| `/admin` … | Resumen, Servicios, Productos (lista, nuevo, editor), Beats (lista, nuevo, editor con disponibilidad), Ventas (lista y detalle con reembolso y reenvío), Licencias, Géneros y etiquetas, Mensajes, Usuarios, Correos, Ajustes | Admin |
 
 Las URLs de los correos y de Stripe las genera también la API (`/verificar-email`, `/restablecer-contrasena`,
 `/recuperar-contrasena`, `/admin/mensajes/:id`, `/admin/ventas/:id`, `/cuenta`, `/cuenta?aviso=…`, `/compra/completada`,
@@ -87,7 +90,7 @@ la API** en cada endpoint (`/admin/*` exige rol admin a nivel de router). `?next
 ## 4. Datos y estado
 
 - **Estado del servidor con TanStack Query.** Claves: `['session']`, `['site-settings']`, `['catalog', …]`,
-  `['licenses']`, `['services', categoría|'all']` (el panel las invalida al editar) y todo lo del panel bajo `['admin', …]` (se borra entero al cerrar sesión). No se reintentan los 4xx.
+  `['licenses']`, `['services', categoría|'all']`, `['products', …]` (el panel las invalida al editar) y todo lo del panel bajo `['admin', …]` (se borra entero al cerrar sesión). No se reintentan los 4xx.
 - **Estado de la interfaz en la URL** cuando debe poder compartirse o sobrevivir a una recarga: filtros y página del
   catálogo y de los listados del panel. En el catálogo, cambiar un filtro añade una entrada al historial (el botón
   atrás lo deshace); escribir en el buscador la reemplaza. Los parámetros se leen con el **mismo esquema Zod que usa
@@ -109,6 +112,8 @@ separados (estado y acciones / tiempo actual) para que el avance del tiempo no v
 - Cola: la lista desde la que se pulsó play; al terminar pasa al siguiente.
 - Volumen persistido en `localStorage`; integración con Media Session (teclas multimedia y pantalla de bloqueo).
 - Una reproducción se cuenta (`POST /catalog/beats/:id/play`) tras 10 s de escucha real.
+- También reproduce la **demo de un producto** (`productTrack`: `kind: 'product'`): enlaza a su ficha, muestra el tipo
+  en lugar de BPM y tonalidad y no cuenta reproducciones.
 - Accesible: botones con `aria-label` y `aria-pressed`, progreso y volumen como `input[type=range]`, forma de onda
   manejable con flechas.
 
@@ -129,10 +134,15 @@ separados (estado y acciones / tiempo actual) para que el avance del tiempo no v
   previa del contenido con el mismo componente que la web (`RichText`, formato de `parseRichText` en
   `@beats/shared`: `## ` subtítulo, `- ` lista, `1. ` pasos). «Textos de las páginas» edita las introducciones, la
   información importante y el cierre de contacto (claves de `site_settings`, `PUT` parcial).
+- **Productos** (`/admin/productos`): listado con búsqueda, estado, precio y ventas; «Textos de la página» (intro,
+  texto de drumkits y de plantillas, información importante). El editor (`/admin/productos/nuevo` y `/:id`) reúne la
+  información (con el mismo formato de texto que los servicios), las tres ranuras de archivo con `FileSlot` (portada,
+  demo MP3 opcional y ZIP) y la publicación con lo que falta. Los formularios que editan solo algunos ajustes parten
+  de `settingsSubset` (el esquema de esos campos es estricto).
 - **Mensajes:** abrir uno sin leer lo marca como leído; "Responder" abre el cliente de correo (`mailto:`). Filtro por
   servicio; el servicio consultado aparece como etiqueta y, en el detalle, junto al contacto alternativo
   («Instagram o teléfono»). Si el servicio se borró, se conserva su nombre.
-- **Resumen:** ingresos, clientes, beats y mensajes; gráfico de reproducciones de 30 días (una sola serie, sin
+- **Resumen:** ingresos (con licencias y productos vendidos), clientes, beats, productos y mensajes; gráfico de reproducciones de 30 días (una sola serie, sin
   leyenda, tooltip por barra y tabla equivalente para lectores de pantalla) y los más escuchados.
 
 ## 7. Diseño
@@ -153,8 +163,9 @@ Accesibilidad: enlace "Saltar al contenido", foco visible, etiquetas asociadas a
 - Cada página declara así su `<title>`, descripción, canonical y Open Graph.
   Las páginas privadas llevan `noindex`.
 - La ficha del beat incluye JSON-LD `Product` con `AggregateOffer` (precio mínimo y máximo, disponibilidad).
+- `/productos` lleva un `ItemList` de `Product` y cada ficha de producto un `Product` con `Offer` (precio, `InStock`).
 - `robots.txt` se genera en el build (bloquea `/admin` y `/cuenta` y apunta al sitemap).
-- `sitemap.xml` lo sirve **la API** (conoce los beats publicados). En producción, el hosting del frontend debe
+- `sitemap.xml` lo sirve **la API** (conoce los beats y productos publicados). En producción, el hosting del frontend debe
   reescribir `https://tudominio.com/sitemap.xml` → `https://api.tudominio.com/sitemap.xml` (en desarrollo lo hace el
   proxy de Vite).
 - **Middleware de Vercel** (fuente en `src/edge/middleware.ts`, desplegado como `middleware.js` generado por
@@ -168,23 +179,28 @@ Accesibilidad: enlace "Saltar al contenido", foco visible, etiquetas asociadas a
 ## 9. Compra
 
 - **Carrito** (`features/cart/cart.ts`): almacén externo (`useSyncExternalStore`) sobre `localStorage`, sincronizado
-  entre pestañas. Guarda solo `{beatId, licenseId}` (una licencia por beat, máximo 20). Todo lo que se muestra
+  entre pestañas. Guarda solo identificadores: `{kind: 'beat', beatId, licenseId}` (una licencia por beat) o
+  `{kind: 'product', productId}` (una vez), máximo 20 artículos; las líneas guardadas antes de los productos (sin
+  `kind`) se leen como beats. `cartKey` identifica cada línea. Todo lo que se muestra
   (títulos, precios, disponibilidad) viene de `POST /checkout/quote`, que señala por línea lo que ya no se puede comprar.
+- **Ficha del producto:** «Añadir al carrito» o «En el carrito · Ver carrito».
 - **Ficha del beat:** cada tarjeta de licencia tiene "Añadir al carrito", "Cambiar a esta licencia" o "En el carrito";
   si la licencia no se puede comprar ahora (reservada, vendida), el botón aparece deshabilitado.
 - **Pagar:** `POST /checkout/session` con una `idempotencyKey` por contenido del carrito (un doble clic reutiliza la
   misma sesión) y redirección a Stripe. Si el servidor responde `CART_CHANGED`, el carrito muestra el presupuesto
   actualizado que viene en el error.
 - **Vuelta de Stripe:** `/compra/completada` consulta el pedido cada 2 s (máx. 2 min); al confirmarse quita del carrito
-  lo comprado. `/carrito?cancelado=` cancela el pedido para liberar la reserva al momento.
+  lo comprado (beats y productos). `/carrito?cancelado=` cancela el pedido para liberar la reserva al momento.
 - **Descargas:** enlaces normales a la API (`/downloads/:grantId/:kind`); la cookie de sesión (`SameSite=Lax`) viaja en
   la navegación y la API redirige a la URL firmada del bucket. Sin JavaScript de por medio.
 
 ## 10. Pruebas y verificación
 
-`npm test` (49 pruebas): formateadores (incluido el análisis de importes en formato español), cliente de la API
+`npm test` (58 pruebas): formateadores (incluido el análisis de importes en formato español), cliente de la API
 (cabeceras, 204, errores y fallos de red), `useForm` (validación compartida, errores del servidor), validación de
-subidas y carrito (una licencia por beat, límite, datos corruptos, sincronización entre pestañas).
+subidas, `settingsSubset`, carrito (una licencia por beat, productos una vez, límite, carritos antiguos sin `kind`,
+datos corruptos, sincronización entre pestañas), tarjetas de servicio y metadatos del edge (beats, servicios y
+productos).
 
 La Fase 3 se verificó además en un navegador real (Chromium + Playwright, fuera del repositorio) contra la API
 compilada con una base de datos desechable: navegación pública, reproducción continua al cambiar de página, filtros

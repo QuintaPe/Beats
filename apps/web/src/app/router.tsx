@@ -13,6 +13,8 @@ const LicensesPage = lazy(() => import('../pages/LicensesPage'));
 const AboutPage = lazy(() => import('../pages/AboutPage'));
 const ContactPage = lazy(() => import('../pages/ContactPage'));
 const ServicesPage = lazy(() => import('../pages/ServicesPage'));
+const ProductsPage = lazy(() => import('../pages/ProductsPage'));
+const ProductPage = lazy(() => import('../pages/ProductPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('../pages/auth/RegisterPage'));
@@ -31,6 +33,8 @@ const SalesPage = lazy(() => import('../pages/admin/SalesPage'));
 const SaleDetailPage = lazy(() => import('../pages/admin/SaleDetailPage'));
 const LicensesAdminPage = lazy(() => import('../pages/admin/LicensesAdminPage'));
 const ServicesAdminPage = lazy(() => import('../pages/admin/ServicesAdminPage'));
+const ProductsAdminPage = lazy(() => import('../pages/admin/ProductsAdminPage'));
+const ProductEditPage = lazy(() => import('../pages/admin/ProductEditPage'));
 const TaxonomyPage = lazy(() => import('../pages/admin/TaxonomyPage'));
 const MessagesPage = lazy(() => import('../pages/admin/MessagesPage'));
 const MessageDetailPage = lazy(() => import('../pages/admin/MessageDetailPage'));
@@ -52,6 +56,8 @@ export const router = createBrowserRouter([
           { index: true, element: <HomePage /> },
           { path: 'servicios-online', element: <ServicesPage key="online" category="online" /> },
           { path: 'estudio', element: <ServicesPage key="studio" category="studio" /> },
+          { path: 'productos', element: <ProductsPage /> },
+          { path: 'productos/:slug', element: <ProductPage /> },
           { path: 'beats', element: <CatalogPage /> },
           { path: 'beats/:slug', element: <BeatPage /> },
           { path: 'licencias', element: <LicensesPage /> },
@@ -105,6 +111,8 @@ export const router = createBrowserRouter([
           { path: 'ventas/:id', element: <SaleDetailPage /> },
           { path: 'licencias', element: <LicensesAdminPage /> },
           { path: 'servicios', element: <ServicesAdminPage /> },
+          { path: 'productos', element: <ProductsAdminPage /> },
+          { path: 'productos/:id', element: <ProductEditPage /> },
           { path: 'generos', element: <TaxonomyPage /> },
           { path: 'mensajes', element: <MessagesPage /> },
           { path: 'mensajes/:id', element: <MessageDetailPage /> },

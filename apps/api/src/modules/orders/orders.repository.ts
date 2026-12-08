@@ -1,9 +1,9 @@
-import { FILE_TYPE_LABELS, type AdminOrderDetail, type AdminOrderListItem, type FileType, type LicenseGrantDTO, type OrderDTO, type OrderStatus } from '@beats/shared';
+import type { AdminOrderDetail, AdminOrderListItem, LicenseGrantDTO, OrderDTO, OrderItemKind, OrderStatus } from '@beats/shared';
 import type { AppContext } from '../../context.js';
 import { bool, first, rows, type Executor } from '../../db/client.js';
 import { escapeLike } from '../../lib/validation.js';
 import { parseFileTypes } from '../licenses/licenses.repository.js';
-import { grantFiles } from '../downloads/downloads.js';
+import { downloadLabel, grantFiles } from '../downloads/downloads.js';
 
 interface OrderRow {
   id: string;
@@ -19,27 +19,37 @@ interface OrderRow {
   expires_at: string;
 }
 
+/**
+ * Ficha enlazable de una línea: el beat o el producto, solo si sigue publicado. Las columnas `ref_*` salen de los
+ * dos LEFT JOIN (beats y products) de cada consulta.
+ */
+const ITEM_REF_JOINS = `
+  LEFT JOIN beats b ON b.id = oi.beat_id
+  LEFT JOIN products pr ON pr.id = oi.product_id
+  LEFT JOIN media_assets ma ON ma.id = COALESCE(b.cover_asset_id, pr.cover_asset_id)`;
+const ITEM_REF_COLUMNS = 'COALESCE(b.slug, pr.slug) AS ref_slug, COALESCE(b.status, pr.status) AS ref_status, ma.storage_key AS cover_key';
+
 async function itemsOf(ctx: AppContext, db: Executor, orderId: string) {
   const list = rows<{
-    id: string; beat_id: string; beat_title: string; license_name: string; is_exclusive: number; file_types: string;
-    unit_price_cents: number; slug: string | null; status: string | null; cover_key: string | null;
+    id: string; kind: OrderItemKind; beat_id: string | null; product_id: string | null; title: string; license_name: string;
+    is_exclusive: number; file_types: string; unit_price_cents: number; ref_slug: string | null; ref_status: string | null;
+    cover_key: string | null;
   }>(
     await db.execute({
-      sql: `SELECT oi.id, oi.beat_id, oi.beat_title, oi.license_name, oi.is_exclusive, oi.file_types, oi.unit_price_cents,
-                   b.slug, b.status, ma.storage_key AS cover_key
-            FROM order_items oi
-            LEFT JOIN beats b ON b.id = oi.beat_id
-            LEFT JOIN media_assets ma ON ma.id = b.cover_asset_id
+      sql: `SELECT oi.id, oi.kind, oi.beat_id, oi.product_id, oi.title, oi.license_name, oi.is_exclusive, oi.file_types,
+                   oi.unit_price_cents, ${ITEM_REF_COLUMNS}
+            FROM order_items oi ${ITEM_REF_JOINS}
             WHERE oi.order_id = ? ORDER BY oi.rowid`,
       args: [orderId],
     }),
   );
   return list.map((i) => ({
     id: i.id,
+    kind: i.kind,
     beatId: i.beat_id,
-    beatTitle: i.beat_title,
-    // Enlace a la ficha solo si el beat sigue publicado.
-    beatSlug: i.status === 'published' ? i.slug : null,
+    productId: i.product_id,
+    title: i.title,
+    slug: i.ref_status === 'published' ? i.ref_slug : null,
     coverUrl: i.cover_key ? ctx.storage.publicUrl(i.cover_key) : null,
     licenseName: i.license_name,
     isExclusive: bool(i.is_exclusive),
@@ -84,40 +94,42 @@ export async function listOrdersForUser(ctx: AppContext, userId: string) {
   return Promise.all(list.map((o) => toOrderDTO(ctx, ctx.db, o)));
 }
 
+/** «Mis compras»: licencias de beats y productos, con lo que se puede descargar de cada una. */
 export async function listGrantsForUser(ctx: AppContext, userId: string): Promise<LicenseGrantDTO[]> {
   const list = rows<{
-    id: string; license_number: string; status: 'active' | 'revoked'; granted_at: string; is_exclusive: number; beat_id: string;
-    beat_title: string; license_name: string; file_types: string; order_number: string; slug: string | null;
-    beat_status: string | null; cover_key: string | null;
+    id: string; license_number: string; status: 'active' | 'revoked'; granted_at: string; is_exclusive: number;
+    beat_id: string | null; product_id: string | null; kind: OrderItemKind; title: string; license_name: string;
+    license_terms: string; file_types: string; order_number: string; ref_slug: string | null; ref_status: string | null;
+    cover_key: string | null;
   }>(
     await ctx.db.execute({
-      sql: `SELECT g.id, g.license_number, g.status, g.granted_at, g.is_exclusive, g.beat_id,
-                   oi.beat_title, oi.license_name, oi.file_types, o.order_number,
-                   b.slug, b.status AS beat_status, ma.storage_key AS cover_key
+      sql: `SELECT g.id, g.license_number, g.status, g.granted_at, g.is_exclusive, g.beat_id, g.product_id,
+                   oi.kind, oi.title, oi.license_name, oi.license_terms, oi.file_types, o.order_number, ${ITEM_REF_COLUMNS}
             FROM license_grants g
             JOIN order_items oi ON oi.id = g.order_item_id
             JOIN orders o ON o.id = oi.order_id
-            LEFT JOIN beats b ON b.id = g.beat_id
-            LEFT JOIN media_assets ma ON ma.id = b.cover_asset_id
-            WHERE g.user_id = ? ORDER BY g.granted_at DESC`,
+            ${ITEM_REF_JOINS}
+            WHERE g.user_id = ? ORDER BY g.granted_at DESC, oi.rowid`,
       args: [userId],
     }),
   );
   return Promise.all(
     list.map(async (g) => ({
       id: g.id,
+      kind: g.kind,
       licenseNumber: g.license_number,
       status: g.status,
       grantedAt: g.granted_at,
       orderNumber: g.order_number,
-      beatTitle: g.beat_title,
-      beatSlug: g.beat_status === 'published' ? g.slug : null,
+      title: g.title,
+      slug: g.ref_status === 'published' ? g.ref_slug : null,
       coverUrl: g.cover_key ? ctx.storage.publicUrl(g.cover_key) : null,
       licenseName: g.license_name,
       isExclusive: bool(g.is_exclusive),
+      terms: g.kind === 'product' && g.license_terms.trim() ? g.license_terms : null,
       files:
         g.status === 'active'
-          ? (await grantFiles(ctx.db, g)).map((f) => ({ fileType: f.fileType, label: FILE_TYPE_LABELS[f.fileType as FileType], sizeBytes: f.size }))
+          ? (await grantFiles(ctx.db, g)).map((f) => ({ fileType: f.fileType, label: downloadLabel(f.fileType), sizeBytes: f.size }))
           : [],
     })),
   );
@@ -171,9 +183,9 @@ export async function loadOrderAdmin(ctx: AppContext, id: string): Promise<Admin
     id: string; status: AdminOrderDetail['payments'][number]['status']; amount_cents: number; currency: string;
     provider_session_id: string | null; provider_payment_id: string | null; failure_reason: string | null; created_at: string;
   }>(await ctx.db.execute({ sql: 'SELECT * FROM payments WHERE order_id = ? ORDER BY created_at', args: [id] }));
-  const grants = rows<{ id: string; order_item_id: string; license_number: string; beat_title: string; license_name: string; status: 'active' | 'revoked'; downloads: number }>(
+  const grants = rows<{ id: string; order_item_id: string; license_number: string; title: string; license_name: string; status: 'active' | 'revoked'; downloads: number }>(
     await ctx.db.execute({
-      sql: `SELECT g.id, g.order_item_id, g.license_number, oi.beat_title, oi.license_name, g.status,
+      sql: `SELECT g.id, g.order_item_id, g.license_number, oi.title, oi.license_name, g.status,
                    (SELECT COUNT(*) FROM downloads d WHERE d.license_grant_id = g.id) AS downloads
             FROM license_grants g JOIN order_items oi ON oi.id = g.order_item_id
             WHERE oi.order_id = ? ORDER BY oi.rowid`,
@@ -198,7 +210,7 @@ export async function loadOrderAdmin(ctx: AppContext, id: string): Promise<Admin
       failureReason: p.failure_reason,
       createdAt: p.created_at,
     })),
-    grants: grants.map((g) => ({ id: g.id, orderItemId: g.order_item_id, licenseNumber: g.license_number, beatTitle: g.beat_title, licenseName: g.license_name, status: g.status, downloads: g.downloads })),
+    grants: grants.map((g) => ({ id: g.id, orderItemId: g.order_item_id, licenseNumber: g.license_number, title: g.title, licenseName: g.license_name, status: g.status, downloads: g.downloads })),
     emails: emails.map((e) => ({ id: e.id, template: e.template, status: e.status, createdAt: e.created_at })),
   };
 }

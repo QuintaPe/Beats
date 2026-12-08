@@ -56,7 +56,8 @@ export function createMemoryStorage() {
     objects,
     clientPut: (scope, key, body, contentType) => void objects.set(id(scope, key), { body, contentType }),
     presignUpload: async ({ scope, key }) => `http://s3.test/${scope}/${key}?signature=upload`,
-    presignDownload: async ({ scope, key }) => `http://s3.test/${scope}/${key}?signature=download`,
+    presignDownload: async ({ scope, key, filename }) =>
+      `http://s3.test/${scope}/${key}?signature=download&filename=${encodeURIComponent(filename ?? '')}`,
     presignView: async ({ scope, key, signingDate }) => `http://s3.test/${scope}/${key}?signature=view&date=${signingDate.toISOString()}`,
     head: async (scope, key) => {
       const o = objects.get(id(scope, key));

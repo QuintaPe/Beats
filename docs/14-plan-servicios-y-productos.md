@@ -43,7 +43,7 @@ Además: una sección «Información importante antes de contratar» (online, pr
 Objetivo: dejar el código sin restos antes de ampliarlo. No cambia nada para el usuario.
 
 - [x] Quitado el tipo de archivo `document`, que nunca se usa, del tipo `AssetRow` (`uploads.ts`). La restricción
-      `CHECK` de `media_assets` lo sigue admitiendo hasta la migración de reconstrucción de la Fase 9.
+      `CHECK` de `media_assets` lo sigue admitiendo; en la Fase 9 se reutilizó para el archivo de los productos.
 - [x] Quitado el `export` de 31 símbolos de la API y la web que solo se usan dentro de su archivo (ni otros
       módulos ni las pruebas los importan): tipos de filas (`BeatFileRow`, `LicenseRow`, `AssetRow`…), funciones
       internas (`priceItems`, `toQuote`, `loadGrant`, `verifyDownloadToken`, `scopeForKind`, `addMs`,
@@ -94,7 +94,7 @@ Objetivo: que el cliente pueda gestionar sus servicios y precios desde el panel,
 ### Fase 8 — Servicios: web pública ✅ (2026-12-07)
 
 - [x] Navegación nueva (D-41): **Servicios online · Estudio · Beats · Sobre nosotros · Contacto**. «Productos» se
-      añade en la Fase 9, cuando exista la tienda: un enlace a una página vacía sería un botón sin función.
+      añadió en la Fase 9, con la tienda: un enlace a una página vacía habría sido un botón sin función.
       «Licencias» sale de la navegación principal y queda en el pie (y enlazada desde los beats y el carrito).
 - [x] Páginas `/servicios-online` y `/estudio` (D-42), una sola página React (`ServicesPage`) con la categoría
       como parámetro:
@@ -125,31 +125,52 @@ Objetivo: que el cliente pueda gestionar sus servicios y precios desde el panel,
         el contacto alternativo y el filtro. Estudio en móvil. Un solo `h1` en las páginas nuevas.
       - Resultado: 103 pruebas de API, 55 de web y 22 E2E en verde.
 
-### Fase 9 — Productos digitales con pago
+### Fase 9 — Productos digitales con pago ✅ (2026-12-08)
 
 Objetivo: vender drumkits y plantillas vocales con el mismo flujo seguro de pago y descarga que los beats.
+Decisiones: modelo unificado (D-46, [ADR-0014](adr/0014-pedidos-con-beats-y-productos.md)); la migración se aplica
+sabiendo que en producción solo hay pedidos de prueba (D-47).
 
-- [ ] Migración de productos: tabla `products` con tipo (drumkit, plantilla vocal u otro), título, slug,
-      descripción, lista de contenido, formato de entrega, requisitos y compatibilidad, condiciones de uso,
-      precio, portada, demo de audio opcional (D-43), archivo entregable (ZIP, hasta 2 GB), estado (borrador,
-      publicado, archivado) y destacado.
-- [ ] **Generalizar pedidos, licencias emitidas y descargas** para dos tipos de artículo (licencia de beat o
-      producto). La línea del pedido guarda la copia del producto: nombre, condiciones y precio. Se documenta en un
-      ADR nuevo. Implica reconstruir tablas en la migración, algo asumible **solo mientras no haya ventas reales**:
-      hay que comprobarlo en producción antes de aplicarla.
-- [ ] Reglas: los productos no son exclusivos ni se reservan; no se puede comprar dos veces el mismo producto;
-      para publicar hacen falta portada, precio y archivo.
-- [ ] Checkout, webhook, reembolsos, disputas y reenvío de la entrega funcionan igual para productos.
-- [ ] Correos (confirmación, entrega, aviso de venta, reembolso) con líneas de producto. Sin contrato PDF para
-      productos: las condiciones van en la ficha, el correo y la cuenta (D-44).
-- [ ] Carrito mixto (beats y productos en un mismo pago).
-- [ ] Web: `/productos` y `/productos/:slug` con portada, demo de audio en el reproductor existente, contenido,
-      requisitos, condiciones y «Añadir al carrito». «Mi cuenta» pasa a «Mis compras» con beats y productos.
-- [ ] Panel: sección **Productos** (lista y editor, que reutilizan las piezas de subida de archivos de los beats);
-      ventas y resumen con ambos tipos.
-- [ ] SEO: JSON-LD `Product` con precio y disponibilidad; sitemap.
-- [ ] Pruebas de API (compra, webhook, descarga, reembolso de productos y pedido mixto) y E2E de compra de un
-      producto con pago real en modo de prueba.
+- [x] Migración `0005_products.sql`: tabla `products` (tipo, título, slug, resumen, descripción, «Qué incluye»,
+      formato de entrega, requisitos, condiciones de uso, precio, portada, demo opcional, archivo, estado,
+      destacado y ventas) y los textos de la página de productos con la redacción del cliente. No crea productos.
+- [x] **Pedidos, licencias emitidas y descargas generalizados** (`kind` = `beat` | `product`). La línea del pedido
+      copia título, tipo, condiciones y precio. Reconstruir tablas referenciadas exige rehacer la cadena completa
+      `order_items ← license_grants ← downloads` dentro de la transacción; lo verifica una prueba que migra datos
+      de venta reales ([03](03-base-de-datos.md#migraciones)).
+- [x] Archivos: la demo es un asset `preview` (público, MP3 30 MB) y el archivo un `document` (privado, ZIP 2 GB),
+      tipos que `media_assets` ya admitía. Sustituir el archivo borra el anterior y los compradores descargan el
+      nuevo.
+- [x] Reglas: sin exclusividad ni reservas; un producto no se compra dos veces (comprobación + índice único);
+      publicar exige portada, archivo y precio > 0; con ventas no se borra (se archiva) y archivado sigue
+      descargándose.
+- [x] Checkout, webhook, pago duplicado (reembolso automático), reembolsos, disputas y reenvío de la entrega
+      funcionan igual. Correo de entrega con el archivo y las **condiciones de uso** del producto; **sin contrato
+      PDF** (D-44). Resumen del panel con productos (publicados, ingresos y más vendidos).
+- [x] Carrito mixto: beats y productos en un mismo pago. Los carritos guardados antes (sin `kind`) se siguen
+      leyendo como beats, en la web y en la API.
+- [x] Web:
+      - `/productos` agrupada por tipo (Drumkits, Plantillas vocales, Otros) con la introducción, el texto de cada
+        grupo, «Información importante» y el cierre de contacto; tarjetas con demo en el reproductor existente.
+      - `/productos/:slug` con portada, demo, precio, formato, tamaño, descripción, «Qué incluye», requisitos,
+        condiciones y «Añadir al carrito».
+      - Navegación: Servicios online · Estudio · **Productos** · Beats · Sobre nosotros · Contacto (D-41).
+      - La pestaña de la cuenta pasa a «Compras y descargas» (beats y productos, con sus condiciones); el contador
+        del carrito habla de «artículos».
+- [x] Panel: sección **Productos** (listado con búsqueda y estado, editor con `FileSlot` para portada, demo y
+      archivo, publicación con lo que falta, «Textos de la página»); la ficha de una venta enlaza a cada beat o
+      producto.
+- [x] SEO: JSON-LD `ItemList` de `Product` en `/productos` y `Product` con `Offer` (precio y `InStock`) en cada
+      ficha; productos en el sitemap; `middleware.js` regenerado.
+- [x] **Correcciones encontradas al probar:**
+      - «Textos de la página» (servicios y productos) fallaba al abrirse: el esquema de los textos es estricto y
+        recibía todos los ajustes. Nuevo `settingsSubset`, con prueba.
+      - Cerrar sesión desde la cuenta a veces acababa en `/entrar` en lugar de la portada (la ruta protegida veía
+        la sesión vacía antes de navegar). `useLogout` navega primero y vacía la sesión después.
+- [x] Pruebas: migración con datos reales (`migration-0005.test.ts`), `products.test.ts` (panel, catálogo,
+      compra mixta, correo, descargas, ya comprado, archivado, reembolso y pago duplicado), carrito, metadatos en
+      el edge y E2E de compra de un producto (con Stripe real si hay `E2E_STRIPE_SECRET_KEY`) y del editor del
+      panel. Resultado: 112 pruebas de API, 58 de web y 24 E2E en verde.
 
 ### Fase 10 — Portada, beats en segundo plano y marca
 

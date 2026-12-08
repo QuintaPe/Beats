@@ -18,7 +18,7 @@ vuelve a pasar las pruebas de la API en el servidor.
 Playwright arranca dos servidores ([e2e/playwright.config.ts](../e2e/playwright.config.ts)):
 
 1. **API** (`e2e/support/start-api.ts`, puerto 4010): crea una BD nueva en un directorio temporal, aplica las migraciones
-   reales, siembra cinco beats publicados con sus archivos y licencias, crea un administrador y arranca
+   reales, siembra cinco beats publicados con sus archivos y licencias y un producto publicado («Drumkit E2E»), crea un administrador y arranca
    `apps/api/dist/server.js`. Son **datos de prueba** en una BD desechable; nunca tocan la BD de desarrollo.
 2. **Web** (`vite preview`, puerto 4173): el build de producción, con el proxy a la API y **las mismas cabeceras de
    seguridad que en producción** (CSP incluida). Cualquier violación de la CSP hace fallar la prueba.
@@ -39,9 +39,12 @@ Cada prueba falla además si hay **errores en la consola del navegador** (salvo 
 |---|---|
 | `publico.spec.ts` | Inicio, catálogo con filtros, ficha (título y metadatos sin duplicar) — también en móvil —, reproductor persistente, contacto, servicios (precio sin compra, desplegable, «Consultar este servicio» → contacto preseleccionado → mensaje en el panel con servicio y filtro), estudio en móvil, 404 |
 | `cuentas.spec.ts` | Registro, perfil, cierre de sesión, entrada, credenciales incorrectas, cliente sin acceso al panel ni a su API |
-| `compra.spec.ts` | Carrito sin sesión → registro → pago → webhook → biblioteca, descargas (302 firmado) y contrato PDF; recompra bloqueada; beat reservado; enlace caducado |
-| `panel.spec.ts` | Ventas → detalle → diálogo de reembolso → reembolso confirmado por Stripe → licencia anulada; liberar una reserva; servicios (editar con vista previa, regla de precio, ocultar, reordenar) |
-| `accesibilidad.spec.ts` | "Saltar al contenido", foco visible (también en alto contraste), campos etiquetados, `alt` en imágenes, un `h1` por página |
+| `compra.spec.ts` | Carrito sin sesión → registro → pago → webhook → biblioteca, descargas (302 firmado) y contrato PDF; recompra bloqueada; producto digital (menú → tienda → ficha → carrito → pago → descarga del ZIP con sus condiciones y sin PDF → recompra bloqueada); beat reservado; enlace caducado |
+| `panel.spec.ts` | Ventas → detalle → diálogo de reembolso → reembolso confirmado por Stripe → licencia anulada; liberar una reserva; servicios (editar con vista previa, regla de precio, ocultar, reordenar); productos (crear un borrador, qué falta para publicar, precio, borrador fuera de la tienda, textos de la página) |
+| `accesibilidad.spec.ts` | "Saltar al contenido", foco visible (también en alto contraste), campos etiquetados, `alt` en imágenes, un `h1` por página (también en la tienda y la ficha de producto) |
+
+El almacenamiento simulado solo sirve lecturas: las subidas de archivos (portadas, ZIP) se prueban en las pruebas de
+la API con el flujo real de ticket y confirmación, y el E2E del panel se limita a lo que no necesita subir nada.
 
 Resultados: `e2e/.report/index.html` (`npx playwright show-report e2e/.report`); trazas y capturas de los fallos en
 `e2e/.results/` (`npx playwright show-trace …`). Ambas carpetas están en `.gitignore`.

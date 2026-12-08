@@ -30,15 +30,15 @@ const EXT: Record<string, string> = {
   'application/x-zip-compressed': 'zip',
 };
 
-/** Portadas: públicas (CDN). Audio original, stems y voice tag: privados. */
-const scopeForKind = (kind: AssetKind | 'preview'): BucketScope =>
+/** Portadas y previews (también la demo de un producto): públicas. Originales, voice tag y archivos de producto: privados. */
+const scopeForKind = (kind: AssetKind): BucketScope =>
   kind === 'cover' || kind === 'preview' ? 'public' : 'private';
 
 interface AssetRow {
   id: string;
   storage_bucket: BucketScope;
   storage_key: string;
-  kind: AssetKind | 'preview';
+  kind: AssetKind;
   mime_type: string;
   size_bytes: number;
   original_filename: string | null;

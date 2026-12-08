@@ -1,4 +1,4 @@
-import type { BeatDetail, ServiceCategory, ServiceDTO, SiteSettings } from '@beats/shared';
+import type { BeatDetail, ProductDTO, ServiceCategory, ServiceDTO, SiteSettings } from '@beats/shared';
 import {
   aboutMeta,
   beatMeta,
@@ -7,6 +7,8 @@ import {
   headTags,
   homeMeta,
   licensesMeta,
+  productMeta,
+  productsMeta,
   SERVICE_PATHS,
   servicesMeta,
   type HeadTag,
@@ -50,6 +52,19 @@ export async function resolvePage(pathname: string, fetchJson: FetchJson, siteUr
     const res = await fetchJson(`/api/v1/services?category=${category}`);
     if (res.status !== 200) throw new Error(`services ${res.status}`);
     return done(servicesMeta(category, settings, (res.body as { items: ServiceDTO[] }).items, siteUrl));
+  }
+
+  if (path === '/productos') {
+    const res = await fetchJson('/api/v1/products');
+    if (res.status !== 200) throw new Error(`products ${res.status}`);
+    return done(productsMeta(settings, (res.body as { items: ProductDTO[] }).items, siteUrl));
+  }
+  const product = /^\/productos\/([^/]+)$/.exec(path);
+  if (product) {
+    const res = await fetchJson(`/api/v1/products/${encodeURIComponent(decodeURIComponent(product[1]!))}`);
+    if (res.status === 404) return done(notFound(), 404);
+    if (res.status !== 200) throw new Error(`product ${res.status}`);
+    return done(productMeta((res.body as { product: ProductDTO }).product, siteName, siteUrl));
   }
 
   const beat = /^\/beats\/([^/]+)$/.exec(path);

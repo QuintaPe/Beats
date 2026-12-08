@@ -111,3 +111,14 @@
   justify-content: space-between;
   gap: var(--s-4);
 }
+
+.terms {
+  margin-top: var(--s-3);
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+.terms summary {
+  cursor: pointer;
+  color: var(--c-text);
+  font-weight: 500;
+}

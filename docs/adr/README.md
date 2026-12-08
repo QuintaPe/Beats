@@ -18,3 +18,4 @@ Estados: **Propuesta** → **Aceptada** / **Rechazada** / **Sustituida por ADR-X
 | [0011](0011-despliegue-vps-pm2-nginx.md) | API en el VPS propio con PM2 y Nginx | Aceptada |
 | [0012](0012-metadatos-seo-en-el-edge.md) | Metadatos SEO inyectados en el edge (middleware de Vercel) | Aceptada |
 | [0013](0013-media-por-redireccion-firmada.md) | Portadas y previews por redirección firmada (sin bucket público) | Aceptada |
+| [0014](0014-pedidos-con-beats-y-productos.md) | Pedidos con licencias de beats y productos digitales | Aceptada |

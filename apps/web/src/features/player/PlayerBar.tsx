@@ -38,7 +38,7 @@ export function PlayerBar() {
   const p = usePlayer();
   if (!p.track) return null;
   const { track } = p;
-  const key = formatKeyLabel(track.keyRoot, track.keyMode);
+  const key = formatKeyLabel(track.keyRoot ?? null, track.keyMode ?? null);
   const volumePct = (p.muted ? 0 : p.volume) * 100;
 
   return (
@@ -51,16 +51,14 @@ export function PlayerBar() {
             <span className={s.cover} aria-hidden="true" />
           )}
           <div className={s.meta}>
-            <Link to={`/beats/${track.slug}`} className={s.title}>
+            <Link to={`/${track.kind === 'product' ? 'productos' : 'beats'}/${track.slug}`} className={s.title}>
               {track.title}
             </Link>
             <span className={s.sub}>
               {p.error ? (
                 <span className={s.error}>{p.error}</span>
               ) : (
-                <span className="mono">
-                  {track.bpm} BPM{key ? ` · ${key}` : ''}
-                </span>
+                <span className="mono">{track.subtitle ?? `${track.bpm} BPM${key ? ` · ${key}` : ''}`}</span>
               )}
             </span>
           </div>

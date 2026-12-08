@@ -57,7 +57,11 @@ export const PASSWORD_MIN_LENGTH = 10;
 export const PASSWORD_MAX_LENGTH = 128;
 
 /** Tipos de archivo subibles y sus restricciones. */
-export const ASSET_KINDS = ['cover', 'audio', 'stems', 'voice_tag'] as const;
+/**
+ * Tipos de archivo que se suben desde el panel. `preview` (demo MP3 de un producto, pública) y `document` (archivo
+ * entregable de un producto, ZIP privado) reutilizan tipos que `media_assets` ya admitía (ADR-0014).
+ */
+export const ASSET_KINDS = ['cover', 'audio', 'stems', 'voice_tag', 'preview', 'document'] as const;
 export type AssetKind = (typeof ASSET_KINDS)[number];
 
 const MB = 1024 * 1024;
@@ -78,7 +82,31 @@ export const UPLOAD_RULES: Record<AssetKind, { mimeTypes: readonly string[]; max
     maxBytes: 10 * MB,
     label: 'Voice tag',
   },
+  preview: { mimeTypes: ['audio/mpeg'], maxBytes: 30 * MB, label: 'Demo (MP3)' },
+  document: {
+    mimeTypes: ['application/zip', 'application/x-zip-compressed'],
+    maxBytes: 2048 * MB,
+    label: 'Archivo del producto (ZIP)',
+  },
 };
+
+// ── Productos digitales (Fase 9, ADR-0014) ─────────────────────────
+export const PRODUCT_TYPES = ['drumkit', 'vocal_template', 'other'] as const;
+export type ProductType = (typeof PRODUCT_TYPES)[number];
+export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
+  drumkit: 'Drumkit',
+  vocal_template: 'Plantilla vocal',
+  other: 'Producto digital',
+};
+
+/** Archivos de un producto y el tipo de subida de cada uno. */
+export const PRODUCT_ASSET_SLOTS = ['cover', 'demo', 'file'] as const;
+export type ProductAssetSlot = (typeof PRODUCT_ASSET_SLOTS)[number];
+export const PRODUCT_SLOT_KIND: Record<ProductAssetSlot, AssetKind> = { cover: 'cover', demo: 'preview', file: 'document' };
+
+/** Tipo de línea de un pedido. */
+export const ORDER_ITEM_KINDS = ['beat', 'product'] as const;
+export type OrderItemKind = (typeof ORDER_ITEM_KINDS)[number];
 
 /** Tipo de archivo de beat → tipo de asset y MIME aceptados. */
 export const FILE_TYPE_MIME: Record<FileType, readonly string[]> = {

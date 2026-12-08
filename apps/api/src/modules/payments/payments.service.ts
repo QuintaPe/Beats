@@ -33,9 +33,12 @@ interface OrderRow {
 
 interface ItemRow {
   id: string;
-  beat_id: string;
-  license_id: string;
-  beat_title: string;
+  kind: 'beat' | 'product';
+  beat_id: string | null;
+  license_id: string | null;
+  product_id: string | null;
+  title: string;
+  license_terms: string;
   license_name: string;
   is_exclusive: number;
   unit_price_cents: number;
@@ -44,17 +47,17 @@ interface ItemRow {
 type Outcome = { emails: string[]; refund?: { paymentId: string; reason: string } };
 
 /**
- * Encola el correo con los enlaces de descarga (7 días) de todas las licencias activas del pedido.
- * Lo usan la venta confirmada y el "reenviar entrega" del panel.
+ * Encola el correo con los enlaces de descarga (7 días) de todas las compras activas del pedido (licencias de beats
+ * y productos, que llevan además sus condiciones de uso). Lo usan la venta confirmada y el "reenviar entrega" del panel.
  */
 export async function enqueueLicenseDelivery(
   ctx: AppContext,
   exec: Executor,
   order: Pick<OrderRow, 'id' | 'order_number' | 'customer_name' | 'customer_email'>,
 ) {
-  const grants = rows<{ id: string; license_number: string; beat_title: string; license_name: string }>(
+  const grants = rows<{ id: string; license_number: string; title: string; license_name: string; license_terms: string; kind: string }>(
     await exec.execute({
-      sql: `SELECT g.id, g.license_number, oi.beat_title, oi.license_name FROM license_grants g
+      sql: `SELECT g.id, g.license_number, oi.title, oi.license_name, oi.license_terms, oi.kind FROM license_grants g
             JOIN order_items oi ON oi.id = g.order_item_id
             WHERE oi.order_id = ? AND g.status = 'active' ORDER BY oi.rowid`,
       args: [order.id],
@@ -65,10 +68,11 @@ export async function enqueueLicenseDelivery(
     orderNumber: order.order_number,
     items: await Promise.all(
       grants.map(async (g) => ({
-        beatTitle: g.beat_title,
+        title: g.title,
         licenseName: g.license_name,
         licenseNumber: g.license_number,
         files: await deliveryLinks(ctx, exec, g.id),
+        terms: g.kind === 'product' && g.license_terms.trim() ? g.license_terms : null,
       })),
     ),
     linksExpireDays: ctx.config.commerce.downloadLinkDays,
@@ -85,7 +89,7 @@ export function createPaymentsService(ctx: AppContext) {
   const loadItems = async (tx: Transaction, orderId: string) =>
     rows<ItemRow>(await tx.execute({ sql: 'SELECT * FROM order_items WHERE order_id = ? ORDER BY rowid', args: [orderId] }));
   const purchased = (items: ItemRow[]) =>
-    items.map((i) => ({ beatTitle: i.beat_title, licenseName: i.license_name, priceCents: i.unit_price_cents }));
+    items.map((i) => ({ title: i.title, licenseName: i.license_name, priceCents: i.unit_price_cents }));
 
   /** Por qué este pedido ya no se puede entregar tal cual (o null si todo cuadra). */
   async function fulfilmentProblem(tx: Transaction, order: OrderRow, items: ItemRow[], ev: Extract<PaymentEvent, { sessionId: string }>) {
@@ -94,6 +98,18 @@ export function createPaymentsService(ctx: AppContext) {
     }
     const now = nowIso();
     for (const i of items) {
+      if (i.kind === 'product') {
+        // Un producto no se agota ni se reserva: solo puede fallar por pago duplicado. Si se archivó mientras se
+        // pagaba, se entrega igualmente: el cliente lo compró cuando estaba a la venta.
+        const owned = first(
+          await tx.execute({
+            sql: "SELECT 1 FROM license_grants WHERE user_id = ? AND product_id = ? AND status = 'active'",
+            args: [order.user_id, i.product_id],
+          }),
+        );
+        if (owned) return `El cliente ya tenía el producto «${i.title}» (pago duplicado).`;
+        continue;
+      }
       // Pago tardío de un pedido cancelado cuando el cliente ya compró lo mismo en otro pedido.
       const owned = first(
         await tx.execute({
@@ -101,13 +117,13 @@ export function createPaymentsService(ctx: AppContext) {
           args: [order.user_id, i.beat_id, i.license_id],
         }),
       );
-      if (owned) return `El cliente ya tenía la licencia ${i.license_name} de «${i.beat_title}» (pago duplicado).`;
+      if (owned) return `El cliente ya tenía la licencia ${i.license_name} de «${i.title}» (pago duplicado).`;
       const b = first<{ availability: string; reserved_order_id: string | null; reserved_until: string | null }>(
         await tx.execute({ sql: 'SELECT availability, reserved_order_id, reserved_until FROM beats WHERE id = ?', args: [i.beat_id] }),
       );
-      if (!b || b.availability === 'sold_exclusive') return `«${i.beat_title}» ya se había vendido en exclusiva.`;
+      if (!b || b.availability === 'sold_exclusive') return `«${i.title}» ya se había vendido en exclusiva.`;
       const reservedByOther = b.availability === 'reserved' && b.reserved_order_id !== order.id && (b.reserved_until ?? '') > now;
-      if (reservedByOther) return `«${i.beat_title}» estaba reservado por otro pedido.`;
+      if (reservedByOther) return `«${i.title}» estaba reservado por otro pedido.`;
       if (bool(i.is_exclusive) && b.availability !== 'reserved') {
         // La reserva caducó (pago en el último segundo). Se acepta si nadie más tiene un pago pendiente del beat.
         const busy = first(
@@ -117,7 +133,7 @@ export function createPaymentsService(ctx: AppContext) {
             args: [i.beat_id, now, order.id],
           }),
         );
-        if (busy) return `La reserva de la exclusiva de «${i.beat_title}» había caducado y otro cliente la estaba comprando.`;
+        if (busy) return `La reserva de la exclusiva de «${i.title}» había caducado y otro cliente la estaba comprando.`;
       }
     }
     return null;
@@ -156,14 +172,18 @@ export function createPaymentsService(ctx: AppContext) {
       return { emails: [email], refund: ev.paymentId ? { paymentId: ev.paymentId, reason: problem } : undefined };
     }
 
-    // Venta confirmada: licencias, exclusividad y contadores, todo o nada.
+    // Venta confirmada: licencias (también de los productos), exclusividad y contadores, todo o nada.
     await tx.execute({ sql: "UPDATE orders SET status = 'paid', paid_at = ?, updated_at = ? WHERE id = ?", args: [now, now, order.id] });
     for (const item of items) {
       await tx.execute({
-        sql: `INSERT INTO license_grants (id, license_number, order_item_id, user_id, beat_id, license_id, is_exclusive)
-              VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        args: [uuidv7(), licenseNumber(), item.id, order.user_id, item.beat_id, item.license_id, item.is_exclusive],
+        sql: `INSERT INTO license_grants (id, license_number, order_item_id, user_id, beat_id, license_id, product_id, is_exclusive)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: [uuidv7(), licenseNumber(), item.id, order.user_id, item.beat_id, item.license_id, item.product_id, item.is_exclusive],
       });
+      if (item.kind === 'product') {
+        await tx.execute({ sql: 'UPDATE products SET sales_count = sales_count + 1 WHERE id = ?', args: [item.product_id] });
+        continue;
+      }
       if (bool(item.is_exclusive)) {
         await tx.execute({
           sql: `UPDATE beats SET availability = 'sold_exclusive', reserved_order_id = NULL, reserved_until = NULL, updated_at = ?

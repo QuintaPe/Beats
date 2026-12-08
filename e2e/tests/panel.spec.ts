@@ -93,4 +93,37 @@ test.describe('panel de administración', () => {
     await expect(page.getByRole('region', { name: 'Servicios online' }).getByRole('row').nth(1)).toContainText('Master online');
     await page.screenshot({ path: 'e2e/.results/servicios-panel.png', fullPage: true });
   });
+
+  test('productos: crear un borrador, ver qué falta para publicarlo y editar sus textos', async ({ page }) => {
+    await loginAdmin(page);
+    await page.getByRole('navigation', { name: 'Administración' }).getByRole('link', { name: 'Productos' }).click();
+    await expect(page.getByRole('link', { name: 'Drumkit E2E' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Nuevo producto' }).click();
+    await page.getByLabel('Tipo').selectOption('vocal_template');
+    await page.getByLabel('Título').fill('Plantilla E2E');
+    await page.getByLabel('Condiciones de uso').fill('Uso personal y comercial.');
+    await page.getByRole('button', { name: 'Crear producto' }).click();
+    await page.waitForURL(/\/admin\/productos\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Plantilla E2E' })).toBeVisible();
+    await expect(page.getByText('Falta la portada')).toBeVisible();
+    await expect(page.getByText('Falta el archivo que se entrega')).toBeVisible();
+    await expect(page.getByText('El precio debe ser mayor que 0')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Publicar' })).toBeDisabled();
+
+    // Poner precio quita ese aviso; un borrador no aparece en la tienda.
+    await page.getByLabel('Precio (€)').fill('24,99');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByText('El precio debe ser mayor que 0')).toBeHidden();
+    const res = await page.request.get('/api/v1/products/plantilla-e2e');
+    expect(res.status()).toBe(404);
+
+    // Textos de la página pública.
+    await page.getByRole('link', { name: '← Productos' }).click();
+    await page.getByRole('button', { name: 'Textos de la página' }).click();
+    await page.getByLabel('Introducción').fill('Sonidos y plantillas listos para descargar.');
+    await page.getByRole('button', { name: 'Guardar textos' }).click();
+    await page.goto('/productos');
+    await expect(page.getByText('Sonidos y plantillas listos para descargar.')).toBeVisible();
+  });
 });

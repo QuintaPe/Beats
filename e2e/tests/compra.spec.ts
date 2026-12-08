@@ -1,4 +1,4 @@
-import { confirmPayment, createPendingOrder, db, expect, latestOrderOf, register, test } from '../support/fixtures.ts';
+import { confirmPayment, createPendingOrder, createPendingProductOrder, db, expect, latestOrderOf, register, test } from '../support/fixtures.ts';
 import { E2E } from '../support/env.ts';
 
 const licenseCards = (page: import('@playwright/test').Page) => page.locator('section[aria-labelledby=licencias-title] li');
@@ -9,7 +9,7 @@ test.describe('compra', () => {
     await page.goto('/beats/midnight-drill');
     await licenseCards(page).filter({ hasText: 'Basic License' }).getByRole('button', { name: 'Añadir al carrito' }).click();
     await licenseCards(page).filter({ hasText: 'Premium License' }).getByRole('button', { name: 'Cambiar a esta licencia' }).click();
-    await expect(page.getByRole('link', { name: /Carrito, 1 beat/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Carrito, 1 artículo/ })).toBeVisible();
     await page.goto('/carrito');
     await expect(page.getByText('Premium License')).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Resumen del pedido' })).toContainText('49,99');
@@ -67,6 +67,59 @@ test.describe('compra', () => {
     await licenseCards(page).filter({ hasText: 'Premium License' }).getByRole('button', { name: 'Añadir al carrito' }).click();
     await page.goto('/carrito');
     await expect(page.getByText('Ya tienes esta licencia para este beat.')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Pagar/ })).toBeDisabled();
+  });
+
+  test('producto digital: ficha → carrito → pago → descarga con sus condiciones, sin contrato PDF', async ({ page }) => {
+    // Desde el menú: la tienda agrupa por tipo y enlaza a la ficha.
+    await page.goto('/');
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Productos' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Productos' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Drumkits' })).toBeVisible();
+    await page.getByRole('link', { name: 'Drumkit E2E' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Drumkit E2E' })).toBeVisible();
+    await expect(page.getByText('Prohibida la reventa de los sonidos.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Añadir al carrito' }).click();
+    await expect(page.getByRole('link', { name: /Carrito, 1 artículo/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'En el carrito · Ver carrito' })).toBeVisible();
+
+    const email = await register(page, '/carrito');
+    await page.waitForURL(/\/carrito$/);
+    await expect(page.getByRole('link', { name: 'Drumkit E2E' })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Resumen del pedido' })).toContainText('19,99');
+
+    await page.getByRole('button', { name: /^Pagar/ }).click();
+    let orderId: string;
+    if (E2E.stripeKey) {
+      // Clave de test real: la API crea una sesión de Stripe Checkout con la línea del producto.
+      await page.waitForURL(/checkout\.stripe\.com/, { timeout: 30_000 });
+      orderId = (await latestOrderOf(email))!.id;
+    } else {
+      await expect(page.getByText('No se pudo iniciar el pago')).toBeVisible({ timeout: 30_000 });
+      orderId = await createPendingProductOrder(email, 'drumkit-e2e');
+    }
+    // Stripe confirma el pago por webhook firmado.
+    await confirmPayment(orderId);
+    await page.goto(`/compra/completada?pedido=${orderId}`);
+    await expect(page.getByText('¡Gracias por tu compra!')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Carrito vacío' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Ir a mis descargas' }).click();
+    const zip = page.getByRole('link', { name: /Archivo del producto \(ZIP\)/ });
+    await expect(zip).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Contrato (PDF)' })).toHaveCount(0);
+    await page.getByText('Condiciones de uso').click();
+    await expect(page.getByText('Prohibida la reventa de los sonidos.')).toBeVisible();
+    const dl = await page.request.get((await zip.getAttribute('href'))!, { maxRedirects: 0 });
+    expect(dl.status()).toBe(302);
+    expect(dl.headers().location).toMatch(/^http:\/\/localhost:4012\/private\/documents\/drumkit-e2e\.zip\?.*X-Amz-Signature=/);
+
+    // Ya comprado: no se puede volver a comprar.
+    await page.goto('/productos/drumkit-e2e');
+    await page.getByRole('button', { name: 'Añadir al carrito' }).click();
+    await page.goto('/carrito');
+    await expect(page.getByText('Ya tienes este producto')).toBeVisible();
     await expect(page.getByRole('button', { name: /^Pagar/ })).toBeDisabled();
   });
 

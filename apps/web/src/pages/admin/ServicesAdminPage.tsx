@@ -20,12 +20,12 @@ import { Checkbox, Field, FormError, Input, Select, Textarea } from '../../compo
 import { RichText } from '../../components/RichText';
 import { useToast } from '../../components/Toast';
 import a from '../../features/admin/admin.module.css';
+import { RICH_TEXT_HINT } from '../../features/admin/richTextHint';
+import { settingsSubset } from '../../features/admin/settingsSubset';
 import { adminKeys, useAdminServices, useAdminSettings } from '../../features/admin/api';
 import { api, errorMessage } from '../../lib/api';
 import { centsToInput, formatServicePrice, parseMoneyInput } from '../../lib/format';
 import { useForm } from '../../lib/useForm';
-
-const FORMAT_HINT = 'Formato: «## Subtítulo», líneas que empiezan por «- » (lista) o «1. » (pasos) y una línea en blanco entre párrafos.';
 
 /** El precio se escribe como texto («50» o «49,99»); vacío = sin precio, y entonces se muestra el texto del precio. */
 const formSchema = serviceInputSchema
@@ -112,7 +112,7 @@ function ServiceForm({ service, category, onDone }: { service?: ServiceDTO; cate
         <Textarea rows={3} {...text('summary')} />
       </Field>
       <div className={a.grid2}>
-        <Field label="Contenido" error={errors.body} hint={FORMAT_HINT} optional>
+        <Field label="Contenido" error={errors.body} hint={RICH_TEXT_HINT} optional>
           <Textarea rows={16} {...text('body')} />
         </Field>
         <div>
@@ -156,7 +156,7 @@ const textsSchema = siteSettingsSchema.pick({
 function ServicesTextsForm({ initial, onDone }: { initial: SiteSettings; onDone: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const form = useForm(textsSchema, textsSchema.parse(initial), async (data) => {
+  const form = useForm(textsSchema, settingsSubset(textsSchema, initial), async (data) => {
     const res = await api.put<{ settings: SiteSettings }>('/admin/settings', data);
     qc.setQueryData(['site-settings'], res.settings);
     void qc.invalidateQueries({ queryKey: adminKeys.settings });
@@ -177,7 +177,7 @@ function ServicesTextsForm({ initial, onDone }: { initial: SiteSettings; onDone:
         </Button>
       </div>
       <FormError>{form.formError}</FormError>
-      <p className={a.sub}>{FORMAT_HINT}</p>
+      <p className={a.sub}>{RICH_TEXT_HINT}</p>
       <div className={a.grid2}>
         <Field label="Servicios online · introducción" error={errors.servicesOnlineIntro} optional>
           <Textarea rows={4} {...text('servicesOnlineIntro')} />

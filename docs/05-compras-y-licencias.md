@@ -2,6 +2,9 @@
 
 La parte más crítica del sistema. Regla de oro: **el frontend solo muestra; el backend decide.**
 
+Desde la Fase 9 un pedido puede mezclar **licencias de beats** y **productos digitales** (drumkits, plantillas
+vocales…). Todo lo de este documento vale para ambos salvo lo que se indica en el §9 (ADR-0014).
+
 ## 1. Modelo de licencias
 
 - **Tipo de licencia** (`licenses`): nombre, condiciones, precio por defecto, si es exclusiva, tipos de archivo
@@ -146,3 +149,24 @@ Se encolan en `email_log` dentro de la transacción del webhook y se envían tra
 entrega de licencias (enlaces de 7 días + contrato) y aviso de venta al admin. Además: `orderRefunded` (cliente) y
 `adminOrderAlert` (revisión, reembolso, disputa). Un fallo de SMTP nunca revierte una compra; la cola reintenta con
 *backoff* y el admin puede reenviar la entrega con enlaces nuevos.
+
+## 9. Productos digitales (Fase 9, ADR-0014)
+
+Mismo carrito, mismo pago y mismas descargas que los beats, con estas diferencias:
+
+| | Licencia de beat | Producto digital |
+|---|---|---|
+| Línea del carrito | `{kind: "beat", beatId, licenseId}` (una licencia por beat) | `{kind: "product", productId}` (una vez) |
+| Exclusividad y reservas | Sí (exclusiva) | No: nunca se agota ni se reserva |
+| Se puede comprar si… | Publicado, licencia ofrecida, sin exclusiva vendida ni reservada | Publicado y con precio > 0 |
+| Ya comprado | Misma licencia del mismo beat activa → `ALREADY_OWNED` | Compra activa del producto → `ALREADY_OWNED` (también lo impide un índice único) |
+| Condiciones | Las de la licencia, en el contrato PDF | Las del producto (`terms`): en la ficha, en el correo de entrega y en «Mis compras». **Sin PDF** (D-44) |
+| Qué se descarga | Los tipos de archivo del snapshot del pedido | El archivo **actual** del producto (`/downloads/:grantId/file`): una versión corregida llega también a quien ya lo compró |
+| Si deja de venderse | Archivar: los compradores conservan sus descargas | Igual. Si se archiva mientras alguien paga, se le entrega igualmente |
+| Reembolso o disputa | Licencia anulada | Compra anulada: el archivo deja de poder descargarse |
+
+- Las condiciones de cada producto se **copian al pedido** (`order_items.license_terms`) como las de las licencias: si
+  se cambian después, el comprador conserva las que aceptó.
+- **Pago duplicado** (dos checkouts del mismo producto pagados): el segundo pedido pasa a `needs_review` y se
+  reembolsa automáticamente, como con los beats.
+- La página de compra completada y el carrito quitan del carrito tanto los beats como los productos comprados.

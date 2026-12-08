@@ -88,3 +88,10 @@
   color: var(--c-text);
   font-weight: 600;
 }
+
+/* Resumen de una tarjeta de producto (misma tarjeta, ver ProductCard). */
+.summary {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  line-height: var(--lh-snug);
+}

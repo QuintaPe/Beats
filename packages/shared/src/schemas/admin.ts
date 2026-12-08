@@ -170,6 +170,11 @@ export const siteSettingsSchema = z.strictObject({
   servicesOnlineInfo: multilineText(0, 5000, 'La información').default(''),
   servicesStudioIntro: multilineText(0, 2000, 'La introducción').default(''),
   servicesStudioInfo: multilineText(0, 5000, 'La información').default(''),
+  // Página de productos (Fase 9).
+  productsIntro: multilineText(0, 2000, 'La introducción').default(''),
+  productsInfo: multilineText(0, 5000, 'La información').default(''),
+  productsDrumkitsText: multilineText(0, 5000, 'El texto').default(''),
+  productsTemplatesText: multilineText(0, 5000, 'El texto').default(''),
   contactCtaTitle: lineText(0, 120, 'El título').default(''),
   contactCtaBody: multilineText(0, 2000, 'El texto').default(''),
 });
