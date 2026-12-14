@@ -1,5 +1,4 @@
 import { Router, type Request, type Response } from 'express';
-import PDFDocument from 'pdfkit';
 import { FILE_TYPE_LABELS, FILE_TYPES, idSchema, UPLOAD_RULES, type DownloadFileKind, type FileType } from '@beats/shared';
 import { z } from 'zod';
 import type { AppContext } from '../../context.js';
@@ -11,6 +10,7 @@ import { parse } from '../../lib/validation.js';
 import { requireAuth } from '../../middleware/auth.js';
 import type { Limiters } from '../../middleware/rateLimit.js';
 import { settingsRepository } from '../settings/settings.js';
+import { renderLicensePdf } from '../../services/licensePdf.js';
 
 /**
  * Descargas protegidas (docs/05 §5). Los originales están en el bucket privado: solo se entregan tras comprobar la
@@ -172,41 +172,28 @@ async function sendLicensePdf(ctx: AppContext, res: Response, g: GrantRow) {
   const date = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(g.granted_at));
   const types = (g.file_types.split(',') as FileType[]).map((t) => FILE_TYPE_LABELS[t]).join(', ');
 
-  const doc = new PDFDocument({ size: 'A4', margin: 56, info: { Title: `Licencia ${g.license_number}`, Author: producer } });
   res
     .status(200)
     .type('application/pdf')
     .set('Cache-Control', 'no-store')
     .attachment(`licencia-${g.license_number}.pdf`);
-  doc.pipe(res);
-
-  doc.font('Helvetica-Bold').fontSize(20).text('Contrato de licencia de uso');
-  doc.moveDown(0.3).font('Helvetica').fontSize(10).fillColor('#555').text(`Nº ${g.license_number} · ${date}`);
-  doc.moveDown(1.2).fillColor('#000');
-
-  const row = (label: string, value: string) => {
-    doc.font('Helvetica-Bold').fontSize(10).text(label, { continued: true }).font('Helvetica').text(`  ${value}`);
-    doc.moveDown(0.25);
-  };
-  row('Licenciante:', producer);
-  row('Licenciatario:', `${g.customer_name} <${g.customer_email}>`);
-  row('Obra (instrumental):', g.title);
-  row('Licencia:', `${g.license_name}${bool(g.is_exclusive) ? ' (EXCLUSIVA)' : ' (no exclusiva)'}`);
-  row('Archivos entregados:', types);
-  row('Precio pagado:', money);
-  row('Pedido:', g.order_number);
-
-  doc.moveDown(1).font('Helvetica-Bold').fontSize(12).text('Condiciones');
-  doc.moveDown(0.4).font('Helvetica').fontSize(10).text(g.license_terms.replace(/^#+\s*/gm, ''), { align: 'left', lineGap: 2 });
-  if (bool(g.is_exclusive)) {
-    doc.moveDown(0.8).font('Helvetica-Oblique').fontSize(9).text(
-      'Las licencias no exclusivas de esta obra concedidas antes de la presente siguen siendo válidas en sus propios términos.',
-    );
-  }
-  doc.moveDown(1.5).font('Helvetica').fontSize(8).fillColor('#777').text(
-    `Documento generado electrónicamente por ${producer}. Su validez puede comprobarse con el número de licencia.`,
+  await renderLicensePdf(
+    {
+      producer,
+      licenseNumber: g.license_number,
+      orderNumber: g.order_number,
+      date,
+      customerName: g.customer_name,
+      customerEmail: g.customer_email,
+      title: g.title,
+      licenseName: g.license_name,
+      exclusive: bool(g.is_exclusive),
+      files: types,
+      price: money,
+      terms: g.license_terms,
+    },
+    res,
   );
-  doc.end();
 }
 
 export function createDownloadsRouter(ctx: AppContext, limits: Limiters) {

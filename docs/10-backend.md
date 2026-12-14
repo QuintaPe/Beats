@@ -165,6 +165,7 @@ Flujo completo en [05](05-compras-y-licencias.md). Piezas:
   fuera de la transacción), `cancel`, `releaseBeat`.
 - `payments.service.ts` — `handle(event)`: registro idempotente en `payment_events`, una transacción por evento,
   revalidación del pago, emisión de licencias, encolado de correos; reembolso automático tras el commit si no cuadra.
+- `services/licensePdf.ts` — maqueta del contrato de licencia en PDF (pdfkit, cargado al usarse).
 - `services/payments.ts` — interfaz `PaymentGateway` e implementación con Stripe; `mapStripeEvent` traduce los eventos.
 - `downloads.ts` — tokens HMAC `grantId.kind.expira.firma`, comprobación de licencia, registro y 302; contrato PDF
   (solo beats). `grantFiles` da los archivos de una compra: los tipos del snapshot en los beats y el archivo actual

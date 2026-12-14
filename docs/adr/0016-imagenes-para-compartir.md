@@ -23,7 +23,8 @@ y formato) y, en los beats, su forma de onda (48 picos) y «Licencias desde…»
   [resvg-js](https://github.com/yisibl/resvg-js) lo rasteriza a PNG. La portada (JPEG, PNG, WebP o AVIF) se descarga del
   almacenamiento y se convierte a un JPEG cuadrado de 600 px con el **ffmpeg** que la API ya usa para el audio; si falla,
   la imagen sale con la «M» de la marca en su lugar (nunca un error).
-- **Fuentes:** `apps/api/assets/og/` guarda instancias estáticas de Archivo (negra cursiva y negrita, condensadas) e IBM
+- **Fuentes:** `apps/api/assets/og/` guarda instancias estáticas de Archivo (negra cursiva y negrita, condensadas; y
+  regular y seminegrita de ancho normal, para el contrato PDF, sacadas de la fuente variable de Google Fonts) e IBM
   Plex Mono, generadas con fonttools desde los paquetes de Fontsource (licencia OFL, incluida en la carpeta). satori no
   admite fuentes variables ni woff2.
 - **Caché:** `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` y, en memoria, los 64 últimos

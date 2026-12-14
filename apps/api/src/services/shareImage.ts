@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Resvg } from '@resvg/resvg-js';
-import satori from 'satori';
+import type satoriFn from 'satori';
 
 /**
  * Imagen para compartir en redes (Open Graph, 1200×630) con la identidad de MPR Beats (ADR-0015, ADR-0016):
@@ -25,7 +24,7 @@ const C = {
 };
 
 const assets = new URL('../../assets/og/', import.meta.url);
-let fonts: Parameters<typeof satori>[1]['fonts'] | undefined;
+let fonts: Parameters<typeof satoriFn>[1]['fonts'] | undefined;
 function loadFonts() {
   fonts ??= [
     { name: 'Display', data: readFileSync(new URL('ArchivoCondensed-BlackItalic.ttf', assets)), weight: 900, style: 'italic' },
@@ -160,7 +159,15 @@ export function shareImageTree(input: ShareImageInput): Node {
   );
 }
 
+/**
+ * satori y resvg se cargan en la primera imagen y no al arrancar: ocupan memoria y solo se usan cuando
+ * un rastreador pide una imagen para compartir (y el router guarda las últimas en memoria).
+ */
+let renderer: Promise<[typeof import('satori'), typeof import('@resvg/resvg-js')]> | undefined;
+
 export async function renderShareImage(input: ShareImageInput): Promise<Buffer> {
+  renderer ??= Promise.all([import('satori'), import('@resvg/resvg-js')]);
+  const [{ default: satori }, { Resvg }] = await renderer;
   const svg = await satori(shareImageTree(input) as Parameters<typeof satori>[0], { ...SHARE_IMAGE, fonts: loadFonts() });
   return new Resvg(svg, { fitTo: { mode: 'width', value: SHARE_IMAGE.width } }).render().asPng();
 }

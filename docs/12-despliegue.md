@@ -242,7 +242,7 @@ Para depurar webhooks en local contra la cuenta de test: `stripe listen --forwar
 | Volver a una versión | `git revert` + `git push` + `ssh deploy@217.154.191.156 beats` |
 | Correos fallidos | Panel → Correos (reintento automático con *backoff*; reenvío manual de la entrega desde la venta) |
 | Pagos a revisar | Panel → Ventas, filtro "En revisión" (también llega una alerta por correo) |
-| Memoria | El VPS tiene ~850 MB para todas las apps. PM2 reinicia `beats` si pasa de 300 MB; `free -h` y `pm2 status` para vigilarlo |
+| Memoria | El VPS tiene ~850 MB para todas las apps. PM2 reinicia `beats` si pasa de 300 MB; `free -h` y `pm2 status` para vigilarlo. `pm2 status` solo cuenta la RAM física: para comparar apps hay que sumar `VmSwap` de `/proc/<pid>/status`. `satori`, `resvg` y `pdfkit` se cargan la primera vez que se usan, no al arrancar (unos 30 MB menos en reposo; la primera imagen o PDF tras un reinicio tarda algo más) |
 | Actualizar dependencias | `npm outdated` / `npm audit` en desarrollo, `npm run ci` y desplegar |
 | Rotar secretos | SMTP, B2, Stripe y Turso: cambiar en `apps/api/.env` y `pm2 restart beats`. `APP_SECRET`: cierra todas las sesiones e invalida los enlaces de descarga enviados (las descargas desde la cuenta siguen funcionando) |
 

@@ -119,6 +119,12 @@ WHERE id = :beat AND status = 'published'
 
 `kind = pdf` genera al vuelo el **contrato de licencia** (pdfkit, D-11) con los datos congelados del pedido: licenciante,
 licenciatario, obra, licencia, archivos, precio, nº de pedido y de licencia, y las condiciones vendidas (no las actuales).
+La maqueta está en `apps/api/src/services/licensePdf.ts`: A4 en blanco para imprimir, cabecera negra con el nombre del
+productor en la cursiva de la marca y el nº de licencia, datos en tarjetas y condiciones con títulos y listas (el formato
+de `parseRichText`). El verde de la marca solo va en filetes y marcas, nunca como texto. `[Productor]` en las condiciones
+se sustituye por el nombre del productor, y el primer título se omite si repite el nombre de la licencia. Fuentes Archivo
+e IBM Plex Mono incrustadas (latín extendido: nombres como «Łukasz» se ven bien); cabecera, pie y «Página x de y» en
+todas las páginas.
 
 Los originales nunca tienen URL pública. Las previews son archivos distintos en el bucket público.
 
