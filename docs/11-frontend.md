@@ -223,6 +223,35 @@ Segunda pasada (2026-12-14):
   ruta (CLS de la portada: 0,22 → 0,003); productos y servicios esperan a los ajustes antes de pintar; la portada de la
   ficha se pide con prioridad alta y las miniaturas del panel en diferido. Medido en `vite preview`: LCP 0,2–0,4 s.
 
+Revisión «menos equipo, más música» (2026-12-14, ADR-0015 § Revisión). Sustituye lo anterior donde choca:
+- **Portada:** hero con el primer destacado como lanzamiento (portada grande, play y onda; su carátula desenfocada tiñe
+  el fondo). Debajo, «Beats destacados» en una fila de 4 portadas (`BeatGrid shelf`, completada con `useCatalog` si hay
+  menos de 4 destacados), los tres apartados como tarjetas y luego productos. Se quitan la hoja de sesión y los «CH».
+- **Catálogo:** filas con miniatura de portada y el play encima (visible al pasar el ratón; siempre en táctil y en la
+  que suena), ecualizador junto al título que suena, y un selector **Lista / Portadas** (`localStorage`
+  `beats:catalog-view`). Filtros en una fila sencilla; el filtro activo pone su etiqueta en verde.
+- **Ficha de beat y de producto:** cabecera teñida con la portada, carátula de 340 px con sombra, datos como cifras
+  grandes con su nombre debajo, etiquetas en píldora y el reproductor con la onda en un panel redondeado.
+- **Componentes:** `PlayButton` redondo y blanco (verde si suena); botones en píldora y sin mayúsculas; `.label`,
+  `.mono` sin monoespaciada; `Section` sin `index` y con título en cursiva; tarjetas separadas en licencias, tarifas,
+  Sobre nosotros y el bloque de contacto (este con un halo verde en lugar del filo lateral).
+- **Acceso** (`pages/auth/AuthCard`): sin tarjeta. En escritorio la pantalla se parte en dos mitades a todo el ancho: a
+  la izquierda, a sangre y alineada con el logo, una franja de marca decorativa (negro, la luz verde del estudio desde la
+  esquina, una tira de luz en el borde y «MPR BEATS» en la cursiva de los flyers, en contorno, de fondo; debajo, lo que
+  da la cuenta); a la derecha, el formulario directamente sobre el fondo. No usa portadas: el acceso es de la marca. En
+  móvil solo queda el formulario, con un halo verde arriba. El marco es `components/SplitLayout`.
+- **Contacto** (`pages/ContactPage`): página editorial, distinta del acceso a propósito. Banda superior con «Hablemos»
+  en la cursiva de los flyers y, a la derecha, los datos del estudio (Palma de Mallorca, a distancia y las redes de
+  Ajustes si hay alguna). Debajo, el formulario sin tarjeta en tres partes: «¿Qué necesitas?» (los servicios visibles
+  como una rejilla de opciones iguales: radios reales agrupados por categoría, cada una con su nombre, su precio y un
+  círculo de selección, más «Otra cosa / aún no lo sé» a todo el ancho;
+  sustituye al desplegable «Servicio» y a los temas sueltos, que preguntaban lo mismo), «Tus datos» y «Tu mensaje». Al
+  lado, el resumen «Tu consulta» (fijo al hacer scroll en escritorio), sin fondo y con filas separadas por líneas como
+  los datos de la banda superior: servicio (con su categoría), precio en verde y por dónde respondemos. Elegir un servicio propone el asunto («Consulta: …»), que solo se reemplaza si el visitante
+  no lo ha cambiado; `?servicio=<slug>` lo deja elegido. Todos los campos de contraseña
+  (acceso, registro, restablecer y cambio en la cuenta) usan `PasswordInput` (`components/Form`), con un botón para
+  mostrarla u ocultarla (`aria-pressed`).
+
 Plan del rediseño: (a) tokens, tipografía y componentes base ✅; (b) reproductor, catálogo y ficha de beat ✅;
 (c) portada, cabecera y logo ✅; (d) servicios, estudio y productos ✅. Pendiente de material del cliente: foto del
 estudio (D-56) y logo original (D-57). Nada se dibuja como «audio» si no sale de datos
@@ -308,3 +337,39 @@ redirige `/media`; conexiones a la API y al almacenamiento (`VITE_UPLOAD_ORIGINS
 - Contraste: texto ≥ 4,5:1 sobre todas las superficies (`--c-text-faint` incluido); contorno de los controles 3:1
   (`--c-border-control`). Foco visible con anillo propio y un `outline` transparente que el modo de alto contraste
   (`forced-colors`) hace visible.
+
+- **Sobre nosotros** (`pages/AboutPage`): cuenta la historia del estudio con actitud y no repite la portada (sin
+  portadas de beats ni «Qué hacemos»). Titular enorme en dos golpes («Aquí no se hacen demos. / Se hacen temas.», el
+  segundo en verde), cinta verde de estilos en movimiento (quieta con movimiento reducido), cifras grandes, «Cómo
+  llegamos hasta aquí» por años (año enorme en contorno, «Hoy» relleno en verde), una frase a todo el ancho, «Nuestras
+  reglas» (01–03 en contorno verde) y el bloque de contacto. Los textos están en `features/about/story.ts` y **son
+  provisionales e inventados** (fechas, cifras e historia): hay que cambiarlos por los reales antes de publicar. Si
+  Ajustes tiene texto «Sobre nosotros», su primer párrafo sustituye a la entradilla. La fila de 4 portadas de la
+  portada pasó a `features/catalog/useBeatShelf`.
+- **Catálogo** (`pages/CatalogPage`): cabecera propia con titular de flyer («Beats / listos para grabar», la segunda
+  parte en verde), cuántos estilos hay, enlace a encargar un beat a medida y el botón «Reproducir todo» (suena la
+  página actual de resultados en orden, con siguiente/anterior). Los géneros pasan del desplegable a pestañas en
+  píldora con su número de beats, en una barra que se queda fija bajo la cabecera al bajar (se desliza en horizontal
+  si no caben); volver a pulsar el género activo lo quita. Tonalidad, BPM, orden y «Solo disponibles» siguen debajo
+  del buscador.
+  Debajo, el buscador y los filtros van en una sola fila de píldoras compactas con la etiqueta dentro («Tono», «BPM
+  40–300», «Orden», «Solo disponibles» como interruptor); la activa se enmarca en verde (en móvil se despliegan con
+  «Filtros»). El total se muestra en grande («5 beats de Trap»). Las filas de la lista son más grandes (portada de
+  56px con sombra, título mayor, género en píldora, separadores) y el precio es una píldora que se enciende en verde
+  al pasar por la fila.
+- **Productos** (`pages/ProductsPage`): cabecera de flyer («El arsenal / del estudio», la segunda parte en verde) con
+  la introducción de Ajustes y, a la derecha, las portadas de hasta 3 productos en abanico (la de delante con nombre y
+  precio, enlazada a su ficha; se abren al pasar el ratón) o, si aún no hay productos, un pack de ejemplo
+  («Drumkit.zip» con sus carpetas y una onda decorativa). Debajo, accesos a cada grupo (si hay más de uno) y una fila
+  con lo que incluye toda compra
+  (descarga al momento, disponible en la cuenta, WAV y plantillas para FL Studio). Cada grupo tiene una cabecera
+  (título grande a la izquierda; a la derecha su texto de Ajustes, con los subtítulos en verde y las listas como
+  etiquetas en fila: 808s, Kicks…) y debajo los productos a todo el ancho en el escaparate
+  (`ProductShowcase`): tarjeta grande con portada y demo, tipo, título, resumen, precio y «Ver producto»; toda la
+  tarjeta enlaza a la ficha. La portada de la web sigue usando las tarjetas pequeñas (`ProductGrid`).
+- **Información importante** (`ImportantInfo`, en productos y servicios): sin caja; bajo una línea verde, el título en
+  la cursiva de los flyers a la izquierda y la lista a la derecha.
+- **Servicios online y Estudio** (`pages/ServicesPage`): cabecera propia con titular de flyer en dos golpes
+  («Servicios / online», «Estudio / de grabación», el segundo en verde), la introducción de Ajustes y, a la derecha,
+  «cómo funciona» en cuatro pasos numerados en contorno verde (textos fijos en `HERO`). En las tarjetas, el título y el
+  precio van en la cursiva de los flyers.

@@ -139,3 +139,29 @@ textarea.control {
   color: var(--c-danger);
   font-size: var(--fs-sm);
 }
+
+/* Contraseña con botón «mostrar» dentro del campo. */
+.password {
+  position: relative;
+  display: block;
+}
+
+.password .control {
+  padding-right: 48px;
+}
+
+.reveal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--c-text-muted);
+  border-radius: var(--r-md);
+}
+
+.reveal:hover {
+  color: var(--c-text);
+}

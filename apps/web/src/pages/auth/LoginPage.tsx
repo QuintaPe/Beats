@@ -1,7 +1,7 @@
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { loginSchema, type PublicUser } from '@beats/shared';
 import { Button } from '../../components/Button';
-import { Field, FormError, Input } from '../../components/Form';
+import { Field, FormError, Input, PasswordInput } from '../../components/Form';
 import { safeNext, useSetSession } from '../../features/auth/session';
 import { api } from '../../lib/api';
 import { Seo } from '../../lib/seo';
@@ -45,7 +45,7 @@ export default function LoginPage() {
             </Link>
           }
         >
-          <Input type="password" autoComplete="current-password" value={form.values.password} onChange={(e) => form.setValue('password', e.target.value)} />
+          <PasswordInput autoComplete="current-password" value={form.values.password} onChange={(e) => form.setValue('password', e.target.value)} />
         </Field>
         <Button type="submit" variant="primary" block loading={form.submitting}>
           Entrar

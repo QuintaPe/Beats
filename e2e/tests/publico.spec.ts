@@ -80,7 +80,7 @@ test.describe('web pública', () => {
     // «Consultar este servicio» abre el contacto con el servicio elegido y el asunto propuesto.
     await card.getByRole('link', { name: 'Consultar este servicio' }).click();
     await expect(page).toHaveURL(/\/contacto\?servicio=beats-personalizados$/);
-    await expect(page.getByLabel(/Servicio/)).toHaveValue(/.+/);
+    await expect(page.getByRole('radio', { name: 'Beats personalizados' })).toBeChecked();
     await expect(page.getByLabel(/Asunto/)).toHaveValue('Consulta: Beats personalizados');
     await page.getByLabel(/Nombre/).fill('Rafa E2E');
     await page.getByLabel(/Correo/).fill('rafa@e2e.test');

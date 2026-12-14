@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router';
 import { changePasswordSchema, updateProfileSchema, PASSWORD_MIN_LENGTH, type PublicUser } from '@beats/shared';
 import { Button } from '../components/Button';
 import { Alert, Badge } from '../components/Feedback';
-import { Field, FormError, Input } from '../components/Form';
+import { Field, FormError, Input, PasswordInput } from '../components/Form';
 import { PageHeader, pageStyles } from '../components/Page';
 import { useToast } from '../components/Toast';
 import { useLogout, useSession, useSetSession } from '../features/auth/session';
@@ -53,10 +53,10 @@ function PasswordForm() {
       <h2 style={{ fontSize: 'var(--fs-xl)' }}>Contraseña</h2>
       <FormError>{form.formError}</FormError>
       <Field label="Contraseña actual" error={form.errors.currentPassword}>
-        <Input type="password" autoComplete="current-password" value={form.values.currentPassword} onChange={(e) => form.setValue('currentPassword', e.target.value)} />
+        <PasswordInput autoComplete="current-password" value={form.values.currentPassword} onChange={(e) => form.setValue('currentPassword', e.target.value)} />
       </Field>
       <Field label="Nueva contraseña" error={form.errors.newPassword} hint={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres.`}>
-        <Input type="password" autoComplete="new-password" value={form.values.newPassword} onChange={(e) => form.setValue('newPassword', e.target.value)} />
+        <PasswordInput autoComplete="new-password" value={form.values.newPassword} onChange={(e) => form.setValue('newPassword', e.target.value)} />
       </Field>
       <div>
         <Button type="submit" variant="secondary" loading={form.submitting}>

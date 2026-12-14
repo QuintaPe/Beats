@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { passwordSchema, PASSWORD_MIN_LENGTH } from '@beats/shared';
 import { Button, ButtonLink } from '../../components/Button';
 import { Alert } from '../../components/Feedback';
-import { Field, FormError, Input } from '../../components/Form';
+import { Field, FormError, Input, PasswordInput } from '../../components/Form';
 import { useSetSession } from '../../features/auth/session';
 import { api } from '../../lib/api';
 import { Seo } from '../../lib/seo';
@@ -58,10 +58,10 @@ export default function ResetPasswordPage() {
             )}
           </FormError>
           <Field label="Nueva contraseña" error={form.errors.password} hint={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres.`}>
-            <Input type="password" autoComplete="new-password" autoFocus value={form.values.password} onChange={(e) => form.setValue('password', e.target.value)} />
+            <PasswordInput autoComplete="new-password" autoFocus value={form.values.password} onChange={(e) => form.setValue('password', e.target.value)} />
           </Field>
           <Field label="Repite la contraseña" error={form.errors.confirm}>
-            <Input type="password" autoComplete="new-password" value={form.values.confirm} onChange={(e) => form.setValue('confirm', e.target.value)} />
+            <PasswordInput autoComplete="new-password" value={form.values.confirm} onChange={(e) => form.setValue('confirm', e.target.value)} />
           </Field>
           <Button type="submit" variant="primary" block loading={form.submitting}>
             Guardar contraseña

@@ -1,6 +1,5 @@
 import type { ServiceCategory } from '@beats/shared';
 import { EmptyState, ErrorState, Skeleton } from '../components/Feedback';
-import { PageHeader } from '../components/Page';
 import { RichText } from '../components/RichText';
 import { useServices } from '../features/services/api';
 import { ServiceCard, ServiceExtra, serviceGridClass, serviceGridWideClass } from '../features/services/ServiceCard';
@@ -9,8 +8,31 @@ import { ContactCta, ImportantInfo } from '../features/services/ServiceSections'
 import { useSiteSettings } from '../features/site/useSiteSettings';
 import { servicePageTitle, servicesMeta } from '../lib/routeMeta';
 import { Seo, SITE_URL } from '../lib/seo';
+import hs from './ServicesPage.module.css';
 
-const EYEBROW: Record<ServiceCategory, string> = { online: 'A distancia', studio: 'Servicios presenciales' };
+/** Cabecera de cada página: titular en dos golpes (el segundo en verde) y cómo funciona, en cuatro pasos. */
+const HERO: Record<ServiceCategory, { kicker: string; title: [string, string]; steps: { title: string; text: string }[] }> = {
+  online: {
+    kicker: 'A distancia · estés donde estés',
+    title: ['Servicios', 'online'],
+    steps: [
+      { title: 'Nos escribes', text: 'Cuéntanos qué necesitas y mándanos tus pistas o referencias.' },
+      { title: 'Precio y plazo', text: 'Te confirmamos el precio y cuándo lo tendrás.' },
+      { title: 'Trabajamos tu tema', text: 'Mezcla, master, producción o plantilla: nos ponemos con ello.' },
+      { title: 'Lo recibes', text: 'Te enviamos los archivos finales, listos para usar.' },
+    ],
+  },
+  studio: {
+    kicker: 'Servicios presenciales · Palma de Mallorca',
+    title: ['Estudio', 'de grabación'],
+    steps: [
+      { title: 'Eliges paquete', text: 'Según cuántas canciones quieras sacar.' },
+      { title: 'Reservas', text: 'Nos escribes y cerramos día y hora.' },
+      { title: 'Grabamos', text: 'Sesión en el estudio, con dirección durante la grabación.' },
+      { title: 'Te llevas el tema', text: 'Mezcla y mastering incluidos: canción terminada.' },
+    ],
+  },
+};
 
 /**
  * `/servicios-online` y `/estudio` (D-42). Precio visible y consulta por el formulario de contacto: sin carrito ni pago.
@@ -29,9 +51,27 @@ export default function ServicesPage({ category }: { category: ServiceCategory }
   return (
     <>
       {settings && <Seo {...servicesMeta(category, settings, items, SITE_URL)} siteName={settings.producerName} />}
-      <PageHeader eyebrow={EYEBROW[category]} title={servicePageTitle(category)} />
-      <div className="container">
-        {intro.trim() && <RichText text={intro} className={sections.intro} />}
+      <section className={hs.hero} aria-labelledby="servicios-titulo">
+        <div className={`container ${hs.heroGrid}`}>
+          <div>
+            <p className={hs.kicker}>{HERO[category].kicker}</p>
+            <h1 id="servicios-titulo" className={hs.title}>
+              {HERO[category].title[0]} <span className={hs.titleHit}>{HERO[category].title[1]}</span>
+            </h1>
+            {intro.trim() && <RichText text={intro} className={hs.lead} />}
+          </div>
+          <ol className={hs.steps} aria-label="Cómo funciona">
+            {HERO[category].steps.map((st) => (
+              <li key={st.title}>
+                <span className={hs.stepTitle}>{st.title}</span>
+                <span className={hs.stepText}>{st.text}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <div className={`container ${hs.body}`}>
         {/* Se espera también a los ajustes: la introducción, si llegara después, empujaría los servicios. */}
         {services.isPending || settingsPending ? (
           <Skeleton height={480} radius="var(--r-lg)" />

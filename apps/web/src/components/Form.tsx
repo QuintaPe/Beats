@@ -2,6 +2,7 @@ import {
   cloneElement,
   isValidElement,
   useId,
+  useState,
   type InputHTMLAttributes,
   type ReactElement,
   type ReactNode,
@@ -60,6 +61,25 @@ export function Field({ label, error, hint, optional, children, className }: Fie
 export const Input = ({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) => (
   <input className={[s.control, className].filter(Boolean).join(' ')} {...p} />
 );
+
+/** Contraseña con botón para mostrarla u ocultarla. Recibe del `Field` el id y los aria-* como un `Input` normal. */
+export function PasswordInput({ className, ...p }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <span className={s.password}>
+      <input className={[s.control, className].filter(Boolean).join(' ')} {...p} type={visible ? 'text' : 'password'} />
+      <button
+        type="button"
+        className={s.reveal}
+        onClick={() => setVisible((v) => !v)}
+        aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+        aria-pressed={visible}
+      >
+        <Icon name={visible ? 'eyeOff' : 'eye'} size={18} />
+      </button>
+    </span>
+  );
+}
 
 export const Textarea = ({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) => (
   <textarea className={[s.control, className].filter(Boolean).join(' ')} {...p} />

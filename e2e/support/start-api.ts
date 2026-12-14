@@ -7,7 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
+import { crc32, deflateSync } from 'node:zlib';
 import { createClient } from '@libsql/client';
 import { apiEnv, dbUrl, E2E } from './env.ts';
 
@@ -22,9 +23,58 @@ Object.assign(process.env, apiEnv());
 const db = createClient({ url: dbUrl() });
 await runMigrations(db);
 
-// Fixtures del almacenamiento: portada PNG y, si hay ffmpeg, un MP3.
-const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
-writeFileSync(join(E2E.dir, 'cover.png'), Buffer.from(PNG, 'base64'));
+// Fixtures del almacenamiento: una portada por beat o producto y, si hay ffmpeg, un MP3.
+type RGB = [number, number, number];
+
+/**
+ * Portada de prueba (PNG de 320 px, sin dependencias): degradado diagonal entre dos colores con un halo de luz. Cada
+ * beat tiene la suya para que en local se vea como en producción, donde la portada tiñe la cabecera y el mosaico.
+ */
+function coverPng(from: RGB, to: RGB, size = 320): Buffer {
+  const raw = Buffer.alloc((size * 3 + 1) * size);
+  for (let y = 0; y < size; y++) {
+    const row = y * (size * 3 + 1);
+    raw[row] = 0; // filtro «None»
+    for (let x = 0; x < size; x++) {
+      const t = (x + y) / (2 * size);
+      const glow = Math.max(0, 1 - Math.hypot(x - size * 0.35, y - size * 0.3) / (size * 0.55)) ** 2;
+      for (let c = 0; c < 3; c++) {
+        const v = from[c]! + (to[c]! - from[c]!) * t;
+        raw[row + 1 + x * 3 + c] = Math.round(Math.min(255, v + (255 - v) * glow * 0.35));
+      }
+    }
+  }
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(size, 0);
+  ihdr.writeUInt32BE(size, 4);
+  ihdr.set([8, 2, 0, 0, 0], 8); // 8 bits, RGB
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+const COVER_COLORS: Record<string, [RGB, RGB]> = {
+  'midnight-drill': [[24, 30, 90], [120, 40, 160]],
+  'golden-hour': [[230, 140, 40], [150, 40, 70]],
+  'neon-rain': [[20, 120, 140], [30, 200, 90]],
+  'concrete-jungle': [[70, 75, 80], [160, 120, 70]],
+  'lost-signal': [[150, 30, 60], [40, 20, 80]],
+  'drumkit-e2e': [[20, 90, 40], [10, 20, 15]],
+};
+mkdirSync(join(E2E.dir, 'covers'));
+for (const [slug, [from, to]] of Object.entries(COVER_COLORS)) writeFileSync(join(E2E.dir, 'covers', `${slug}.png`), coverPng(from, to));
+writeFileSync(join(E2E.dir, 'cover.png'), coverPng([40, 45, 40], [15, 18, 15]));
 try {
   execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=220:duration=20', join(E2E.dir, 'preview.mp3')]);
 } catch {
@@ -93,7 +143,8 @@ db.close();
 createServer((req, res) => {
   const url = new URL(req.url ?? '/', E2E.s3);
   if (!url.searchParams.has('X-Amz-Signature')) return void res.writeHead(403).end();
-  const file = join(E2E.dir, url.pathname.endsWith('.mp3') ? 'preview.mp3' : 'cover.png');
+  const own = url.pathname.includes('/covers/') ? join(E2E.dir, 'covers', basename(url.pathname)) : null;
+  const file = url.pathname.endsWith('.mp3') ? join(E2E.dir, 'preview.mp3') : own && existsSync(own) ? own : join(E2E.dir, 'cover.png');
   if (!existsSync(file)) return void res.writeHead(404).end();
   res.writeHead(200, { 'content-type': file.endsWith('.mp3') ? 'audio/mpeg' : 'image/png' }).end(readFileSync(file));
 }).listen(E2E.s3Port, '127.0.0.1');

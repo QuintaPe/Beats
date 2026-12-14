@@ -1,0 +1,149 @@
+/* Escaparate de productos: tarjeta grande con portada a la izquierda y datos a la derecha; toda la tarjeta enlaza. */
+.list {
+  display: grid;
+  gap: var(--s-4);
+  list-style: none;
+  padding: 0;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.item:hover {
+  background: var(--c-surface-2);
+}
+
+.art {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 1;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--c-surface-3);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.4);
+}
+
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale var(--t-slow) var(--ease);
+}
+
+.item:hover .art img {
+  scale: 1.04;
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.body {
+  display: grid;
+  gap: var(--s-2);
+  align-content: center;
+}
+
+.type {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-accent);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.95;
+  color: var(--c-text);
+}
+
+/* El enlace del título cubre toda la tarjeta; la demo queda por encima. */
+.title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.title:focus-visible {
+  box-shadow: none;
+}
+
+.item:has(.title:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.summary {
+  color: var(--c-text-muted);
+}
+
+.buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+
+.price {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 900;
+  font-style: italic;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 44px;
+  padding: 0 var(--s-5);
+  border-radius: var(--r-full);
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  font-weight: 600;
+  transition: gap var(--t-fast) var(--ease);
+}
+
+.item:hover .cta {
+  gap: var(--s-3);
+}
+
+@media (min-width: 560px) {
+  .item {
+    grid-template-columns: minmax(160px, 2fr) minmax(0, 3fr);
+    gap: var(--s-6);
+  }
+}
+
+/* A todo el ancho: varios productos van de dos en dos; uno solo ocupa la fila con la portada más contenida. */
+@media (min-width: 1080px) {
+  .list:has(> .item:nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .list:not(:has(> .item:nth-child(2))) .item {
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: var(--s-10);
+    padding: var(--s-5);
+  }
+
+  .list:not(:has(> .item:nth-child(2))) .title {
+    font-size: clamp(2.5rem, 4vw, 3.75rem);
+  }
+}

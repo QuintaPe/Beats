@@ -10,7 +10,6 @@
 
 .title {
   font-size: var(--fs-3xl);
-  text-transform: uppercase;
   line-height: 1;
 }
 
@@ -44,7 +43,6 @@
 
 .panelTitle {
   font-size: var(--fs-lg);
-  text-transform: uppercase;
 }
 
 .panelHead {
@@ -72,8 +70,6 @@
   font-family: var(--font-mono);
   font-weight: 400;
   font-size: var(--fs-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
   color: var(--c-text-muted);
   padding: var(--s-3) var(--s-4);
   background: var(--c-bg-raised);

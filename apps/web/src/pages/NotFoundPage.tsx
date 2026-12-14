@@ -12,8 +12,7 @@ export default function NotFoundPage({ what }: { what?: string }) {
       <Seo title="Página no encontrada" noindex />
       <div className={s.screen}>
         <span className={s.status}>
-          <span className="led led-rec" aria-hidden="true" />
-          Sin señal · Error 404
+          Error 404
         </span>
         <div className={s.wave} aria-hidden="true">
           {FLAT.map((h, i) => (

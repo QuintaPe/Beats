@@ -38,7 +38,6 @@ export function ServiceCard({ service, collapsible = false }: { service: Service
           </h3>
           {service.isFeatured && (
             <span className={s.flag}>
-              <span className="led led-on" aria-hidden="true" />
               Recomendado
             </span>
           )}

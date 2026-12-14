@@ -45,50 +45,53 @@ export default function ProductPage() {
   return (
     <>
       <Seo {...productMeta(product, siteName, SITE_URL)} siteName={siteName} />
-      <div className={`container ${s.top}`}>
-        <div className={s.art}>
-          {product.coverUrl && <img src={product.coverUrl} alt={`Portada de ${product.title}`} width={440} height={440} fetchPriority="high" decoding="async" />}
-        </div>
-        <div className={s.info}>
-          <nav className={s.crumbs} aria-label="Ruta">
-            <Link to="/productos">Productos</Link>
-            <span aria-hidden="true">/</span>
-            <span>{type}</span>
-          </nav>
-          <h1 className={s.title}>{product.title}</h1>
-          {product.summary && <p className={s.description}>{product.summary}</p>}
-          {product.demoUrl && (
-            <div className={s.playRow}>
-              <PlayButton track={productTrack(product)} size={60} />
-              <span className="label">Escuchar demo</span>
-            </div>
-          )}
-          <dl className={s.specs}>
-            <div className={s.spec}>
-              <dt className="label">Precio</dt>
-              <dd className={s.specValue}>{formatMoney(product.priceCents, product.currency)}</dd>
-            </div>
-            <div className={s.spec}>
-              <dt className="label">Tipo</dt>
-              <dd className={s.specValue}>{type}</dd>
-            </div>
-            <div className={s.spec}>
-              <dt className="label">Formato</dt>
-              <dd className={s.specValue}>{product.deliveryFormat || 'Descarga digital'}</dd>
-            </div>
-            {product.fileSizeBytes !== null && (
-              <div className={s.spec}>
-                <dt className="label">Tamaño</dt>
-                <dd className={s.specValue}>{formatBytes(product.fileSizeBytes)}</dd>
+      <div className={s.hero}>
+        {product.coverUrl && <img className={s.backdrop} src={product.coverUrl} alt="" aria-hidden="true" decoding="async" />}
+        <div className={`container ${s.top}`}>
+          <div className={s.art}>
+            {product.coverUrl && (
+              <img src={product.coverUrl} alt={`Portada de ${product.title}`} width={440} height={440} fetchPriority="high" decoding="async" />
+            )}
+          </div>
+          <div className={s.info}>
+            <nav className={s.crumbs} aria-label="Ruta">
+              <Link to="/productos">Productos</Link>
+              <span aria-hidden="true">/</span>
+              <span>{type}</span>
+            </nav>
+            <h1 className={s.title}>{product.title}</h1>
+            {product.summary && <p className={s.description}>{product.summary}</p>}
+            {product.demoUrl && (
+              <div className={s.playRow}>
+                <PlayButton track={productTrack(product)} size={60} />
+                <span className="label">Escuchar demo</span>
               </div>
             )}
-          </dl>
-          <div style={{ maxWidth: 360 }}>
-            <AddProductToCart productId={product.id} title={product.title} />
+            <dl className={s.specs}>
+              <div className={s.spec}>
+                <dt className="label">Precio</dt>
+                <dd className={s.specValue}>{formatMoney(product.priceCents, product.currency)}</dd>
+              </div>
+              <div className={s.spec}>
+                <dt className="label">Tipo</dt>
+                <dd className={s.specValue}>{type}</dd>
+              </div>
+              <div className={s.spec}>
+                <dt className="label">Formato</dt>
+                <dd className={s.specValue}>{product.deliveryFormat || 'Descarga digital'}</dd>
+              </div>
+              {product.fileSizeBytes !== null && (
+                <div className={s.spec}>
+                  <dt className="label">Tamaño</dt>
+                  <dd className={s.specValue}>{formatBytes(product.fileSizeBytes)}</dd>
+                </div>
+              )}
+            </dl>
+            <div style={{ maxWidth: 360 }}>
+              <AddProductToCart productId={product.id} title={product.title} />
+            </div>
+            <p className="label">Pago seguro con Stripe. Descarga inmediata desde tu cuenta y por correo.</p>
           </div>
-          <p className="label" style={{ textTransform: 'none' }}>
-            Pago seguro con Stripe. Descarga inmediata desde tu cuenta y por correo.
-          </p>
         </div>
       </div>
       {product.description.trim() && (

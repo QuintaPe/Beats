@@ -1,0 +1,153 @@
+/* Pantalla partida en dos, sin tarjeta (ver SplitLayout.tsx). */
+.wrap {
+  display: grid;
+  min-height: calc(100dvh - var(--header-h));
+}
+
+.side {
+  display: none;
+}
+
+.stack .side {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  padding: var(--s-10) var(--gutter) var(--s-8);
+  background: radial-gradient(90% 80% at 0% 0%, rgb(51 214 58 / 0.2), transparent 70%), #050605;
+}
+
+.mark {
+  display: none;
+}
+
+.sideBody {
+  display: grid;
+  align-content: end;
+  gap: var(--s-5);
+  max-width: 460px;
+}
+
+.main {
+  display: grid;
+  place-items: start center;
+  padding: var(--s-10) var(--gutter) var(--s-16);
+}
+
+.wrap:not(.stack) .main {
+  background: radial-gradient(70% 40% at 50% 0%, rgb(51 214 58 / 0.12), transparent 70%);
+}
+
+.content {
+  display: grid;
+  gap: var(--s-6);
+  width: min(100%, 400px);
+}
+
+.stack .content {
+  width: min(100%, 560px);
+}
+
+@media (min-width: 900px) {
+  .wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .wrap:not(.stack) .main {
+    background: none;
+  }
+
+  .main {
+    place-items: center;
+    padding-inline: clamp(var(--s-8), 5vw, var(--s-16));
+  }
+
+  .side,
+  .stack .side {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    /* El texto arranca a la altura del logo de la cabecera (borde izquierdo de .container). */
+    padding: var(--s-12) var(--s-10) var(--s-12) max(var(--gutter), (100vw - var(--container)) / 2);
+    /* Luz verde del estudio entrando por la esquina superior, sobre negro. */
+    background:
+      radial-gradient(90% 70% at 0% 0%, rgb(51 214 58 / 0.26), transparent 65%),
+      #050605;
+  }
+
+  /* Tira de luz en el borde que separa las dos mitades. */
+  .side::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--c-accent), transparent 75%);
+    box-shadow: 0 0 28px 2px rgb(51 214 58 / 0.45);
+  }
+
+  .mark {
+    position: absolute;
+    top: var(--s-10);
+    left: max(var(--gutter), (100vw - var(--container)) / 2);
+    z-index: -1;
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(7rem, 11vw, 11rem);
+    font-weight: 900;
+    font-style: italic;
+    font-stretch: var(--stretch-display);
+    text-transform: uppercase;
+    line-height: 0.82;
+    word-spacing: 100vw; /* una palabra por línea */
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(51 214 58 / 0.35);
+    pointer-events: none;
+  }
+
+  .stack .content {
+    width: min(100%, 520px);
+  }
+}
+
+/* Piezas de texto de la franja, compartidas por quien la usa. */
+.kicker {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-accent);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.92;
+  word-spacing: 0.08em;
+}
+
+.lead {
+  color: var(--c-text-muted);
+}
+
+.checks {
+  display: grid;
+  gap: var(--s-2);
+  list-style: none;
+  padding: 0;
+  color: var(--c-text-muted);
+}
+
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+
+.checks svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--c-accent);
+}

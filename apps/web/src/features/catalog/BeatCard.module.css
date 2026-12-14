@@ -1,42 +1,68 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
-  gap: var(--s-6) var(--s-5);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--s-8) var(--s-5);
   list-style: none;
   padding: 0;
 }
 
+@media (min-width: 900px) {
+  .shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Tarjeta con portada, como un lanzamiento en una plataforma de música. Todo el bloque enlaza a la ficha. */
 .card {
   position: relative;
   display: grid;
-  gap: var(--s-3);
+  align-content: start;
+  gap: var(--s-2);
 }
 
 .art {
   position: relative;
   aspect-ratio: 1;
-  border: 1px solid var(--c-border-strong);
-  border-radius: var(--r-sm);
+  margin-bottom: var(--s-2);
+  border-radius: var(--r-md);
   overflow: hidden;
   background: var(--c-surface-2);
+  box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.6);
 }
 
 .art img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform var(--t-base) var(--ease);
 }
 
-.card:hover .art,
-.current .art {
-  border-color: var(--c-accent);
+.card:hover .art img {
+  transform: scale(1.04);
 }
 
+/* Play abajo a la derecha: aparece al pasar el ratón (siempre visible en táctil y en el beat que suena). */
 .play {
   position: absolute;
   right: var(--s-3);
   bottom: var(--s-3);
   z-index: 1;
+  transition:
+    opacity var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .card:not(.current) .play {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .card:hover .play,
+  .card:focus-within .play {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .badge {
@@ -45,12 +71,20 @@
   left: var(--s-3);
 }
 
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
 .title {
   font-weight: 700;
-  font-stretch: var(--stretch-heading);
-  font-size: var(--fs-lg);
-  text-transform: uppercase;
+  font-size: var(--fs-base);
   line-height: var(--lh-snug);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .title::after {
@@ -67,13 +101,13 @@
   display: flex;
   justify-content: space-between;
   gap: var(--s-2);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--c-text-muted);
 }
 
 .price {
   color: var(--c-text);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* Resumen de una tarjeta de producto (misma tarjeta, ver ProductCard). */

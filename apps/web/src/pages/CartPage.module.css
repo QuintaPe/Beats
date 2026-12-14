@@ -59,7 +59,6 @@
 
 .title {
   font-weight: 700;
-  text-transform: uppercase;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -92,7 +91,6 @@
 }
 
 .price {
-  font-family: var(--font-mono);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -109,7 +107,6 @@
 
 .summaryTitle {
   font-size: var(--fs-xl);
-  text-transform: uppercase;
 }
 
 .totals {
@@ -125,7 +122,6 @@
 }
 
 .totals dd {
-  font-family: var(--font-mono);
   font-size: var(--fs-2xl);
   font-weight: 500;
   font-variant-numeric: tabular-nums;

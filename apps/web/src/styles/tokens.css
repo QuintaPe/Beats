@@ -79,10 +79,10 @@
   --s-20: 5rem;
   --s-24: 6rem;
 
-  /* Forma: casi recta, como el frontal de un equipo. --r-full solo para lo que de verdad es redondo (avatares, LED REC). */
-  --r-sm: 2px;
-  --r-md: 3px;
-  --r-lg: 4px;
+  /* Forma: esquinas suaves, como las portadas y reproductores de las plataformas de música; botones en píldora. */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
   --r-full: 999px;
   --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.6), 0 0 0 1px var(--c-border-strong);
 

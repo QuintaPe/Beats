@@ -1,6 +1,6 @@
 # ADR-0015 — Identidad visual de MPR Beats: panel de estudio con el verde de la marca
 
-**Estado:** Aceptada · **Fecha:** 2026-12-14 · Amplía [ADR-0004](0004-css-modules-y-tokens.md) (la técnica no cambia:
+**Estado:** Aceptada, revisada el mismo día (ver «Revisión») · **Fecha:** 2026-12-14 · Amplía [ADR-0004](0004-css-modules-y-tokens.md) (la técnica no cambia:
 CSS Modules + tokens).
 
 ## Contexto
@@ -55,3 +55,28 @@ calcula el servidor, el catálogo, las licencias).
 - Los correos (`apps/api/src/emails/layout.ts`) y el favicon usan la misma paleta.
 - Se aplica por fases (ver docs/11 §7): (a) tokens, tipografía y componentes base; (b) reproductor, catálogo y ficha
   de beat; (c) portada, cabecera y logo; (d) servicios, estudio y productos. Las cuatro se completaron el 2026-12-14.
+
+## Revisión (2026-12-14): menos equipo, más música
+Al comparar vista por vista la web anterior con el rediseño, el responsable aclaró lo que pedía: que la web no
+pareciera una plantilla de IA, y que se sintiera ligada a la música y a las producciones. No pedía que pareciera un
+aparato de estudio. El lenguaje de panel la había vuelto técnica y fría (canales «CH 01», LED en todas partes, rótulos
+mono en mayúsculas, vúmetros, «Sin señal») y había quitado las portadas, que son el mejor material visual del catálogo.
+
+Se mantiene: el verde de la marca, Archivo, la cursiva negra condensada de los flyers y las formas de onda reales.
+Cambia:
+- **Las portadas mandan.** La portada abre con el primer beat destacado como un lanzamiento: portada grande, play y
+  onda. Debajo hay una fila de cuatro portadas (los destacados, completados con los más recientes). El catálogo ofrece
+  lista con miniatura o cuadrícula de portadas (la elección se recuerda en el navegador).
+- **El color sale de la portada.** En la portada de la web y en la ficha de beat o producto, la carátula ampliada y
+  desenfocada tiñe la cabecera, como en la página de un lanzamiento de una plataforma de música. Cada beat tiene su
+  ambiente y el verde queda para la marca y las acciones.
+- **Tipografía de flyer solo en titulares:** cursiva negra condensada en los titulares de página y de sección. El resto
+  va en caja normal y en la fuente del texto. IBM Plex Mono deja la interfaz: `.mono` y `.label` son ahora cifras
+  tabulares y una etiqueta pequeña en Archivo.
+- **Formas suaves:** radios de 4/8/12 px, botones y buscador en píldora, botón de reproducir redondo y blanco, tarjetas
+  separadas (licencias, tarifas, apartados) en lugar de paneles unidos por líneas.
+- **Fuera el adorno de equipo:** se quitan los rótulos de canal (`Section` pierde `index`), los LED decorativos (el
+  punto queda solo en el logo y en los estados «Disponible» o «Pago confirmado»), el frontal de equipo de los filtros y
+  el «Sin señal» de la 404. El beat que suena lleva un ecualizador animado (`.eq`): no imita el audio, solo indica que
+  suena, y se queda quieto en pausa y con movimiento reducido.
+

@@ -62,8 +62,6 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   font-stretch: var(--stretch-label);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-caps);
   color: var(--c-text-muted);
   border-radius: var(--r-sm);
   transition: color var(--t-fast);
@@ -129,7 +127,6 @@
   border-radius: var(--r-sm);
   background: var(--c-accent);
   color: var(--c-accent-ink);
-  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
   line-height: 18px;
@@ -213,9 +210,7 @@
 }
 
 .copy {
-  margin-top: var(--s-10);
-  padding-top: var(--s-6);
-  border-top: 1px solid var(--c-border);
+  margin-top: var(--s-8);
   font-size: var(--fs-xs);
   color: var(--c-text-faint);
 }

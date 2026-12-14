@@ -1,11 +1,122 @@
-/* Filtros como el frontal de un equipo: buscador arriba y módulos unidos por líneas; un LED marca los que filtran. */
+/* Cabecera del catálogo: titular de flyer (la segunda parte en verde) y reproducir todo. */
+.hero {
+  padding-block: clamp(var(--s-12), 7vw, var(--s-20)) var(--s-8);
+  background: radial-gradient(50% 130% at 100% 0%, rgb(51 214 58 / 0.09), transparent 70%);
+}
+
+.heroGrid {
+  display: grid;
+  gap: var(--s-6);
+  align-items: end;
+}
+
+.kicker {
+  margin-bottom: var(--s-3);
+  font-weight: 600;
+  color: var(--c-accent);
+}
+
+.title {
+  font-size: clamp(3rem, 6.5vw, 5.75rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+}
+
+.titleHit {
+  display: block;
+  color: var(--c-accent);
+}
+
+.lead {
+  max-width: 54ch;
+  margin-top: var(--s-5);
+  font-size: var(--fs-lg);
+  color: var(--c-text-muted);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+/* Pestañas de género: fila que se desliza en horizontal si no caben. */
+.genresBar {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 5;
+  background: rgb(from var(--c-bg) r g b / 0.88);
+  backdrop-filter: blur(12px);
+}
+
+.genres {
+  display: flex;
+  gap: var(--s-2);
+  padding-block: var(--s-3) var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.genres::-webkit-scrollbar {
+  display: none;
+}
+
+.genre {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 40px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-full);
+  font-weight: 600;
+  color: var(--c-text);
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.genre:hover {
+  border-color: var(--c-text-faint);
+}
+
+.genre[aria-pressed='true'] {
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.genreCount {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 900px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* Filtros: buscador arriba y una fila de selectores; el filtro activo pone su etiqueta en verde. */
 .toolbar {
   display: grid;
   gap: var(--s-3);
-  padding: var(--s-3);
-  margin-bottom: var(--s-6);
-  background: var(--c-inset);
-  border: 1px solid var(--c-border-strong);
+  margin-bottom: var(--s-8);
+}
+
+@media (min-width: 1080px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
 }
 
 .topRow {
@@ -20,7 +131,7 @@
 
 .search svg {
   position: absolute;
-  left: var(--s-3);
+  left: var(--s-4);
   top: 50%;
   translate: 0 -50%;
   color: var(--c-text-faint);
@@ -28,81 +139,136 @@
 }
 
 .search input {
-  padding-left: var(--s-10);
+  height: 44px;
+  padding-left: var(--s-12);
+  border-radius: var(--r-full);
 }
 
+/* Filtros en píldoras compactas (etiqueta dentro); la activa se enmarca en verde. En móvil se despliegan con «Filtros». */
 .filters {
   display: none;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--c-border);
-  border-left: 1px solid var(--c-border);
-}
-
-.cell {
-  display: grid;
-  align-content: start;
+  flex-wrap: wrap;
   gap: var(--s-2);
-  min-width: 0;
-  margin: 0;
-  padding: var(--s-3);
-  border: 0;
-  border-right: 1px solid var(--c-border);
-  border-bottom: 1px solid var(--c-border);
-  background: var(--c-surface);
-}
-
-.cell > :global(.label),
-.cell > legend {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  float: left; /* el legend de un fieldset se comporta como una etiqueta normal */
-  width: 100%;
-}
-
-.cell > :global(.label)::before,
-.cell > legend::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  background: var(--c-surface-3);
-}
-
-.cell[data-on='true'] > :global(.label)::before,
-.cell[data-on='true'] > legend::before {
-  background: var(--c-accent);
-  box-shadow: var(--c-accent-glow);
-}
-
-.cell[data-on='true'] > :global(.label),
-.cell[data-on='true'] > legend {
-  color: var(--c-accent);
-}
-
-.cell select,
-.cell input:not([type='checkbox']) {
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  background-color: var(--c-inset);
 }
 
 .open {
-  display: grid;
+  display: flex;
 }
 
-.bpm {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: var(--s-2);
+.pill {
+  position: relative;
+  display: inline-flex;
   align-items: center;
+  gap: var(--s-2);
+  height: 44px;
+  margin: 0;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-full);
+  background: var(--c-bg-raised);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-text);
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background-color var(--t-fast) var(--ease);
 }
 
-.bpm span {
+.pill:hover {
+  border-color: var(--c-text-faint);
+}
+
+.pill:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+.pill[data-on='true'] {
+  border-color: var(--c-accent);
+  background: var(--c-accent-soft);
+}
+
+.pill > svg {
+  color: var(--c-text-faint);
+  pointer-events: none;
+}
+
+.pillLabel {
+  font-weight: 400;
+  color: var(--c-text-muted);
+}
+
+.pill[data-on='true'] .pillLabel {
+  color: var(--c-accent);
+}
+
+/* El select ocupa la píldora entera para que se pueda pulsar en cualquier parte. */
+.pillSelect {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding-right: var(--s-1);
+  cursor: pointer;
+  outline: none;
+}
+
+.pillSelect option {
+  background: var(--c-bg-raised);
+  color: var(--c-text);
+}
+
+.pillNumber {
+  width: 3.25rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  appearance: textfield;
+}
+
+.pillNumber::-webkit-inner-spin-button,
+.pillNumber::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.pillNumber::placeholder {
+  color: var(--c-text-faint);
+  font-weight: 400;
+}
+
+.pillDash {
   color: var(--c-text-faint);
 }
 
-.full {
-  grid-column: 1 / -1;
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--c-text-faint);
+}
+
+.pill[data-on='true'] .dot {
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+}
+
+.count {
+  font-size: var(--fs-base);
+  color: var(--c-text-muted);
+}
+
+.count strong {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  color: var(--c-text);
 }
 
 .meta {
@@ -130,8 +296,7 @@
   height: 30px;
   padding: 0 var(--s-2) 0 var(--s-3);
   border: 1px solid var(--c-accent-line);
-  border-radius: var(--r-sm);
-  font-family: var(--font-mono);
+  border-radius: var(--r-full);
   background: var(--c-accent-soft);
   color: var(--c-accent);
   font-size: var(--fs-xs);
@@ -152,16 +317,7 @@
 
 @media (min-width: 900px) {
   .filters {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  }
-
-  .full {
-    align-content: center;
-  }
-
-  .full {
-    grid-column: auto;
+    display: flex;
   }
 
   .filterToggle {
@@ -173,4 +329,35 @@
   color: var(--c-text);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Selector de vista: lista de pistas o cuadrícula de portadas. */
+.views {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+}
+
+.views button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: 32px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-full);
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.views button[aria-pressed='true'] {
+  background: var(--c-surface-3);
+  color: var(--c-text);
+}
+
+.metaEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
 }

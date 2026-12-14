@@ -1,0 +1,267 @@
+/*
+ * Contacto, como página editorial: banda superior con el titular de flyer y los datos del estudio; debajo, el
+ * formulario sin tarjeta en tres partes y, al lado, el resumen de la consulta (fijo al hacer scroll en escritorio).
+ */
+
+/* ── Banda superior ─────────────────────────────────────────── */
+.hero {
+  padding-block: clamp(var(--s-12), 7vw, var(--s-20)) var(--s-10);
+  border-bottom: 1px solid var(--c-border);
+  background: radial-gradient(50% 120% at 100% 0%, rgb(51 214 58 / 0.08), transparent 70%);
+}
+
+.heroGrid {
+  display: grid;
+  gap: var(--s-10);
+  align-items: end;
+}
+
+.kicker {
+  margin-bottom: var(--s-3);
+  font-weight: 600;
+  color: var(--c-accent);
+}
+
+.title {
+  font-size: var(--fs-display);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+}
+
+.lead {
+  max-width: 48ch;
+  margin-top: var(--s-5);
+  font-size: var(--fs-lg);
+  color: var(--c-text-muted);
+}
+
+/* Datos del estudio: filas etiqueta / valor separadas por líneas finas. */
+.facts {
+  display: grid;
+  margin: 0;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--s-4);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--c-border);
+}
+
+.facts > div:last-child {
+  border-bottom: 1px solid var(--c-border);
+}
+
+.facts dt {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  list-style: none;
+  padding: 0;
+}
+
+.socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.socials a:hover {
+  color: var(--c-accent);
+}
+
+.socials svg {
+  color: var(--c-text-faint);
+}
+
+/* ── Formulario y resumen ───────────────────────────────────── */
+.layout {
+  display: grid;
+  gap: var(--s-10);
+  padding-block: var(--s-10) var(--s-16);
+}
+
+.form {
+  position: relative;
+  display: grid;
+  gap: var(--s-10);
+}
+
+.section {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.sectionTitle {
+  float: left; /* también es el legend del fieldset: así se comporta como un título normal */
+  width: 100%;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+}
+
+.pair {
+  display: grid;
+  gap: var(--s-5);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+/* «¿Qué necesitas?»: los servicios como opciones en píldora (radios reales, accesibles con teclado). */
+.need {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.groupLabel {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+/* Opciones iguales en rejilla: nombre y, debajo, detalle y precio. Un círculo a la derecha marca la elegida. */
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: var(--s-2);
+}
+
+.option {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-height: 64px;
+  padding: var(--s-3) var(--s-10) var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-border-strong);
+  background: var(--c-bg-raised);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
+}
+
+/* El radio real queda invisible pero sigue siendo el control (teclado y lectores de pantalla). */
+.option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Indicador de selección. */
+.option::after {
+  content: '';
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--c-border-control);
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.option:hover {
+  border-color: var(--c-text-faint);
+}
+
+.option:has(input:checked) {
+  border-color: var(--c-accent);
+  background: var(--c-accent-soft);
+}
+
+.option:has(input:checked)::after {
+  border-color: var(--c-accent);
+  background: radial-gradient(circle, var(--c-accent) 0 4.5px, transparent 5px);
+}
+
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+.optionName {
+  font-weight: 600;
+  line-height: var(--lh-snug);
+}
+
+.optionMeta {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  line-height: var(--lh-snug);
+}
+
+.optionOther {
+  min-height: 0;
+}
+
+.needError {
+  font-size: var(--fs-sm);
+  color: var(--c-danger);
+}
+
+/* Resumen: sin fondo, filas separadas por líneas finas como los datos de la banda superior. */
+.summary {
+  display: grid;
+  align-content: start;
+  gap: var(--s-5);
+}
+
+.facts dd.muted {
+  font-weight: 400;
+  color: var(--c-text-muted);
+}
+
+.facts dd.price {
+  color: var(--c-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.factSub {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--c-text-muted);
+}
+
+@media (min-width: 900px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: clamp(var(--s-10), 6vw, var(--s-20));
+    align-items: start;
+  }
+
+  .summary {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-6));
+  }
+}

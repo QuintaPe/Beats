@@ -51,12 +51,11 @@ export function LicenseCard({ license, priceCents, children }: { license: Licens
           <h3 className={s.name}>{license.name}</h3>
           {license.isExclusive && (
             <span className={s.flag}>
-              <span className="led led-on" aria-hidden="true" />
               Exclusiva
             </span>
           )}
         </div>
-        <span className={`${s.price} mono`}>{formatMoney(priceCents)}</span>
+        <span className={s.price}>{formatMoney(priceCents)}</span>
         {license.description && <p className={s.desc}>{license.description}</p>}
       </div>
       <dl className={s.rows}>

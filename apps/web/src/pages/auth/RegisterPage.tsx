@@ -1,7 +1,7 @@
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { PASSWORD_MIN_LENGTH, registerSchema, type PublicUser } from '@beats/shared';
 import { Button } from '../../components/Button';
-import { Field, FormError, Input } from '../../components/Form';
+import { Field, FormError, Input, PasswordInput } from '../../components/Form';
 import { useToast } from '../../components/Toast';
 import { safeNext, useSetSession } from '../../features/auth/session';
 import { api } from '../../lib/api';
@@ -43,7 +43,7 @@ export default function RegisterPage() {
           <Input type="email" autoComplete="email" value={form.values.email} onChange={(e) => form.setValue('email', e.target.value)} />
         </Field>
         <Field label="Contraseña" error={form.errors.password} hint={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres.`}>
-          <Input type="password" autoComplete="new-password" value={form.values.password} onChange={(e) => form.setValue('password', e.target.value)} />
+          <PasswordInput autoComplete="new-password" value={form.values.password} onChange={(e) => form.setValue('password', e.target.value)} />
         </Field>
         <Button type="submit" variant="primary" block loading={form.submitting}>
           Crear cuenta

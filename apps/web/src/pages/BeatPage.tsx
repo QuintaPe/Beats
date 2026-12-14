@@ -22,9 +22,9 @@ function DeckTimes({ track }: { track: Track }) {
   const { currentTime, duration } = usePlayerTime();
   const isCurrent = player.track?.id === track.id;
   return (
-    <div className={`${s.times} mono`} aria-hidden="true">
+    <div className={`${s.times} tnum`} aria-hidden="true">
       <span className={isCurrent ? s.timeNow : undefined}>{formatDuration(isCurrent ? currentTime : 0)}</span>
-      <span>Preview · clic o ← → para saltar</span>
+      <span>Haz clic en la onda o usa ← → para saltar</span>
       <span>{formatDuration((isCurrent && duration) || track.durationSeconds)}</span>
     </div>
   );
@@ -62,83 +62,93 @@ export default function BeatPage() {
     <>
       <Seo {...beatMeta(beat, siteName, SITE_URL)} siteName={siteName} />
 
-      <div className={`container ${s.top}`}>
-        <div className={s.art}>{beat.coverUrl && <img src={beat.coverUrl} alt={`Portada de ${beat.title}`} width={440} height={440} fetchPriority="high" decoding="async" />}</div>
-
-        <div className={s.info}>
-          <nav className={s.crumbs} aria-label="Ruta">
-            <Link to="/beats">Beats</Link>
-            {beat.genre && (
-              <>
-                <span aria-hidden="true">/</span>
-                <Link to={`/beats?genre=${beat.genre.slug}`}>{beat.genre.name}</Link>
-              </>
+      {/* La portada, ampliada y desenfocada, tiñe la cabecera: cada beat tiene su propio color. */}
+      <div className={s.hero}>
+        {beat.coverUrl && <img className={s.backdrop} src={beat.coverUrl} alt="" aria-hidden="true" decoding="async" />}
+        <div className={`container ${s.top}`}>
+          <div className={s.art}>
+            {beat.coverUrl && (
+              <img src={beat.coverUrl} alt={`Portada de ${beat.title}`} width={440} height={440} fetchPriority="high" decoding="async" />
             )}
-          </nav>
-          <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
-            {beat.availability === 'available' ? (
-              <span className={s.status}>
-                <span className="led led-on" aria-hidden="true" />
-                Disponible
-              </span>
-            ) : (
-              <div>
-                <AvailabilityBadge availability={beat.availability} />
+          </div>
+
+          <div className={s.info}>
+            <nav className={s.crumbs} aria-label="Ruta">
+              <Link to="/beats">Beats</Link>
+              {beat.genre && (
+                <>
+                  <span aria-hidden="true">/</span>
+                  <Link to={`/beats?genre=${beat.genre.slug}`}>{beat.genre.name}</Link>
+                </>
+              )}
+            </nav>
+            <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
+              {beat.availability === 'available' ? (
+                <span className={s.status}>
+                  <span className="led led-on" aria-hidden="true" />
+                  Disponible para licenciar
+                </span>
+              ) : (
+                <div>
+                  <AvailabilityBadge availability={beat.availability} />
+                </div>
+              )}
+              <h1 className={s.title}>{beat.title}</h1>
+            </div>
+
+            <dl className={s.specs}>
+              <div className={s.spec}>
+                <dt className="label">BPM</dt>
+                <dd className={s.specValue}>{beat.bpm}</dd>
+              </div>
+              <div className={s.spec}>
+                <dt className="label">Tonalidad</dt>
+                <dd className={s.specValue}>{key ?? '—'}</dd>
+              </div>
+              <div className={s.spec}>
+                <dt className="label">Género</dt>
+                <dd className={s.specValue}>{beat.genre?.name ?? '—'}</dd>
+              </div>
+              <div className={s.spec}>
+                <dt className="label">Duración</dt>
+                <dd className={s.specValue}>{formatDuration(beat.durationSeconds)}</dd>
+              </div>
+            </dl>
+
+            {beat.tags.length > 0 && (
+              <div className={s.tags}>
+                {beat.tags.map((t) => (
+                  <Link key={t.slug} to={`/beats?tag=${t.slug}`} className={s.tag}>
+                    #{t.name}
+                  </Link>
+                ))}
               </div>
             )}
-            <h1 className={s.title}>{beat.title}</h1>
+
+            {beat.description && <p className={s.description}>{beat.description}</p>}
           </div>
-
-          <dl className={s.specs}>
-            <div className={s.spec}>
-              <dt className="label">BPM</dt>
-              <dd className={s.specValue}>{beat.bpm}</dd>
-            </div>
-            <div className={s.spec}>
-              <dt className="label">Tonalidad</dt>
-              <dd className={s.specValue}>{key ?? '—'}</dd>
-            </div>
-            <div className={s.spec}>
-              <dt className="label">Género</dt>
-              <dd className={s.specValue}>{beat.genre?.name ?? '—'}</dd>
-            </div>
-            <div className={s.spec}>
-              <dt className="label">Duración</dt>
-              <dd className={s.specValue}>{formatDuration(beat.durationSeconds)}</dd>
-            </div>
-          </dl>
-
-          {beat.tags.length > 0 && (
-            <div className={s.tags}>
-              {beat.tags.map((t) => (
-                <Link key={t.slug} to={`/beats?tag=${t.slug}`} className={s.tag}>
-                  #{t.name}
-                </Link>
-              ))}
-            </div>
-          )}
-
-          {beat.description && <p className={s.description}>{beat.description}</p>}
         </div>
-      </div>
 
-      {/* Pletina: la forma de onda real a todo el ancho, con su cabezal y los tiempos. */}
-      <div className={`container ${s.deck}`}>
-        <PlayButton track={beat} size={64} />
-        {beat.waveform ? (
-          <div className={s.deckWave}>
-            <Waveform track={beat} peaks={beat.waveform} height={112} />
-            <DeckTimes track={beat} />
-          </div>
-        ) : (
-          <span className="label">Preview</span>
-        )}
+        {/* Pletina: la forma de onda real a todo el ancho, con su cabezal y los tiempos. */}
+        <div className={`container ${s.deck}`}>
+          <PlayButton track={beat} size={64} />
+          {beat.waveform ? (
+            <div className={s.deckWave}>
+              <Waveform track={beat} peaks={beat.waveform} height={112} />
+              <DeckTimes track={beat} />
+            </div>
+          ) : (
+            <span className="label">Escucha la vista previa</span>
+          )}
+        </div>
       </div>
 
       <Section title="Licencias" id="licencias">
         <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
           {beat.availability === 'sold_exclusive' && (
-            <Alert tone="danger">Este beat se ha vendido en exclusiva y ya no está a la venta. Las licencias vendidas anteriormente siguen siendo válidas.</Alert>
+            <Alert tone="danger">
+              Este beat se ha vendido en exclusiva y ya no está a la venta. Las licencias vendidas anteriormente siguen siendo válidas.
+            </Alert>
           )}
           {beat.availability === 'reserved' && (
             <Alert tone="info">Hay una compra de la licencia exclusiva en curso. Vuelve a intentarlo en unos minutos.</Alert>

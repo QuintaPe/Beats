@@ -5,10 +5,8 @@
   height: 22px;
   padding: 0 var(--s-2);
   border-radius: var(--r-sm);
-  font-family: var(--font-mono);
   font-size: var(--fs-2xs);
   font-weight: 500;
-  text-transform: uppercase;
   letter-spacing: 0.1em;
   white-space: nowrap;
   background: var(--c-bg);
@@ -113,7 +111,6 @@
 
 .stateTitle {
   font-size: var(--fs-xl);
-  text-transform: uppercase;
 }
 
 .stateText {

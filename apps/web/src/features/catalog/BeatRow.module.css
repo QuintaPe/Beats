@@ -1,31 +1,32 @@
-/* Lista de pistas. Móvil: [nº] [▶] [título + datos] [precio]. Escritorio: columnas propias para BPM, tono,
+/* Lista de pistas. Móvil: [portada ▶] [título + datos] [precio]. Escritorio: columnas propias para BPM, tono,
    duración y forma de onda, alineadas con la cabecera (.head). */
 .list {
   display: grid;
+  gap: 0;
   list-style: none;
   padding: 0;
-  border-top: 1px solid var(--c-border-strong);
 }
 
 .row,
 .head {
   display: grid;
-  grid-template-columns: 1.75rem 36px minmax(0, 1fr) auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--s-3);
-  padding-inline: var(--s-2);
+  gap: var(--s-4);
+  padding-inline: var(--s-2) var(--s-3);
 }
 
 .row {
   position: relative;
-  min-height: 64px;
-  padding-block: var(--s-2);
-  border-bottom: 1px solid var(--c-border);
+  min-height: 76px;
+  padding-block: var(--s-3);
+  border-radius: var(--r-md);
+  box-shadow: 0 1px 0 var(--c-border);
   transition: background-color var(--t-fast) var(--ease);
 }
 
 .row:hover {
-  background: var(--c-bg-raised);
+  background: var(--c-surface);
 }
 
 .current,
@@ -35,24 +36,53 @@
 
 .head {
   display: none;
-  height: 32px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  font-weight: 500;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  height: 36px;
+  font-size: var(--fs-xs);
   color: var(--c-text-faint);
+  border-bottom: 1px solid var(--c-border);
+  margin-bottom: var(--s-2);
 }
 
 .headPrice {
   text-align: right;
 }
 
-.index {
+/* Portada en miniatura; el botón de reproducir aparece encima al pasar el ratón (siempre en táctil y en la que suena). */
+.art {
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-sm);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+  background: var(--c-surface-3);
+}
+
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artPlay {
+  position: absolute;
+  inset: 0;
   display: grid;
-  place-items: center end;
-  font-size: var(--fs-xs);
-  color: var(--c-text-faint);
+  place-items: center;
+  background: rgb(0 0 0 / 0.35);
+  transition: opacity var(--t-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .row:not(.current) .artPlay {
+    opacity: 0;
+  }
+
+  .row:hover .artPlay,
+  .row:focus-within .artPlay {
+    opacity: 1;
+  }
 }
 
 .info {
@@ -69,7 +99,9 @@
 }
 
 .title {
-  font-weight: 600;
+  font-weight: 800;
+  font-size: var(--fs-lg);
+  letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -87,7 +119,7 @@
 }
 
 .row:has(.title:focus-visible) {
-  box-shadow: inset 0 0 0 2px var(--c-accent);
+  box-shadow: var(--focus-ring);
 }
 
 .current .title {
@@ -114,6 +146,13 @@
   display: none;
 }
 
+.genre {
+  padding: 1px var(--s-2);
+  border-radius: var(--r-full);
+  background: var(--c-surface-2);
+  color: var(--c-text);
+}
+
 .tag {
   position: relative;
   z-index: 1;
@@ -122,12 +161,6 @@
 
 .tag:hover {
   color: var(--c-accent);
-}
-
-/* La columna de PlayButton debe quedar por encima del enlace de la fila. */
-.row > button {
-  position: relative;
-  z-index: 1;
 }
 
 .col,
@@ -148,14 +181,39 @@
 }
 
 .price {
+  justify-self: end;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-full);
   font-size: var(--fs-sm);
-  font-weight: 500;
-  text-align: right;
+  font-weight: 700;
   white-space: nowrap;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+/* Al pasar por la fila, el precio se enciende: es el paso siguiente (abrir la ficha y licenciar). */
+.row:hover .price {
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.row:hover .price .from {
+  color: inherit;
+}
+
+.sold .price {
+  border-color: transparent;
 }
 
 .from {
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--c-text-muted);
   font-weight: 400;
 }
@@ -173,13 +231,13 @@
 @media (min-width: 760px) {
   .row,
   .head {
-    grid-template-columns: 1.75rem 36px minmax(0, 1fr) 3rem 3.5rem 3rem 7.5rem;
+    grid-template-columns: 56px minmax(0, 1fr) 3rem 4.5rem 4rem 9rem;
     gap: var(--s-4);
     padding-inline: var(--s-3);
   }
 
   /* La cabecera no tiene columna de onda en este ancho. */
-  .head > span:nth-child(7) {
+  .head > span:nth-child(6) {
     display: none;
   }
 
@@ -201,10 +259,10 @@
 @media (min-width: 1080px) {
   .row,
   .head {
-    grid-template-columns: 1.75rem 36px minmax(0, 1fr) 3rem 3.5rem 3rem minmax(140px, 220px) 7.5rem;
+    grid-template-columns: 56px minmax(0, 1fr) 3rem 4.5rem 4rem minmax(140px, 220px) 9rem;
   }
 
-  .head > span:nth-child(7),
+  .head > span:nth-child(6),
   .waveCell {
     display: block;
   }
