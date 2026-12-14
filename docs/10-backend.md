@@ -102,6 +102,11 @@ apps/api/
   Enviar con `ctx.mailer.queue('nombre', destinatario, datos)`: el compilador comprueba que los datos encajan.
   Si el correo depende de una transacción (p. ej. una venta), usar `mailer.enqueue(tx, …)` dentro y
   `mailer.send(ids)` después del commit: si la transacción se revierte, el correo no existe.
+  Maquetar con las piezas de `src/emails/layout.ts`, que siguen el estilo de la web (ADR-0015): `eyebrow` (etiqueta
+  verde) + `h1(texto, palabraEnVerde)`, `pill` para licencias y estados, `table` con total grande, `panel`/`chip` para
+  descargas y `button` (primario o `secondary`). La fuente de los títulos se carga desde la web
+  (`/fonts/archivo-italic.woff2`, con CORS abierto en `vercel.json`); Gmail y otros clientes que no cargan fuentes
+  usan condensadas de sistema, así que el correo debe leerse bien sin ella.
 - **Un endpoint de admin:** montarlo bajo el router `admin` de `app.ts`; hereda `requireAuth` + `requireRole('admin')`.
 
 ## 4. Piezas clave
