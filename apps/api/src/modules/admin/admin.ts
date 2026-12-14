@@ -1,8 +1,12 @@
+import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { adminEmailsQuerySchema, adminUsersQuerySchema, idSchema } from '@beats/shared';
 import type { AppContext } from '../../context.js';
-import { first, rows } from '../../db/client.js';
-import { notFound, unprocessable } from '../../lib/errors.js';
+import { z } from 'zod';
+import { first, rows, type Executor } from '../../db/client.js';
+import { audit } from '../../lib/audit.js';
+import { conflict, notFound, unprocessable } from '../../lib/errors.js';
+import { hashPassword } from '../../lib/password.js';
 import { escapeLike, parse } from '../../lib/validation.js';
 import { toPublicUser, type UserRow } from '../auth/auth.types.js';
 
@@ -26,7 +30,7 @@ export function createAdminMiscRouter(ctx: AppContext) {
     }
     const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
     const total = first<{ n: number }>(await db.execute({ sql: `SELECT COUNT(*) AS n FROM users u ${w}`, args }))!.n;
-    const items = rows<UserRow & { paid_orders: number; total_spent_cents: number }>(
+    const items = rows<UserRow & { deleted_at: string | null; paid_orders: number; total_spent_cents: number }>(
       await db.execute({
         sql: `SELECT u.*,
                 (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id AND o.status = 'paid') AS paid_orders,
@@ -39,6 +43,7 @@ export function createAdminMiscRouter(ctx: AppContext) {
       items: items.map((u) => ({
         ...toPublicUser(u),
         disabled: u.disabled_at !== null,
+        deleted: u.deleted_at !== null,
         paidOrders: u.paid_orders,
         totalSpentCents: u.total_spent_cents,
       })),
@@ -70,6 +75,78 @@ export function createAdminMiscRouter(ctx: AppContext) {
         createdAt: o.created_at,
       })),
     });
+  });
+
+  /**
+   * Cuenta sobre la que se puede actuar: existe, no está eliminada, no es la propia ni de otro administrador (un
+   * administrador no puede quedarse sin acceso por error ni dejar el panel sin administradores).
+   */
+  async function actionableUser(exec: Executor, id: string, actorId: string | undefined) {
+    const u = first<UserRow & { deleted_at: string | null }>(await exec.execute({ sql: 'SELECT * FROM users WHERE id = ?', args: [id] }));
+    if (!u || u.deleted_at) throw notFound('Usuario');
+    if (u.id === actorId) throw conflict('OWN_ACCOUNT', 'No puedes desactivar ni eliminar tu propia cuenta.');
+    if (u.role === 'admin') throw conflict('ADMIN_ACCOUNT', 'Las cuentas de administrador no se pueden desactivar ni eliminar desde el panel.');
+    return u;
+  }
+
+  /** Desactivar (sin acceso: se cierran sus sesiones) o reactivar una cuenta. Sus compras no cambian. */
+  r.patch('/users/:id', async (req, res) => {
+    const id = parse(idSchema, req.params.id);
+    const { disabled } = parse(z.object({ disabled: z.boolean() }).strict(), req.body);
+    await db.tx(async (tx) => {
+      await actionableUser(tx, id, req.user?.id);
+      await tx.execute({
+        sql: `UPDATE users SET disabled_at = ${disabled ? "COALESCE(disabled_at, strftime('%Y-%m-%dT%H:%M:%fZ','now'))" : 'NULL'},
+                updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`,
+        args: [id],
+      });
+      if (disabled) await tx.execute({ sql: 'DELETE FROM sessions WHERE user_id = ?', args: [id] });
+      await audit(tx, { actorId: req.user?.id, action: disabled ? 'user.disable' : 'user.enable', entity: 'users', entityId: id });
+    });
+    res.json({ disabled });
+  });
+
+  /**
+   * Eliminar una cuenta (D-60). Sin pedidos: se borra. Con pedidos: se anonimiza; pedidos y licencias se conservan
+   * (registro de venta y prueba de la licencia, con el nombre y el correo de la compra) y la cuenta se queda sin datos
+   * personales ni acceso. Con un pago en curso se rechaza: el webhook aún tiene que cerrar ese pedido.
+   */
+  r.delete('/users/:id', async (req, res) => {
+    const id = parse(idSchema, req.params.id);
+    const passwordHash = await hashPassword(randomBytes(32).toString('hex')); // nadie la conoce: sin acceso
+    const result = await db.tx(async (tx) => {
+      const u = await actionableUser(tx, id, req.user?.id);
+      const orders = first<{ total: number; pending: number }>(
+        await tx.execute({
+          sql: "SELECT COUNT(*) AS total, COALESCE(SUM(status = 'pending'), 0) AS pending FROM orders WHERE user_id = ?",
+          args: [id],
+        }),
+      )!;
+      if (orders.pending > 0) {
+        throw conflict('PAYMENT_IN_PROGRESS', 'Este usuario tiene un pago en curso. Espera a que se complete o caduque y vuelve a intentarlo.');
+      }
+      // Correos sin pedido (bienvenida, verificación, contraseña): llevan sus datos y no son registro de venta.
+      await tx.execute({ sql: 'DELETE FROM email_log WHERE to_email = ? AND order_id IS NULL', args: [u.email] });
+      await tx.execute({ sql: 'DELETE FROM sessions WHERE user_id = ?', args: [id] });
+      await tx.execute({ sql: 'DELETE FROM auth_tokens WHERE user_id = ?', args: [id] });
+
+      if (orders.total === 0) {
+        await tx.execute({ sql: 'DELETE FROM users WHERE id = ?', args: [id] });
+        await audit(tx, { actorId: req.user?.id, action: 'user.delete', entity: 'users', entityId: id });
+        return 'deleted' as const;
+      }
+      await tx.execute({ sql: 'UPDATE downloads SET user_agent = NULL WHERE user_id = ?', args: [id] });
+      await tx.execute({
+        sql: `UPDATE users SET email = ?, name = 'Usuario eliminado', password_hash = ?, email_verified_at = NULL,
+                disabled_at = COALESCE(disabled_at, strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+                deleted_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+              WHERE id = ?`,
+        args: [`eliminado-${id}@eliminado.invalid`, passwordHash, id],
+      });
+      await audit(tx, { actorId: req.user?.id, action: 'user.anonymize', entity: 'users', entityId: id, data: { orders: orders.total } });
+      return 'anonymized' as const;
+    });
+    res.json({ result });
   });
 
   // ── Correos ───────────────────────────────────────────

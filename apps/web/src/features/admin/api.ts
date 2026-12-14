@@ -53,8 +53,10 @@ export interface AdminStats {
   currency: string;
 }
 
-interface AdminUser extends PublicUser {
+export interface AdminUser extends PublicUser {
   disabled: boolean;
+  /** Eliminado con compras: anonimizado, sin acceso ni acciones (D-60). */
+  deleted: boolean;
   paidOrders: number;
   totalSpentCents: number;
 }

@@ -464,7 +464,9 @@ redirige `/media`; conexiones a la API y al almacenamiento (`VITE_UPLOAD_ORIGINS
   (nombre, correo, Instagram o teléfono, servicio) en filas etiqueta / valor (`.facts`), en lugar de todo en una
   línea gris bajo el asunto.
 - **Panel · Usuarios** (`pages/admin/UsersPage`): la etiqueta de rol «Admin» va en azul (`info`) para no confundirse
-  con el estado «Verificado» en verde. El resto ya encajaba con la base nueva.
+  con el estado «Verificado» en verde. El resto ya encajaba con la base nueva. Cada cliente tiene «Desactivar» /
+  «Reactivar» y un botón de papelera para eliminarlo, con confirmación que explica qué pasa si tiene compras (D-60);
+  sin acciones en administradores, la propia cuenta ni cuentas ya eliminadas (estado «Eliminado»).
 - **Panel · Correos enviados** (`pages/admin/EmailsPage`): bajo el asunto (en negrita) sale el nombre legible de la
   plantilla («Confirmación de pedido», «Entrega de licencias»…) en lugar del identificador en mono. Los nombres viven en
   `features/admin/emailLabels.ts`, compartido con el detalle de una venta (que antes tenía su propia lista, incompleta).

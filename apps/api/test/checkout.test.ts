@@ -533,3 +533,76 @@ describe('panel de ventas', () => {
     expect((await admin.client.delete(`/api/v1/admin/beats/${beat}`)).status).toBe(409);
   });
 });
+
+describe('eliminar y desactivar usuarios (D-60)', () => {
+  const idOf = async (email: string) => first<{ id: string }>(await t.db.execute({ sql: 'SELECT id FROM users WHERE email = ?', args: [email] }))!.id;
+  const login = (email: string, password: string) =>
+    request(t.app).post('/api/v1/auth/login').set('X-Requested-With', 'fetch').set('Origin', 'http://localhost:5173').send({ email, password });
+
+  it('desactivar cierra sus sesiones y bloquea el acceso; reactivar lo devuelve', async () => {
+    const c = await createUser(t, 'customer');
+    const id = await idOf(c.email);
+    expect((await admin.client.patch(`/api/v1/admin/users/${id}`, { disabled: true })).status).toBe(200);
+    expect((await c.client.get('/api/v1/auth/me')).body.user).toBeNull();
+    expect((await login(c.email, c.password)).status).toBe(403);
+    expect((await admin.client.patch(`/api/v1/admin/users/${id}`, { disabled: false })).status).toBe(200);
+    expect((await login(c.email, c.password)).status).toBe(200);
+  });
+
+  it('sin pedidos se borra del todo', async () => {
+    const c = await createUser(t, 'customer');
+    const id = await idOf(c.email);
+    const res = await admin.client.delete(`/api/v1/admin/users/${id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.result).toBe('deleted');
+    expect(first(await t.db.execute({ sql: 'SELECT id FROM users WHERE id = ?', args: [id] }))).toBeUndefined();
+    expect((await c.client.get('/api/v1/auth/me')).body.user).toBeNull();
+    expect((await login(c.email, c.password)).status).toBe(401);
+  });
+
+  it('con compras se anonimiza y se conservan pedido y licencia', async () => {
+    const c = await createUser(t, 'customer');
+    const id = await idOf(c.email);
+    const orderId = await buy(c, [{ beatId: await publishedBeat(), licenseId: LIC.basic }]);
+
+    const res = await admin.client.delete(`/api/v1/admin/users/${id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.result).toBe('anonymized');
+
+    const u = first<{ email: string; name: string; deleted_at: string | null; disabled_at: string | null }>(
+      await t.db.execute({ sql: 'SELECT * FROM users WHERE id = ?', args: [id] }),
+    )!;
+    expect(u.email).toBe(`eliminado-${id}@eliminado.invalid`);
+    expect(u.name).toBe('Usuario eliminado');
+    expect(u.deleted_at).not.toBeNull();
+    expect(u.disabled_at).not.toBeNull();
+    // El pedido y la licencia siguen, con los datos de la compra.
+    const order = first<{ status: string; customer_email: string }>(await t.db.execute({ sql: 'SELECT * FROM orders WHERE id = ?', args: [orderId] }))!;
+    expect(order).toMatchObject({ status: 'paid', customer_email: c.email });
+    expect((await grantsOf(orderId))[0]!.status).toBe('active');
+    // Sin acceso, y el correo queda libre.
+    expect((await c.client.get('/api/v1/auth/me')).body.user).toBeNull();
+    expect((await login(c.email, c.password)).status).toBe(401);
+    const list = await admin.client.get(`/api/v1/admin/users?q=${encodeURIComponent('Usuario eliminado')}`);
+    expect(list.body.items.find((x: { id: string }) => x.id === id)).toMatchObject({ deleted: true, disabled: true });
+    // Una cuenta ya eliminada no admite más acciones.
+    expect((await admin.client.delete(`/api/v1/admin/users/${id}`)).status).toBe(404);
+  });
+
+  it('con un pago en curso no se elimina', async () => {
+    const c = await createUser(t, 'customer');
+    const id = await idOf(c.email);
+    expect((await checkout(c, [{ beatId: await publishedBeat(), licenseId: LIC.basic }])).status).toBe(201);
+    const res = await admin.client.delete(`/api/v1/admin/users/${id}`);
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('PAYMENT_IN_PROGRESS');
+  });
+
+  it('ni la propia cuenta ni la de otro administrador; y solo lo hace un administrador', async () => {
+    const other = await createUser(t, 'admin');
+    expect((await admin.client.delete(`/api/v1/admin/users/${await idOf(admin.email)}`)).body.error.code).toBe('OWN_ACCOUNT');
+    expect((await admin.client.patch(`/api/v1/admin/users/${await idOf(other.email)}`, { disabled: true })).body.error.code).toBe('ADMIN_ACCOUNT');
+    const c = await createUser(t, 'customer');
+    expect((await c.client.delete(`/api/v1/admin/users/${await idOf(other.email)}`)).status).toBe(403);
+  });
+});

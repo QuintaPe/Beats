@@ -164,7 +164,9 @@ Los textos de la página `/productos` (`productsIntro`, `productsDrumkitsText`, 
 |---|---|---|---|
 | ✅ | GET | `/admin/messages` | `status`, `serviceId`, paginación; incluye contador `unread`. Cada mensaje trae `serviceId`, `serviceTitle` y `replyContact` |
 | ✅ | GET/PATCH | `/admin/messages/:id` | Detalle / `{status: unread\|read\|archived}` |
-| ✅ | GET | `/admin/users` · `/admin/users/:id` | Búsqueda, rol; pedidos y gasto total |
+| ✅ | GET | `/admin/users` · `/admin/users/:id` | Búsqueda, rol; pedidos y gasto total; `disabled` y `deleted` |
+| ✅ | PATCH | `/admin/users/:id` | `{ disabled: boolean }`: desactivar (cierra sus sesiones) o reactivar. 409 `OWN_ACCOUNT` / `ADMIN_ACCOUNT` |
+| ✅ | DELETE | `/admin/users/:id` | Sin pedidos se borra (`{ result: 'deleted' }`); con pedidos se anonimiza (`'anonymized'`, D-60). 409 `PAYMENT_IN_PROGRESS` con un pago en curso; 409 `OWN_ACCOUNT` / `ADMIN_ACCOUNT` |
 | ✅ | GET | `/admin/emails` | Registro de correos (`status`) |
 | ✅ | POST | `/admin/emails/:id/retry` | Reenviar un correo fallido |
 | ✅ | GET/PUT | `/admin/settings` | Ajustes del sitio (+ voice tag configurado) |

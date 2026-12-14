@@ -35,6 +35,35 @@ test.describe('panel de administración', () => {
     await expect(client.getByRole('link', { name: /MP3/ })).toHaveCount(0);
   });
 
+  test('usuarios: desactivar, reactivar y eliminar una cuenta', async ({ browser, page }) => {
+    const client = await browser.newPage();
+    const email = await register(client);
+    await client.waitForURL(/\/cuenta/);
+    await client.close();
+
+    await loginAdmin(page);
+    await page.goto(`/admin/usuarios?q=${encodeURIComponent(email)}`);
+    const row = page.getByRole('row').filter({ hasText: email });
+    await expect(row).toBeVisible();
+    // La fila del propio administrador no tiene acciones.
+    await page.goto(`/admin/usuarios?q=${encodeURIComponent('admin')}`);
+    await expect(page.getByRole('row').filter({ hasText: 'Admin' }).first().getByRole('button')).toHaveCount(0);
+    await page.goto(`/admin/usuarios?q=${encodeURIComponent(email)}`);
+
+    await row.getByRole('button', { name: 'Desactivar' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Desactivar' }).click();
+    await expect(row.getByText('Bloqueado')).toBeVisible();
+    await row.getByRole('button', { name: 'Reactivar' }).click();
+    await expect(row.getByRole('button', { name: 'Desactivar' })).toBeVisible();
+
+    await row.getByRole('button', { name: /^Eliminar a / }).click();
+    const dialog = page.getByRole('dialog', { name: 'Eliminar usuario' });
+    await expect(dialog).toContainText(email);
+    await dialog.getByRole('button', { name: 'Eliminar' }).click();
+    await expect(page.getByText('Usuario eliminado')).toBeVisible();
+    await expect(row).toHaveCount(0);
+  });
+
   test('liberar la reserva de una exclusiva', async ({ page }) => {
     // Un cliente tiene abierto el pago de la exclusiva (pedido pendiente con reserva).
     const email = await register(page);

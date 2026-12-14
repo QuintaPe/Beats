@@ -68,7 +68,8 @@ CREATE TABLE users (
   email_verified_at TEXT,
   created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  disabled_at      TEXT
+  disabled_at      TEXT,
+  deleted_at       TEXT              -- 0007: eliminado con pedidos → anonimizado (D-60)
 );
 
 CREATE TABLE sessions (
