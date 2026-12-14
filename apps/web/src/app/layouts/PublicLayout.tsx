@@ -10,6 +10,7 @@ import { PlayerBar } from '../../features/player/PlayerBar';
 import { usePlayer } from '../../features/player/PlayerProvider';
 import { useSiteSettings, socialLinks } from '../../features/site/useSiteSettings';
 import s from './PublicLayout.module.css';
+import { scrollKey } from '../../lib/scrollKey';
 
 /** Navegación (D-41). */
 const NAV: { to: string; label: string; also?: string[] }[] = [
@@ -164,7 +165,7 @@ export function PublicLayout() {
         </div>
       </footer>
       <PlayerBar />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </div>
   );
 }

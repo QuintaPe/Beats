@@ -40,7 +40,7 @@ test.describe('compra', () => {
     // Stripe confirma el pago por webhook firmado; la página de vuelta lo detecta.
     await confirmPayment(orderId);
     await page.goto(`/compra/completada?pedido=${orderId}`);
-    await expect(page.getByText('¡Gracias por tu compra!')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Ya es tuyo' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Carrito vacío' })).toBeVisible();
 
     // Biblioteca: archivos de la licencia (MP3 + WAV) y contrato.
@@ -74,10 +74,12 @@ test.describe('compra', () => {
     // Desde el menú: la tienda agrupa por tipo y enlaza a la ficha.
     await page.goto('/');
     await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Productos' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Productos' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'El arsenal del estudio' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Drumkits' })).toBeVisible();
-    await page.getByRole('link', { name: 'Drumkit E2E' }).click();
+    await page.getByRole('link', { name: 'Drumkit E2E', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Drumkit E2E' })).toBeVisible();
+    // Las condiciones van plegadas en un desplegable.
+    await page.getByText('Condiciones de uso').click();
     await expect(page.getByText('Prohibida la reventa de los sonidos.')).toBeVisible();
 
     await page.getByRole('button', { name: 'Añadir al carrito' }).click();
@@ -102,7 +104,7 @@ test.describe('compra', () => {
     // Stripe confirma el pago por webhook firmado.
     await confirmPayment(orderId);
     await page.goto(`/compra/completada?pedido=${orderId}`);
-    await expect(page.getByText('¡Gracias por tu compra!')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Ya es tuyo' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Carrito vacío' })).toBeVisible();
 
     await page.getByRole('link', { name: 'Ir a mis descargas' }).click();

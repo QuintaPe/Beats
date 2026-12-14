@@ -472,3 +472,7 @@ redirige `/media`; conexiones a la API y al almacenamiento (`VITE_UPLOAD_ORIGINS
   cambian de ruta usan View Transitions (fundido con un leve desplazamiento hacia arriba), activadas en un solo sitio
   (`lib/viewTransitions.ts`, llamado desde `app/router.tsx`). Cabecera, barra lateral del panel, reproductor y avisos
   se quedan quietos; los filtros (solo cambian `?…`) no animan; con «reducir movimiento», nada.
+- **Scroll al abrir una página** (`lib/scrollKey.ts`, en los dos layouts): React Router guarda la posición de cada página
+  con la clave de su entrada del historial, pero a toda página abierta con una carga completa le da la misma clave
+  («default»). Si se escribía otra dirección en la misma pestaña, la página nueva se abría a la altura de la anterior.
+  Ahora, en ese caso, la clave es la ruta.

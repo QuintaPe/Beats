@@ -9,6 +9,7 @@ import { usePlayer } from '../../features/player/PlayerProvider';
 import { useSiteName } from '../../features/site/useSiteSettings';
 import { Seo } from '../../lib/seo';
 import s from './AdminLayout.module.css';
+import { scrollKey } from '../../lib/scrollKey';
 
 const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/admin', label: 'Resumen', icon: 'chart', end: true },
@@ -70,7 +71,7 @@ export function AdminLayout() {
         </div>
       </main>
       <PlayerBar />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </div>
   );
 }

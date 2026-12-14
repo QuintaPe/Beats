@@ -36,6 +36,12 @@ const shot = async (page: Page, name: string, opts: { full?: boolean; clip?: { x
   console.log('📸', name);
 };
 
+/** Desplaza la página hasta un apartado, dejando sitio para la cabecera fija. */
+const scrollTo = async (page: Page, target: string | RegExp, offset = 96) => {
+  const el = typeof target === 'string' && target.startsWith('#') ? page.locator(target) : page.getByRole('heading', { name: target }).first();
+  await el.evaluate((n, off) => window.scrollTo({ top: n.getBoundingClientRect().top + window.scrollY - off, behavior: 'instant' }), offset);
+};
+
 type Item = { kind: 'beat' | 'product'; beatId: string | null; licenseId: string | null; productId: string | null; title: string;
   licenseName: string; terms: string; fileTypes: string; isExclusive: number; priceCents: number };
 
@@ -121,23 +127,21 @@ const desk = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, loc
 let grantId = '';
 {
   const ctx = await browser.newContext(desk);
+  await ctx.addInitScript(() => sessionStorage.removeItem('react-router-scroll-positions')); // cada captura empieza arriba
   const page = await ctx.newPage();
   await page.goto(WEB);
   await shot(page, '01-inicio');
-  await page.mouse.move(700, 500);
-  await page.mouse.wheel(0, 820);
+  await scrollTo(page, 'Beats destacados');
   await shot(page, '01b-inicio-destacados');
-  await page.mouse.wheel(0, 820);
+  await scrollTo(page, 'Productos digitales', 140);
   await shot(page, '01c-inicio-beats');
   await page.goto(`${WEB}/servicios-online`);
   await shot(page, '40-servicios-online');
-  await page.mouse.move(700, 500);
-  await page.mouse.wheel(0, 760);
+  await scrollTo(page, 'Plantilla vocal personalizada para FL Studio', 120);
   await shot(page, '40b-servicios-online-lista');
   await page.goto(`${WEB}/estudio`);
   await shot(page, '41-estudio');
-  await page.mouse.move(700, 500);
-  await page.mouse.wheel(0, 700);
+  await scrollTo(page, 'Express', 120);
   await shot(page, '41b-estudio-paquetes');
   await page.goto(`${WEB}/productos`);
   await shot(page, '42-productos');
@@ -153,8 +157,7 @@ let grantId = '';
   await shot(page, '02b-catalogo-filtros');
   await page.goto(`${WEB}/beats/golden-hour`);
   await shot(page, '03-ficha');
-  await page.mouse.move(700, 500);
-  await page.mouse.wheel(0, 700);
+  await scrollTo(page, '#licencias');
   await shot(page, '04-ficha-licencias');
   await page.getByText('Condiciones completas').first().click();
   await page.waitForTimeout(300);
@@ -187,8 +190,7 @@ let grantId = '';
   await page.goto(`${WEB}/beats/neon-drift`);
   await page.getByRole('button', { name: 'Añadir al carrito' }).nth(1).click();
   await page.waitForTimeout(300);
-  await page.mouse.move(700, 500);
-  await page.mouse.wheel(0, 700);
+  await scrollTo(page, '#licencias');
   await shot(page, '10b-anadido');
   await page.goto(`${WEB}/productos/drumkit-mpr-vol-1`);
   await page.getByRole('button', { name: 'Añadir al carrito' }).first().click();
@@ -213,13 +215,13 @@ let grantId = '';
   await shot(page, '12-cuenta-licencias');
   await page.getByText('Condiciones de uso').first().click().catch(() => undefined);
   await page.waitForTimeout(300);
+  await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); window.scrollTo(0, 0); });
   await shot(page, '12b-cuenta-producto', { full: true });
   await page.goto(`${WEB}/cuenta?tab=pedidos`);
   await shot(page, '13-cuenta-pedidos');
   await page.goto(`${WEB}/cuenta?tab=perfil`);
   await shot(page, '14-cuenta-perfil');
-  await page.mouse.move(700, 500);
-  await page.mouse.wheel(0, 700);
+  await scrollTo(page, 'Contraseña', 120);
   await shot(page, '14b-cuenta-contrasena');
   await page.goto(`${WEB}/beats/ritual`);
   await shot(page, '15-vendido-exclusiva');
@@ -238,6 +240,7 @@ let grantId = '';
 // ── Móvil ──
 {
   const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'es-ES' });
+  await ctx.addInitScript(() => sessionStorage.removeItem('react-router-scroll-positions')); // cada captura empieza arriba
   const page = await ctx.newPage();
   await page.goto(WEB);
   await shot(page, '16-movil-inicio');
@@ -257,6 +260,7 @@ let grantId = '';
   await sleep(3000);
   await db.execute("UPDATE email_log SET status = 'sent', attempts = 1, last_error = NULL, next_attempt_at = NULL, sent_at = created_at");
   const ctx = await browser.newContext(desk);
+  await ctx.addInitScript(() => sessionStorage.removeItem('react-router-scroll-positions')); // cada captura empieza arriba
   const page = await ctx.newPage();
   await page.goto(`${WEB}/entrar`);
   await page.getByLabel(/Correo/).fill('admin@ejemplo.com');
@@ -276,8 +280,7 @@ let grantId = '';
   const gh = String((await one("SELECT id FROM beats WHERE slug = 'golden-hour'")).id);
   await page.goto(`${WEB}/admin/beats/${gh}`);
   await shot(page, '23-panel-beat-editor');
-  await page.mouse.move(700, 500);
-  await page.mouse.wheel(0, 820);
+  await scrollTo(page, 'Licencias y precios', 32);
   await shot(page, '23b-panel-beat-editor');
   const ritual = String((await one("SELECT id FROM beats WHERE slug = 'ritual'")).id);
   await page.goto(`${WEB}/admin/beats/${ritual}`);
@@ -326,8 +329,7 @@ let grantId = '';
   await shot(page, '32-panel-correos');
   await page.goto(`${WEB}/admin/ajustes`);
   await shot(page, '33-panel-ajustes');
-  await page.mouse.move(700, 500);
-  await page.mouse.wheel(0, 700);
+  await scrollTo(page, 'Redes sociales', 32);
   await shot(page, '33b-panel-ajustes');
   await ctx.close();
 }
