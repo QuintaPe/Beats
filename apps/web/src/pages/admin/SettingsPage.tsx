@@ -2,13 +2,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { UPLOAD_RULES, siteSettingsSchema, type SiteSettings } from '@beats/shared';
 import { Button } from '../../components/Button';
 import { ErrorState, LoadingState } from '../../components/Feedback';
-import { Field, FormError, Input, Textarea } from '../../components/Form';
+import { Field, FormError, Input } from '../../components/Form';
 import { useToast } from '../../components/Toast';
 import a from '../../features/admin/admin.module.css';
 import { adminKeys, useAdminSettings } from '../../features/admin/api';
 import { FileSlot } from '../../features/admin/FileSlot';
 import { api } from '../../lib/api';
-import { useForm } from '../../lib/useForm';
+import { useSettingsForm } from '../../features/admin/useSettingsForm';
 
 const SOCIALS: { key: keyof SiteSettings; label: string }[] = [
   { key: 'instagramUrl', label: 'Instagram' },
@@ -19,50 +19,15 @@ const SOCIALS: { key: keyof SiteSettings; label: string }[] = [
 ];
 
 function SettingsForm({ initial }: { initial: SiteSettings }) {
-  const qc = useQueryClient();
-  const toast = useToast();
-  const form = useForm(siteSettingsSchema, initial, async (data) => {
-    const res = await api.put<{ settings: SiteSettings }>('/admin/settings', data);
-    qc.setQueryData(['site-settings'], res.settings);
-    void qc.invalidateQueries({ queryKey: adminKeys.settings });
-    toast('Ajustes guardados');
-  });
-  const { values, errors } = form;
-  const text = (key: keyof SiteSettings) => ({
-    value: values[key] ?? '',
-    onChange: (e: { target: { value: string } }) => form.setValue(key, e.target.value),
-  });
+  const { form, text } = useSettingsForm(siteSettingsSchema, initial, { saved: 'Ajustes guardados' });
+  const { errors } = form;
 
   return (
     <form onSubmit={form.handleSubmit} noValidate className={a.panel}>
       <h2 className={a.panelTitle}>Textos de la web</h2>
       <FormError>{form.formError}</FormError>
-      <Field label="Nombre artístico" error={errors.producerName} hint="Aparece en la cabecera, el título de las páginas y los correos.">
+      <Field label="Nombre artístico" error={errors.producerName} hint="Aparece en la cabecera, el título de las páginas, los correos y las imágenes para redes.">
         <Input {...text('producerName')} />
-      </Field>
-      <Field
-        label="Descripción de la portada"
-        error={errors.heroTagline}
-        hint="La ven los buscadores y las redes sociales al compartir la web. Vacía: se usa una descripción de los servicios."
-        optional
-      >
-        <Textarea rows={2} {...text('heroTagline')} />
-      </Field>
-      <Field
-        label="Título de «Sobre nosotros»"
-        error={errors.aboutTitle}
-        hint="Ahora mismo no se muestra: la página usa su titular propio («Aquí no se hacen demos…»)."
-        optional
-      >
-        <Input {...text('aboutTitle')} />
-      </Field>
-      <Field
-        label="Texto de «Sobre nosotros»"
-        error={errors.aboutBody}
-        hint="Solo se muestra el primer párrafo, como entrada bajo el titular; la historia, las cifras y las reglas de la página son fijas por ahora. También se usa como descripción para buscadores."
-        optional
-      >
-        <Textarea rows={10} {...text('aboutBody')} />
       </Field>
       <h2 className={`${a.panelTitle} ${a.subsection}`}>Redes sociales</h2>
       <div className={a.formGrid}>

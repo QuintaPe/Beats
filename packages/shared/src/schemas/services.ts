@@ -23,7 +23,6 @@ export const serviceInputSchema = z.strictObject({
 });
 export type ServiceInput = z.infer<typeof serviceInputSchema>;
 export const serviceUpdateSchema = serviceInputSchema.partial();
-export type ServiceUpdate = z.infer<typeof serviceUpdateSchema>;
 
 /** Nuevo orden de los servicios de una categoría: todos sus ids, en el orden deseado. */
 export const serviceOrderSchema = z.strictObject({
@@ -33,7 +32,6 @@ export const serviceOrderSchema = z.strictObject({
     .max(200)
     .refine((a) => new Set(a).size === a.length, 'Servicio repetido'),
 });
-export type ServiceOrderInput = z.infer<typeof serviceOrderSchema>;
 
 export const servicesQuerySchema = z.object({ category: z.enum(SERVICE_CATEGORIES).optional() });
 

@@ -1,16 +1,6 @@
-import { formatKey, type KeyMode, type KeyRoot } from '@beats/shared';
+import { formatKey, formatMoney, type KeyMode, type KeyRoot } from '@beats/shared';
 
-const moneyFormatters = new Map<string, Intl.NumberFormat>();
-
-export function formatMoney(cents: number, currency = 'eur'): string {
-  const cur = currency.toUpperCase();
-  let f = moneyFormatters.get(cur);
-  if (!f) {
-    f = new Intl.NumberFormat('es-ES', { style: 'currency', currency: cur });
-    moneyFormatters.set(cur, f);
-  }
-  return f.format(cents / 100);
-}
+export { formatMoney };
 
 /**
  * Importe escrito por una persona → céntimos. Acepta "29,99", "29.99", "1.299", "1.299,50" y "1299".

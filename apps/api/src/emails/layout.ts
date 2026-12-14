@@ -121,10 +121,6 @@ export const chip = (label: string, url: string) =>
     label,
   )}</a>`;
 
-export function formatMoney(cents: number, currency: string): string {
-  return new Intl.NumberFormat('es-ES', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
-}
-
 export function layout(brand: Brand, opts: { preheader: string; body: string }): string {
   const app = brand.appUrl.replace(/\/+$/, '');
   const nav = [

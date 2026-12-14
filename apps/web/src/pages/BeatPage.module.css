@@ -91,13 +91,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Demo de un producto (ProductPage, que comparte estos estilos): botón y rótulo. */
-.playRow {
-  display: flex;
-  align-items: center;
-  gap: var(--s-4);
-}
-
 /* Datos técnicos: cifra grande y su nombre debajo, en una fila. */
 .specs {
   display: flex;

@@ -20,13 +20,11 @@ export const genreInputSchema = z.strictObject({
   slug: slugSchema.optional(),
   sortOrder: z.number().int().min(0).max(10_000).default(0),
 });
-export type GenreInput = z.infer<typeof genreInputSchema>;
 
 export const tagInputSchema = z.strictObject({
   name: lineText(1, 40, 'El nombre'),
   slug: slugSchema.optional(),
 });
-export type TagInput = z.infer<typeof tagInputSchema>;
 
 // ── Licencias ──────────────────────────────────────────────────────
 const optionalLimit = z.number().int().min(1).max(1_000_000_000).nullable().default(null);
@@ -51,7 +49,6 @@ export const licenseInputSchema = z.strictObject({
 });
 export type LicenseInput = z.infer<typeof licenseInputSchema>;
 export const licenseUpdateSchema = licenseInputSchema.partial();
-export type LicenseUpdate = z.infer<typeof licenseUpdateSchema>;
 
 // ── Beats ──────────────────────────────────────────────────────────
 const beatFields = {
@@ -135,7 +132,6 @@ export const uploadRequestSchema = z
       });
     }
   });
-export type UploadRequestInput = z.infer<typeof uploadRequestSchema>;
 
 // ── Mensajes, usuarios, correos ────────────────────────────────────
 export const adminMessagesQuerySchema = paginationSchema.extend({
@@ -158,9 +154,6 @@ const optionalUrl = z.union([z.literal(''), z.url({ protocol: /^https$/, message
 
 export const siteSettingsSchema = z.strictObject({
   producerName: lineText(1, 80, 'El nombre del productor').default(DEFAULT_SITE_NAME),
-  heroTagline: multilineText(0, 200, 'La descripción').default(''), // descripción de la portada para buscadores (Fase 10)
-  aboutTitle: lineText(0, 120, 'El título').default(''),
-  aboutBody: multilineText(0, 20_000, 'El texto').default(''),
   instagramUrl: optionalUrl,
   youtubeUrl: optionalUrl,
   spotifyUrl: optionalUrl,

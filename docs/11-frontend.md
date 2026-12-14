@@ -137,8 +137,10 @@ separados (estado y acciones / tiempo actual) para que el avance del tiempo no v
 - **Productos** (`/admin/productos`): listado con búsqueda, estado, precio y ventas; «Textos de la página» (intro,
   texto de drumkits y de plantillas, información importante). El editor (`/admin/productos/nuevo` y `/:id`) reúne la
   información (con el mismo formato de texto que los servicios), las tres ranuras de archivo con `FileSlot` (portada,
-  demo MP3 opcional y ZIP) y la publicación con lo que falta. Los formularios que editan solo algunos ajustes parten
-  de `settingsSubset` (el esquema de esos campos es estricto).
+  demo MP3 opcional y ZIP) y la publicación con lo que falta. Los formularios de ajustes (Ajustes y los textos de
+  Servicios y Productos) usan `useSettingsForm`, que parte de `settingsSubset` (el esquema de esos campos es
+  estricto). El panel «Publicación» del beat y del producto es el mismo componente (`PublicationPanel`), y los
+  buscadores de los listados comparten `useListSearch`.
 - **Mensajes:** abrir uno sin leer lo marca como leído; "Responder" abre el cliente de correo (`mailto:`). Filtro por
   servicio; el servicio consultado aparece como etiqueta y, en el detalle, junto al contacto alternativo
   («Instagram o teléfono»). Si el servicio se borró, se conserva su nombre.
@@ -151,17 +153,15 @@ CSS Modules + tokens (ADR-0004). Identidad de MPR Beats (ADR-0015): lenguaje de 
 lugar de tarjetas flotantes, radios de 2–4 px, rótulos de sección tipo canal y cifras tabulares) sobre negro con matiz
 verde, con un único acento, el **verde de la marca** (`--c-accent`), que funciona como un LED: reproducción, selección,
 foco, disponible y la acción principal. El rojo REC queda para errores y el estudio presencial. **Archivo** (variable,
-condensada en titulares y rótulos) para la interfaz e **IBM Plex Mono** solo para datos (BPM, tonalidad, tiempos,
-precios). Fuentes autoalojadas con `@fontsource` (sin peticiones a terceros). Diseño responsive desde 360 px: en
+condensada en titulares y rótulos) para toda la interfaz; IBM Plex Mono la dejó con el rediseño (ADR-0015) y su
+paquete se quitó en la limpieza del 2026-12-14 (solo queda en el contrato PDF, en la API). Fuentes autoalojadas con `@fontsource` (sin peticiones a terceros). Diseño responsive desde 360 px: en
 móvil los filtros del catálogo se pliegan y la navegación pasa a un menú.
 
 Piezas base del rediseño (fase a):
-- **Tokens** (`styles/tokens.css`): `--c-inset` para displays y campos, `--c-accent-dim` (decorativo), `--c-rec`,
+- **Tokens** (`styles/tokens.css`): `--c-inset` para displays y campos, `--c-accent-dim` (decorativo),
   `--font-display` y `--stretch-display` / `--stretch-heading` / `--stretch-label` para los anchos de Archivo.
-- **Utilidades globales**: `.label` (rótulo mono), `.mono` y `.tnum` (cifras tabulares), `.led` / `.led-on` /
-  `.led-rec` (indicadores).
-- **Componentes**: botones rectos en mayúsculas condensadas; `Badge` con LED cuadrado; `PageHeader` con titular
-  condensado en mayúsculas; `Section` con rótulo de canal opcional (`index="CH 01"`, oculto a lectores de pantalla) y
+- **Utilidades globales**: `.label`, `.mono` y `.tnum` (cifras tabulares), `.led` / `.led-on` (indicadores).
+- **Componentes**: botones rectos en mayúsculas condensadas; `Badge` con LED cuadrado; `Section` con rótulo de canal opcional (`index="CH 01"`, oculto a lectores de pantalla) y
   línea hasta el enlace.
 
 Reproductor, catálogo y ficha (fase b):
@@ -342,8 +342,8 @@ redirige `/media`; conexiones a la API y al almacenamiento (`VITE_UPLOAD_ORIGINS
   portadas de beats ni «Qué hacemos»). Titular enorme en dos golpes («Aquí no se hacen demos. / Se hacen temas.», el
   segundo en verde), cifras grandes, «Cómo llegamos hasta aquí» por años (año enorme en contorno, «Hoy» relleno en verde), una frase a todo el ancho, «Nuestras
   reglas» (01–03 en contorno verde) y el bloque de contacto. Los textos están en `features/about/story.ts` y **son
-  provisionales e inventados** (fechas, cifras e historia): hay que cambiarlos por los reales antes de publicar. Si
-  Ajustes tiene texto «Sobre nosotros», su primer párrafo sustituye a la entradilla. La fila de 4 portadas de la
+  provisionales e inventados** (fechas, cifras e historia): hay que cambiarlos por los reales antes de publicar. La
+  entradilla es también la descripción para buscadores (D-61: ya no se edita en Ajustes). La fila de 4 portadas de la
   portada pasó a `features/catalog/useBeatShelf`.
 - **Catálogo** (`pages/CatalogPage`): cabecera propia con titular de flyer («Beats / listos para grabar», la segunda
   parte en verde), cuántos estilos hay, enlace a encargar un beat a medida y el botón «Reproducir todo» (suena la
@@ -470,9 +470,9 @@ redirige `/media`; conexiones a la API y al almacenamiento (`VITE_UPLOAD_ORIGINS
 - **Panel · Correos enviados** (`pages/admin/EmailsPage`): bajo el asunto (en negrita) sale el nombre legible de la
   plantilla («Confirmación de pedido», «Entrega de licencias»…) en lugar del identificador en mono. Los nombres viven en
   `features/admin/emailLabels.ts`, compartido con el detalle de una venta (que antes tenía su propia lista, incompleta).
-- **Panel · Ajustes** (`pages/admin/SettingsPage`): las ayudas de «Sobre nosotros» dicen la verdad tras el rediseño
-  (el título no se muestra porque la página tiene titular propio; del texto solo se usa el primer párrafo como entrada
-  y para buscadores). «Redes sociales» queda separada por una línea (`.subsection`) en vez de un simple margen.
+- **Panel · Ajustes** (`pages/admin/SettingsPage`): solo el nombre artístico, las redes sociales y el voice tag. La
+  descripción de la portada y el título y texto de «Sobre nosotros» se quitaron (D-61): la web usa textos fijos.
+  «Redes sociales» queda separada por una línea (`.subsection`) en vez de un simple margen.
 - **Transiciones entre páginas** ([ADR-0017](adr/0017-transiciones-entre-paginas.md)): todas las navegaciones que
   cambian de ruta usan View Transitions (fundido con un leve desplazamiento hacia arriba), activadas en un solo sitio
   (`lib/viewTransitions.ts`, llamado desde `app/router.tsx`). Cabecera, barra lateral del panel, reproductor y avisos

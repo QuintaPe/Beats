@@ -30,7 +30,8 @@ export interface AudioProcessor {
   analyze(path: string): Promise<AudioAnalysis>;
 }
 
-function run(bin: string, args: string[], collectStdout = false): Promise<Buffer> {
+/** Ejecuta ffmpeg (o ffprobe); con `collectStdout`, devuelve su salida. Falla con el final de stderr. */
+export function runFfmpeg(bin: string, args: string[], collectStdout = false): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const child = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
     const out: Buffer[] = [];
@@ -60,7 +61,7 @@ export function createAudioProcessor(ffmpegPath: string): AudioProcessor {
           `aloop=loop=-1:size=${interval * SAMPLE_RATE},asetpts=N/SR/TB[t]`,
         `[m][t]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[out]`,
       ].join(';');
-      await run(ffmpegPath, [
+      await runFfmpeg(ffmpegPath, [
         '-hide_banner', '-loglevel', 'error', '-y',
         '-i', o.sourcePath,
         '-i', o.tagPath,
@@ -73,7 +74,7 @@ export function createAudioProcessor(ffmpegPath: string): AudioProcessor {
     },
 
     async analyze(path) {
-      const pcm = await run(
+      const pcm = await runFfmpeg(
         ffmpegPath,
         ['-hide_banner', '-loglevel', 'error', '-i', path, '-ac', '1', '-ar', String(ANALYSIS_RATE), '-f', 's16le', '-'],
         true,

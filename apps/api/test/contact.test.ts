@@ -111,10 +111,11 @@ describe('cola de correo', () => {
 
 describe('ajustes del sitio', () => {
   it('el admin edita los textos y son públicos; URLs no https se rechazan', async () => {
-    const res = await admin.put('/api/v1/admin/settings', { producerName: 'DJ Prueba', aboutBody: 'Productor desde 2010.' });
+    const res = await admin.put('/api/v1/admin/settings', { producerName: 'DJ Prueba' });
     expect(res.body.settings.producerName).toBe('DJ Prueba');
     const pub = await client(t.app).get('/api/v1/site/settings');
-    expect(pub.body.settings).toMatchObject({ producerName: 'DJ Prueba', aboutBody: 'Productor desde 2010.', instagramUrl: '' });
+    expect(pub.body.settings).toMatchObject({ producerName: 'DJ Prueba', instagramUrl: '' });
+    expect(pub.body.settings).not.toHaveProperty('aboutBody');
     expect((await admin.put('/api/v1/admin/settings', { instagramUrl: 'javascript:alert(1)' })).status).toBe(400);
     expect((await admin.put('/api/v1/admin/settings', { instagramUrl: 'https://instagram.com/dj' })).status).toBe(200);
   });

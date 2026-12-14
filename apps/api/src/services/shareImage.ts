@@ -82,20 +82,30 @@ function cover(input: ShareImageInput, size: number) {
   );
 }
 
-export function shareImageTree(input: ShareImageInput): Node {
-  const { width: W, height: H } = SHARE_IMAGE;
-  const layout = titleLayout(input.title);
-  const full = { position: 'absolute', left: 0, top: 0, width: W, height: H };
+const FULL = { position: 'absolute', left: 0, top: 0, width: SHARE_IMAGE.width, height: SHARE_IMAGE.height };
+
+/** Lienzo 1200×630: el fondo (portadas difuminadas o, sin ellas, un degradado oscuro), un velo para el contraste y el contenido. */
+function canvas(background: Picture | null | undefined, veil: number, ...content: Node[]): Node {
   return el(
     'div',
-    { width: W, height: H, position: 'relative', background: C.bg, color: C.text, fontFamily: 'Semi' },
-    input.background
-      ? picture(input.background, { ...full, objectFit: 'cover' })
-      : el('div', { ...full, backgroundImage: 'radial-gradient(circle at 50% 35%, #1d241d 0%, #0a0c0a 70%)' }),
-    el('div', { ...full, background: 'rgba(10,12,10,0.62)' }),
+    { ...FULL, position: 'relative', background: C.bg, color: C.text, fontFamily: 'Semi' },
+    background
+      ? picture(background, { ...FULL, objectFit: 'cover' })
+      : el('div', { ...FULL, backgroundImage: 'radial-gradient(circle at 50% 38%, #1d241d 0%, #0a0c0a 70%)' }),
+    el('div', { ...FULL, background: `rgba(10,12,10,${veil})` }),
+    ...content,
+  );
+}
+
+export function shareImageTree(input: ShareImageInput): Node {
+  const { width: W } = SHARE_IMAGE;
+  const layout = titleLayout(input.title);
+  return canvas(
+    input.background,
+    0.62,
     el(
       'div',
-      { ...full, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, paddingTop: 40 },
+      { ...FULL, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, paddingTop: 40 },
       cover(input, layout.cover),
       el(
         'div',
@@ -144,20 +154,14 @@ export interface SiteImageInput {
 export const SITE_IMAGE_COVERS = 5;
 
 export function siteImageTree(input: SiteImageInput): Node {
-  const { width: W, height: H } = SHARE_IMAGE;
-  const full = { position: 'absolute', left: 0, top: 0, width: W, height: H };
   const covers = input.covers.slice(0, SITE_IMAGE_COVERS);
   const size = 162;
-  return el(
-    'div',
-    { width: W, height: H, position: 'relative', background: C.bg, color: C.text, fontFamily: 'Semi' },
-    input.background
-      ? picture(input.background, { ...full, objectFit: 'cover' })
-      : el('div', { ...full, backgroundImage: 'radial-gradient(circle at 50% 40%, #1d241d 0%, #0a0c0a 70%)' }),
-    el('div', { ...full, background: 'rgba(10,12,10,0.66)' }),
+  return canvas(
+    input.background,
+    0.66,
     el(
       'div',
-      { ...full, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30 },
+      { ...FULL, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30 },
       el('div', { fontFamily: 'Display', fontSize: covers.length ? 96 : 130, lineHeight: 0.9, textTransform: 'uppercase' }, input.siteName),
       covers.length > 0
         ? el(

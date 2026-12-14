@@ -15,6 +15,7 @@ import {
   type HeadTag,
   type RouteMeta,
 } from '../lib/routeMeta';
+import { ABOUT_LEAD } from '../features/about/story';
 
 /**
  * Metadatos de una URL para el HTML inicial (ADR-0012). Lo ejecuta la middleware de Vercel para que buscadores
@@ -30,7 +31,7 @@ const STATIC: Record<string, (s: SiteSettings) => RouteMeta> = {
   '/': homeMeta,
   '/beats': catalogMeta,
   '/licencias': licensesMeta,
-  '/sobre-nosotros': aboutMeta,
+  '/sobre-nosotros': () => aboutMeta(ABOUT_LEAD),
   '/contacto': contactMeta,
 };
 

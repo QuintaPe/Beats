@@ -1,22 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
 import { BEAT_STATUSES, PRODUCT_TYPE_LABELS, siteSettingsSchema, type BeatStatus, type SiteSettings } from '@beats/shared';
 import { Button, ButtonLink } from '../../components/Button';
 import { EmptyState, ErrorState, LoadingState } from '../../components/Feedback';
 import { Field, FormError, Input, Select, Textarea } from '../../components/Form';
 import { Pagination } from '../../components/Pagination';
-import { useToast } from '../../components/Toast';
 import a from '../../features/admin/admin.module.css';
+import { useAdminProducts, useAdminSettings } from '../../features/admin/api';
 import { RICH_TEXT_HINT } from '../../features/admin/richTextHint';
-import { settingsSubset } from '../../features/admin/settingsSubset';
-import { adminKeys, useAdminProducts, useAdminSettings } from '../../features/admin/api';
 import { BEAT_STATUS_LABEL, BeatStatusBadge } from '../../features/admin/StatusBadge';
-import { useListParams } from '../../features/admin/useListParams';
-import { api } from '../../lib/api';
+import { useListParams, useListSearch } from '../../features/admin/useListParams';
+import { useSettingsForm } from '../../features/admin/useSettingsForm';
 import { formatDate, formatMoney } from '../../lib/format';
-import { useForm } from '../../lib/useForm';
 
 /** Textos de la página /productos (se guardan en los ajustes del sitio, solo estos campos). */
 const textsSchema = siteSettingsSchema.pick({
@@ -27,20 +22,8 @@ const textsSchema = siteSettingsSchema.pick({
 });
 
 function ProductsTextsForm({ initial, onDone }: { initial: SiteSettings; onDone: () => void }) {
-  const qc = useQueryClient();
-  const toast = useToast();
-  const form = useForm(textsSchema, settingsSubset(textsSchema, initial), async (data) => {
-    const res = await api.put<{ settings: SiteSettings }>('/admin/settings', data);
-    qc.setQueryData(['site-settings'], res.settings);
-    void qc.invalidateQueries({ queryKey: adminKeys.settings });
-    toast('Textos guardados');
-    onDone();
-  });
-  const { values, errors } = form;
-  const text = (key: keyof z.input<typeof textsSchema>) => ({
-    value: values[key] ?? '',
-    onChange: (e: { target: { value: string } }) => form.setValue(key, e.target.value),
-  });
+  const { form, text } = useSettingsForm(textsSchema, initial, { saved: 'Textos guardados', onDone });
+  const { errors } = form;
   return (
     <form onSubmit={form.handleSubmit} noValidate className={a.panel}>
       <div className={a.panelHead}>
@@ -77,18 +60,10 @@ function ProductsTextsForm({ initial, onDone }: { initial: SiteSettings; onDone:
 /** /admin/productos (Fase 9): listado de productos digitales y textos de la página pública. */
 export default function ProductsAdminPage() {
   const { page, filters, set } = useListParams(['q', 'status'] as const);
-  const [search, setSearch] = useState(filters.q ?? '');
+  const [search, setSearch] = useListSearch(filters.q, set);
   const [editingTexts, setEditingTexts] = useState(false);
   const settings = useAdminSettings();
   const { data, isPending, isError, error, refetch } = useAdminProducts({ page, q: filters.q, status: filters.status });
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      if ((filters.q ?? '') !== search.trim()) set({ q: search.trim() });
-    }, 300);
-    return () => clearTimeout(t);
-    // Solo debe reaccionar al texto escrito.
-  }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>

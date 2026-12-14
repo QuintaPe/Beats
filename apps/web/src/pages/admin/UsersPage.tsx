@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { USER_ROLES } from '@beats/shared';
 import { Button } from '../../components/Button';
@@ -11,14 +11,14 @@ import { useToast } from '../../components/Toast';
 import { useAdminUsers, type AdminUser } from '../../features/admin/api';
 import { useSession } from '../../features/auth/session';
 import { api, errorMessage } from '../../lib/api';
-import { useListParams } from '../../features/admin/useListParams';
+import { useListParams, useListSearch } from '../../features/admin/useListParams';
 import { formatDate, formatMoney } from '../../lib/format';
 
 const ROLE_LABEL: Record<string, string> = { customer: 'Clientes', admin: 'Administradores' };
 
 export default function UsersPage() {
   const { page, filters, set } = useListParams(['q', 'role'] as const);
-  const [search, setSearch] = useState(filters.q ?? '');
+  const [search, setSearch] = useListSearch(filters.q, set);
   const { data, isPending, isError, error, refetch } = useAdminUsers({ page, q: filters.q, role: filters.role });
   const me = useSession().data;
   const qc = useQueryClient();
@@ -58,13 +58,6 @@ export default function UsersPage() {
       setPending(null);
     }
   };
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      if ((filters.q ?? '') !== search.trim()) set({ q: search.trim() });
-    }, 300);
-    return () => clearTimeout(t);
-  }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>

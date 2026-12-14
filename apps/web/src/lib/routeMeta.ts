@@ -22,17 +22,14 @@ export interface RouteMeta {
 /** Tamaño de las imágenes para compartir que genera la API (ADR-0016). */
 export const SHARE_IMAGE_SIZE = [1200, 630] as const;
 
-type Brand = Pick<SiteSettings, 'producerName' | 'heroTagline' | 'aboutBody'>;
 
 const fullTitle = (title: string, siteName?: string) => (siteName && title !== siteName ? `${title} · ${siteName}` : title);
 
-/** Portada (Fase 10). El «eslogan» de Ajustes es su descripción para buscadores y redes. */
-export const homeMeta = (s: Pick<SiteSettings, 'producerName' | 'heroTagline'>): RouteMeta => ({
+/** Portada (Fase 10). */
+export const homeMeta = (s: Pick<SiteSettings, 'producerName'>): RouteMeta => ({
   title: 'Servicios musicales y producción', // + « · <marca>» al componer el título
   path: '/',
-  description:
-    s.heroTagline ||
-    `Grabación, mezcla, mastering y producción en Palma de Mallorca y online. Drumkits, plantillas vocales y beats de ${s.producerName}.`,
+  description: `Grabación, mezcla, mastering y producción en Palma de Mallorca y online. Drumkits, plantillas vocales y beats de ${s.producerName}.`,
 });
 
 export const catalogMeta = (): RouteMeta => ({
@@ -47,10 +44,11 @@ export const licensesMeta = (): RouteMeta => ({
   description: 'Compara las licencias disponibles: archivos incluidos, límites de uso y condiciones completas.',
 });
 
-export const aboutMeta = (s: Brand): RouteMeta => ({
+/** La descripción es la entradilla fija de la página (`features/about/story.ts`). */
+export const aboutMeta = (lead: string): RouteMeta => ({
   title: 'Sobre nosotros',
   path: '/sobre-nosotros',
-  description: s.aboutBody.slice(0, 155) || `Conoce a ${s.producerName}.`,
+  description: lead.slice(0, 155),
 });
 
 export const contactMeta = (): RouteMeta => ({
@@ -74,8 +72,6 @@ const SERVICE_PAGE: Record<ServiceCategory, { title: string; intro: 'servicesOnl
     fallback: 'Sesiones de grabación con mezcla y mastering incluidos. Consulta los paquetes y reserva tu sesión.',
   },
 };
-
-export const servicePageTitle = (c: ServiceCategory) => SERVICE_PAGE[c].title;
 
 /**
  * Páginas de servicios. JSON-LD: lista de `Service` con su oferta cuando hay precio fijo («Consultar» no lleva

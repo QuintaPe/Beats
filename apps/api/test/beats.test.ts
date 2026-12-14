@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AssetKind } from '@beats/shared';
-import { createUser, hasFfmpeg, imageSize, setupTestApp, synthAudio, type TestApp } from './helpers.js';
+import { createUser, hasFfmpeg, imageSize, setupTestApp, synthAudio, synthImage, type TestApp } from './helpers.js';
 
 let t: TestApp;
 let admin: Awaited<ReturnType<typeof createUser>>['client'];
@@ -117,7 +117,7 @@ describe.skipIf(!hasFfmpeg)('flujo completo: subir, generar preview, publicar y 
     beatId = beat.id;
     slug = beat.slug;
 
-    const cover = await upload('cover', Buffer.from('fake-png-bytes'), 'image/png', 'cover.png');
+    const cover = await upload('cover', await synthImage(), 'image/png', 'cover.png');
     const wav = await upload('audio', await synthAudio('wav', 45), 'audio/wav', 'master.wav');
     const mp3 = await upload('audio', await synthAudio('mp3', 45), 'audio/mpeg', 'master.mp3');
     const stems = await upload('stems', Buffer.from('PK-fake-zip'), 'application/zip', 'stems.zip');
@@ -189,8 +189,7 @@ describe.skipIf(!hasFfmpeg)('flujo completo: subir, generar preview, publicar y 
     const img = res.body as Buffer;
     expect(imageSize(img)).toEqual([1200, 630]);
     if (hasFfmpeg) expect(img.length).toBeLessThan(300 * 1024);
-    // Las URL antiguas en .png siguen respondiendo.
-    expect((await request(t.app).get(path.replace('.jpg?', '.png?'))).status).toBe(200);
+    expect((await request(t.app).get(path.replace('.jpg?', '.png?'))).status).toBe(404);
 
     // Al editar el beat cambia la versión de la URL (los rastreadores piden la nueva).
     await admin.patch(`/api/v1/admin/beats/${beatId}`).send({ description: 'Nueva descripción' });
@@ -198,7 +197,7 @@ describe.skipIf(!hasFfmpeg)('flujo completo: subir, generar preview, publicar y 
     expect(again.body.beat.shareImageUrl).not.toBe(shareUrl);
 
     expect((await request(t.app).get('/api/v1/og/beats/no-existe.jpg')).status).toBe(404);
-    expect((await request(t.app).get('/api/v1/og/beats/..%2Fetc.png')).status).toBe(404);
+    expect((await request(t.app).get('/api/v1/og/beats/..%2Fetc.jpg')).status).toBe(404);
   });
 
   it('genera la imagen general de la web con las portadas de los últimos beats', async () => {
@@ -209,7 +208,7 @@ describe.skipIf(!hasFfmpeg)('flujo completo: subir, generar preview, publicar y 
     expect(res.headers['content-type']).toBe('image/jpeg');
     expect(imageSize(res.body as Buffer)).toEqual([1200, 630]);
     expect((res.body as Buffer).length).toBeLessThan(300 * 1024);
-    expect((await request(t.app).get('/api/v1/og/site.gif')).status).toBe(404);
+    expect((await request(t.app).get('/api/v1/og/site.png')).status).toBe(404);
 
     // Al editar uno de los últimos beats cambia la versión de la URL.
     await admin.patch(`/api/v1/admin/beats/${beatId}`).send({ description: 'Otra descripción' });

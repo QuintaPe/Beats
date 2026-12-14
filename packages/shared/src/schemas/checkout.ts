@@ -10,7 +10,6 @@ const beatCartItem = z.strictObject({ kind: z.literal('beat').default('beat'), b
 const productCartItem = z.strictObject({ kind: z.literal('product'), productId: idSchema });
 export const cartItemSchema = z.union([beatCartItem, productCartItem]);
 export type CartItem = z.infer<typeof cartItemSchema>;
-export type CartItemInput = z.input<typeof cartItemSchema>;
 
 const cartItems = z
   .array(cartItemSchema)
@@ -29,7 +28,6 @@ const cartItems = z
   }, 'Cada producto solo puede añadirse una vez');
 
 export const checkoutQuoteSchema = z.strictObject({ items: cartItems });
-export type CheckoutQuoteInput = z.infer<typeof checkoutQuoteSchema>;
 
 /** `idempotencyKey`: lo genera el navegador por intento de pago; repetir la petición no crea otro pedido. */
 export const checkoutSessionSchema = z.strictObject({ items: cartItems, idempotencyKey: z.uuid() });

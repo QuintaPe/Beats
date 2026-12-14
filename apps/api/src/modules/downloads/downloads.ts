@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-import { FILE_TYPE_LABELS, FILE_TYPES, idSchema, UPLOAD_RULES, type DownloadFileKind, type FileType } from '@beats/shared';
+import { FILE_TYPE_LABELS, FILE_TYPES, formatMoney, idSchema, UPLOAD_RULES, type DownloadFileKind, type FileType } from '@beats/shared';
 import { z } from 'zod';
 import type { AppContext } from '../../context.js';
 import { bool, first, type Executor } from '../../db/client.js';
@@ -168,7 +168,7 @@ async function sendFile(ctx: AppContext, req: Request, res: Response, grant: Gra
 async function sendLicensePdf(ctx: AppContext, res: Response, g: GrantRow) {
   const settings = await settingsRepository.getPublic(ctx.db);
   const producer = settings.producerName;
-  const money = new Intl.NumberFormat('es-ES', { style: 'currency', currency: g.currency.toUpperCase() }).format(g.unit_price_cents / 100);
+  const money = formatMoney(g.unit_price_cents, g.currency);
   const date = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(g.granted_at));
   const types = (g.file_types.split(',') as FileType[]).map((t) => FILE_TYPE_LABELS[t]).join(', ');
 

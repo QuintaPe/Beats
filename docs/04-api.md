@@ -68,14 +68,14 @@ Enlaces que generan los correos (rutas que debe implementar el frontend): `/veri
 | ✅ | POST | `/catalog/beats/:id/play` | Cuenta una reproducción (1 por IP, beat y 10 min; el exceso se ignora con 204) |
 | ✅ | GET | `/catalog/genres` · `/catalog/tags` · `/catalog/keys` | Valores de filtro con beats publicados (con `beatCount`) |
 | ✅ | GET | `/licenses` | Licencias activas con condiciones (página comparativa). `fileTypes` en orden MP3 · WAV · Stems |
-| ✅ | GET | `/site/settings` | Nombre del sitio («MPR Beats» por defecto), descripción de la portada (`heroTagline`), "Sobre nosotros", redes y textos de servicios y productos. Fuera de `settings`, `shareImageUrl`: la imagen general para redes (ADR-0016) |
+| ✅ | GET | `/site/settings` | Nombre del sitio («MPR Beats» por defecto), redes y textos de servicios y productos. Fuera de `settings`, `shareImageUrl`: la imagen general para redes (ADR-0016) |
 | ✅ | GET | `/services` | Servicios activos (`?category=online\|studio`), ordenados por categoría y `sortOrder`. `Cache-Control: no-cache` |
 | ✅ | GET | `/services/:slug` | Ficha de un servicio activo (404 si no existe o está oculto) |
 | ✅ | GET | `/products` | Productos publicados (`?type=drumkit\|vocal_template\|other`) → `ProductDTO[]` (portada y demo públicas; del archivo solo el tamaño). `Cache-Control: no-cache` |
 | ✅ | GET | `/products/:slug` | Ficha de un producto publicado (404 si no existe, es borrador o está archivado) |
 | ✅ | POST | `/contact` | `{name, email, subject, message, serviceId?, replyContact?, website?}` (`website` = honeypot oculto) → 202. Un `serviceId` que ya no existe no impide el envío: se guarda sin servicio |
 | ✅ | GET | `/sitemap.xml` | Fuera de `/api/v1`. Páginas públicas, beats y productos publicados (`APP_URL` como base). Caché 1 h. ADR-0009 |
-| ✅ | GET | `/og/beats/:slug.jpg` · `/og/products/:slug.jpg` (y `.png`, URL antiguas) | Imagen para compartir en redes (JPEG 1200×630, < 300 KB para WhatsApp) de un beat o producto publicado: portada centrada sobre su color difuminado, título, datos y precio. Sin sesión; caché 1 día (`?v=` cambia al editar). Límite 120 / 5 min / IP. La ficha (`BeatDetail`, `ProductDTO`) trae su URL absoluta en `shareImageUrl`. `/og/site.jpg`: imagen general de la web (marca, portadas de los 5 últimos beats y lema) para las páginas sin imagen propia. ADR-0016
+| ✅ | GET | `/og/beats/:slug.jpg` · `/og/products/:slug.jpg` | Imagen para compartir en redes (JPEG 1200×630, < 300 KB para WhatsApp) de un beat o producto publicado: portada centrada sobre su color difuminado, título, datos y precio. Sin sesión; caché 1 día (`?v=` cambia al editar). Límite 120 / 5 min / IP. La ficha (`BeatDetail`, `ProductDTO`) trae su URL absoluta en `shareImageUrl`. `/og/site.jpg`: imagen general de la web (marca, portadas de los 5 últimos beats y lema) para las páginas sin imagen propia. ADR-0016
 
 **Caché HTTP de las lecturas públicas:** listados del catálogo `max-age` 15–30 s (con `stale-while-revalidate`);
 ajustes del sitio, licencias, géneros, etiquetas y tonalidades `no-cache` (el navegador revalida con ETag y recibe

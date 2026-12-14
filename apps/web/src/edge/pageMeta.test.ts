@@ -6,8 +6,6 @@ const SITE = 'https://beats.example';
 const SITE_IMAGE = 'https://api.example/api/v1/og/site.jpg?v=abc';
 const settings = {
   producerName: 'Nova "Beats"',
-  heroTagline: 'Beats <oscuros>',
-  aboutBody: 'Productor de Madrid.',
   servicesOnlineIntro: 'Trabajamos a distancia.\n\nSegundo párrafo.',
   servicesStudioIntro: '',
   productsIntro: 'Drumkits y plantillas para productores.\n\nMás texto.',
@@ -18,11 +16,11 @@ const services = [
 ];
 const product = {
   id: 'p1', type: 'drumkit', slug: 'kit-trap', title: 'Kit Trap', summary: '120 sonidos de trap.', priceCents: 1999, currency: 'eur',
-  coverUrl: 'https://cdn.example/k.webp', shareImageUrl: 'https://api.example/api/v1/og/products/kit-trap.png?v=abc',
+  coverUrl: 'https://cdn.example/k.webp', shareImageUrl: 'https://api.example/api/v1/og/products/kit-trap.jpg?v=abc',
 };
 const beat = {
   slug: 'noche', title: 'Noche', bpm: 140, keyRoot: 'A', keyMode: 'minor', description: null, genre: { name: 'Trap' },
-  coverUrl: 'https://cdn.example/c.webp', shareImageUrl: 'https://api.example/api/v1/og/beats/noche.png?v=abc',
+  coverUrl: 'https://cdn.example/c.webp', shareImageUrl: 'https://api.example/api/v1/og/beats/noche.jpg?v=abc',
   currency: 'eur', availability: 'available',
   licenses: [{ priceCents: 2999 }, { priceCents: 49900 }],
 } as unknown as BeatDetail;
@@ -61,7 +59,7 @@ describe('metadatos en el edge', () => {
     expect(status).toBe(200);
     expect(h).toContain('<title data-head="edge">Noche · 140 BPM · Nova &quot;Beats&quot;</title>');
     // La imagen para redes es la que genera la API (1200×630), no la portada cuadrada.
-    expect(h).toContain('property="og:image" content="https://api.example/api/v1/og/beats/noche.png?v=abc"');
+    expect(h).toContain('property="og:image" content="https://api.example/api/v1/og/beats/noche.jpg?v=abc"');
     expect(h).toContain('property="og:image:width" content="1200"');
     expect(h).toContain('property="og:image:height" content="630"');
     expect(h).toContain('property="og:image:alt" content="Noche · 140 BPM"');
@@ -99,7 +97,7 @@ describe('metadatos en el edge', () => {
     const { status, html: h } = await html('/productos/kit-trap');
     expect(status).toBe(200);
     expect(h).toContain('rel="canonical" href="https://beats.example/productos/kit-trap"');
-    expect(h).toContain('property="og:image" content="https://api.example/api/v1/og/products/kit-trap.png?v=abc"');
+    expect(h).toContain('property="og:image" content="https://api.example/api/v1/og/products/kit-trap.jpg?v=abc"');
     const ld = JSON.parse(/ld\+json">(.*?)<\/script>/.exec(h)![1]!);
     expect(ld).toMatchObject({
       '@type': 'Product',
@@ -111,12 +109,11 @@ describe('metadatos en el edge', () => {
     expect(missing.html).toContain('noindex');
   });
 
-  it('portada: título de los servicios con la marca y descripción de Ajustes o, si falta, la de los servicios', async () => {
+  it('portada: título de los servicios con la marca y descripción de los servicios; «Sobre nosotros», su entradilla', async () => {
     const { html: h } = await html('/');
     expect(h).toContain('<title data-head="edge">Servicios musicales y producción · Nova &quot;Beats&quot;</title>');
-    expect(h).toContain('name="description" content="Beats &lt;oscuros&gt;"');
-    const empty = await html('/', api({ '/api/v1/site/settings': { status: 200, body: { settings: { ...settings, heroTagline: '' } } } }));
-    expect(empty.html).toContain('Grabación, mezcla, mastering y producción en Palma de Mallorca y online.');
+    expect(h).toContain('Grabación, mezcla, mastering y producción en Palma de Mallorca y online.');
+    expect((await html('/sobre-nosotros')).html).toContain('name="description" content="Beats, grabación, mezcla y master');
   });
 
   it('páginas sin imagen propia: la imagen general de la web; las fichas conservan la suya y las privadas no llevan', async () => {
@@ -126,7 +123,7 @@ describe('metadatos en el edge', () => {
       expect(h, path).toContain('name="twitter:card" content="summary_large_image"');
       expect(h, path).toContain('property="og:image:width" content="1200"');
     }
-    expect((await html('/beats/noche')).html).toContain('og/beats/noche.png');
+    expect((await html('/beats/noche')).html).toContain('og/beats/noche.jpg');
     expect((await html('/beats/noche')).html).not.toContain('og/site.jpg');
     expect((await html('/cuenta')).html).not.toContain('og:image');
     expect((await html('/no-existe')).html).not.toContain('og:image');
@@ -136,8 +133,9 @@ describe('metadatos en el edge', () => {
   });
 
   it('escapa los textos del productor', async () => {
-    const { html: h } = await html('/');
-    expect(h).toContain('content="Beats &lt;oscuros&gt;"');
+    const evil = { ...settings, producerName: 'Beats <oscuros>' };
+    const { html: h } = await html('/', api({ '/api/v1/site/settings': { status: 200, body: { settings: evil } } }));
+    expect(h).toContain('beats de Beats &lt;oscuros&gt;.');
     expect(h).not.toContain('<oscuros>');
   });
 

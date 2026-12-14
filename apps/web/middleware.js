@@ -72,11 +72,11 @@ new Intl.DateTimeFormat("es-ES", {
 /** Tamaño de las imágenes para compartir que genera la API (ADR-0016). */
 var SHARE_IMAGE_SIZE = [1200, 630];
 var fullTitle = (title, siteName) => siteName && title !== siteName ? `${title} · ${siteName}` : title;
-/** Portada (Fase 10). El «eslogan» de Ajustes es su descripción para buscadores y redes. */
+/** Portada (Fase 10). */
 var homeMeta = (s) => ({
 	title: "Servicios musicales y producción",
 	path: "/",
-	description: s.heroTagline || `Grabación, mezcla, mastering y producción en Palma de Mallorca y online. Drumkits, plantillas vocales y beats de ${s.producerName}.`
+	description: `Grabación, mezcla, mastering y producción en Palma de Mallorca y online. Drumkits, plantillas vocales y beats de ${s.producerName}.`
 });
 var catalogMeta = () => ({
 	title: "Catálogo de beats",
@@ -88,10 +88,11 @@ var licensesMeta = () => ({
 	path: "/licencias",
 	description: "Compara las licencias disponibles: archivos incluidos, límites de uso y condiciones completas."
 });
-var aboutMeta = (s) => ({
+/** La descripción es la entradilla fija de la página (`features/about/story.ts`). */
+var aboutMeta = (lead) => ({
 	title: "Sobre nosotros",
 	path: "/sobre-nosotros",
-	description: s.aboutBody.slice(0, 155) || `Conoce a ${s.producerName}.`
+	description: lead.slice(0, 155)
 });
 var contactMeta = () => ({
 	title: "Contacto",
@@ -356,6 +357,8 @@ function headTags(meta, siteName, siteUrl) {
 	});
 	return tags;
 }
+// src/features/about/story.ts
+var ABOUT_LEAD = "Beats, grabación, mezcla y master con un solo nivel: el de los temas que suenan. Si llegas a MPR es porque quieres que lo tuyo reviente, y para eso estamos.";
 // src/edge/pageMeta.ts
 /** Rutas privadas o de flujo: nunca se indexan. */
 var PRIVATE = [
@@ -373,7 +376,7 @@ var STATIC = {
 	"/": homeMeta,
 	"/beats": catalogMeta,
 	"/licencias": licensesMeta,
-	"/sobre-nosotros": aboutMeta,
+	"/sobre-nosotros": () => aboutMeta(ABOUT_LEAD),
 	"/contacto": contactMeta
 };
 var notFound = () => ({
@@ -384,11 +387,17 @@ async function resolvePage(pathname, fetchJson, siteUrl) {
 	const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 	const settingsRes = await fetchJson("/api/v1/site/settings");
 	if (settingsRes.status !== 200) throw new Error(`settings ${settingsRes.status}`);
-	const settings = settingsRes.body.settings;
+	const { settings, shareImageUrl } = settingsRes.body;
 	const siteName = settings.producerName;
+	const withSiteImage = (meta) => meta.image || meta.noindex || !shareImageUrl ? meta : {
+		...meta,
+		image: shareImageUrl,
+		imageSize: SHARE_IMAGE_SIZE,
+		imageAlt: `${siteName} · ${homeMeta(settings).title}`
+	};
 	const done = (meta, status = 200) => ({
 		status,
-		tags: headTags(meta, siteName, siteUrl)
+		tags: headTags(withSiteImage(meta), siteName, siteUrl)
 	});
 	const staticMeta = STATIC[path];
 	if (staticMeta) return done(staticMeta(settings));

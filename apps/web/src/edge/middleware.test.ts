@@ -4,7 +4,7 @@ import middleware from './middleware';
 import { securityHeaders } from './securityHeaders';
 
 const INDEX = '<html><head>\n<title data-head="static">Beats</title>\n</head><body></body></html>';
-const settings = { producerName: 'Nova', heroTagline: '', aboutBody: '' };
+const settings = { producerName: 'Nova' };
 
 function stubFetch(api: 'ok' | 'down') {
   vi.stubGlobal('fetch', vi.fn(async (input: string | URL) => {

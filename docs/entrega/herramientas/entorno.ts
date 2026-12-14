@@ -47,8 +47,6 @@ const asset = async (bucket: string, key: string, kind: string, mime: string, na
 const set = (key: string, value: unknown) => exec('INSERT INTO site_settings (key, value) VALUES (?, ?)', [key, JSON.stringify(value)]);
 
 await set('producerName', 'MPR Beats');
-await set('aboutTitle', 'Sobre nosotros');
-await set('aboutBody', 'Aquí va la presentación del estudio: trayectoria, estilo y artistas con los que ha trabajado. Este texto se edita desde Panel → Ajustes.');
 await set('instagramUrl', 'https://instagram.com/');
 await set('youtubeUrl', 'https://youtube.com/');
 await set('voiceTagAssetId', await asset('private', 'voice_tag/tag.wav', 'voice_tag', 'audio/wav', 'voice-tag.wav', 72000));

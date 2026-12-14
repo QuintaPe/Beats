@@ -122,13 +122,7 @@ export default function HomePage() {
 
   return (
     <>
-      <Seo
-        {...homeMeta({
-          producerName: name,
-          heroTagline: settings?.heroTagline ?? '',
-        })}
-        siteName={name}
-      />
+      <Seo {...homeMeta({ producerName: name })} siteName={name} />
 
       <section className={s.hero} aria-labelledby="portada-titulo">
         {heroCover && <img className={s.heroBackdrop} src={heroCover} alt="" aria-hidden="true" decoding="async" />}

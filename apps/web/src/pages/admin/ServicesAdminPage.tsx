@@ -21,7 +21,7 @@ import { RichText } from '../../components/RichText';
 import { useToast } from '../../components/Toast';
 import a from '../../features/admin/admin.module.css';
 import { RICH_TEXT_HINT } from '../../features/admin/richTextHint';
-import { settingsSubset } from '../../features/admin/settingsSubset';
+import { useSettingsForm } from '../../features/admin/useSettingsForm';
 import { adminKeys, useAdminServices, useAdminSettings } from '../../features/admin/api';
 import { api, errorMessage } from '../../lib/api';
 import { centsToInput, formatServicePrice, parseMoneyInput } from '../../lib/format';
@@ -154,20 +154,8 @@ const textsSchema = siteSettingsSchema.pick({
 });
 
 function ServicesTextsForm({ initial, onDone }: { initial: SiteSettings; onDone: () => void }) {
-  const qc = useQueryClient();
-  const toast = useToast();
-  const form = useForm(textsSchema, settingsSubset(textsSchema, initial), async (data) => {
-    const res = await api.put<{ settings: SiteSettings }>('/admin/settings', data);
-    qc.setQueryData(['site-settings'], res.settings);
-    void qc.invalidateQueries({ queryKey: adminKeys.settings });
-    toast('Textos guardados');
-    onDone();
-  });
-  const { values, errors } = form;
-  const text = (key: keyof z.input<typeof textsSchema>) => ({
-    value: values[key] ?? '',
-    onChange: (e: { target: { value: string } }) => form.setValue(key, e.target.value),
-  });
+  const { form, text } = useSettingsForm(textsSchema, initial, { saved: 'Textos guardados', onDone });
+  const { errors } = form;
   return (
     <form onSubmit={form.handleSubmit} noValidate className={a.panel}>
       <div className={a.panelHead}>

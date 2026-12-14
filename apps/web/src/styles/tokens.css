@@ -30,27 +30,21 @@
   --c-accent-soft: rgb(51 214 58 / 0.1);
   --c-accent-line: rgb(51 214 58 / 0.4);
   --c-accent-dim: #1f7a2a; /* solo decorativo: onda sin reproducir, LED en reposo */
-  --c-accent-glow: 0 0 8px rgb(51 214 58 / 0.55);
 
-  /* Color: estados. «Correcto» es el mismo LED verde; REC (rojo) queda para el estudio presencial y los errores. */
+  /* Color: estados. «Correcto» es el mismo verde de la marca; el rojo, para los errores. */
   --c-success: var(--c-accent);
-  --c-success-soft: var(--c-accent-soft);
   --c-danger: #f0604c;
   --c-danger-soft: rgb(240 96 76 / 0.1);
   --c-danger-line: rgb(240 96 76 / 0.4);
-  --c-rec: var(--c-danger);
   --c-info: #9db7e8;
   --c-info-soft: rgb(157 183 232 / 0.1);
 
-  /* Tipografía: Archivo (ancho variable) para todo el texto; condensada para rótulos y titulares. IBM Plex Mono solo
-     para datos (BPM, tiempos, precios, etiquetas técnicas), siempre con cifras tabulares. */
+  /* Tipografía: Archivo (ancho variable) para todo el texto; condensada para rótulos y titulares. */
   --font-sans: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: var(--font-sans);
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --stretch-display: 68%; /* titulares grandes */
   --stretch-heading: 75%; /* títulos de sección y de tarjeta */
   --stretch-label: 85%; /* botones, navegación */
-  --fs-2xs: 0.6875rem;
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
   --fs-base: 1rem;
@@ -62,8 +56,6 @@
   --lh-tight: 0.95;
   --lh-snug: 1.3;
   --lh-body: 1.6;
-  --tracking-label: 0.14em;
-  --tracking-caps: 0.06em;
 
   /* Espaciado (escala de 4px) */
   --s-1: 0.25rem;

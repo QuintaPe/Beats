@@ -6,7 +6,7 @@ import { ServiceCard, ServiceExtra, serviceGridClass, serviceGridWideClass } fro
 import sections from '../features/services/ServiceSections.module.css';
 import { ContactCta, ImportantInfo } from '../features/services/ServiceSections';
 import { useSiteSettings } from '../features/site/useSiteSettings';
-import { servicePageTitle, servicesMeta } from '../lib/routeMeta';
+import { servicesMeta } from '../lib/routeMeta';
 import { Seo, SITE_URL } from '../lib/seo';
 import hs from './ServicesPage.module.css';
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import { FILE_TYPE_LABELS, FILE_TYPES, UPLOAD_RULES, type AdminBeat, type FileType, type PreviewGenerateInput } from '@beats/shared';
-import { Button, ButtonLink } from '../../components/Button';
+import { Button } from '../../components/Button';
 import { Alert, Badge, ErrorAlert, ErrorState, LoadingState } from '../../components/Feedback';
 import { ConfirmDialog } from '../../components/Dialog';
 import { Checkbox, Field, Input } from '../../components/Form';
@@ -11,6 +11,7 @@ import a from '../../features/admin/admin.module.css';
 import { adminKeys, useAdminBeat, useAdminLicenses } from '../../features/admin/api';
 import { BeatInfoForm } from '../../features/admin/BeatInfoForm';
 import { FileSlot } from '../../features/admin/FileSlot';
+import { PublicationPanel, type PublishTexts } from '../../features/admin/PublicationPanel';
 import { BeatStatusBadge, PreviewStatusBadge } from '../../features/admin/StatusBadge';
 import { AvailabilityBadge } from '../../features/catalog/Availability';
 import { PlayButton } from '../../features/player/PlayButton';
@@ -315,9 +316,7 @@ function AvailabilityPanel({ beat }: { beat: AdminBeat }) {
   );
 }
 
-type Action = 'publish' | 'unpublish' | 'archive' | 'delete';
-
-const ACTIONS: Record<Action, { title: string; body: string; confirm: string; tone: 'primary' | 'danger' }> = {
+const TEXTS: PublishTexts = {
   publish: { title: 'Publicar beat', body: 'Aparecerá en el catálogo y podrá comprarse.', confirm: 'Publicar', tone: 'primary' },
   unpublish: {
     title: 'Retirar del catálogo',
@@ -342,117 +341,42 @@ const ACTIONS: Record<Action, { title: string; body: string; confirm: string; to
 function StatusPanel({ beat, problems }: { beat: AdminBeat; problems: string[] }) {
   const apply = useBeatUpdater(beat.id);
   const qc = useQueryClient();
-  const toast = useToast();
   const navigate = useNavigate();
-  const [pending, setPending] = useState<Action | null>(null);
-  const [running, setRunning] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-
-  const run = async () => {
-    if (!pending) return;
-    setRunning(true);
-    setError(null);
-    try {
-      if (pending === 'delete') {
-        await api.delete(`/admin/beats/${beat.id}`);
-        qc.removeQueries({ queryKey: adminKeys.beat(beat.id) });
-        void qc.invalidateQueries({ queryKey: ['admin'] });
-        toast('Beat eliminado');
-        navigate('/admin/beats', { replace: true });
-        return;
-      }
-      apply((await api.post<{ beat: AdminBeat }>(`/admin/beats/${beat.id}/${pending}`)).beat);
-      toast(pending === 'publish' ? 'Beat publicado' : pending === 'archive' ? 'Beat archivado' : 'Beat pasado a borrador');
-      setPending(null);
-    } catch (err) {
-      setError(err);
-      setPending(null);
-    } finally {
-      setRunning(false);
-    }
-  };
-
+  const enabled = beat.licenses.filter((l) => l.isEnabled);
   return (
-    <section className={a.panel} aria-labelledby="status-title">
-      <div className={a.panelHead}>
-        <h2 id="status-title" className={a.panelTitle}>
-          Publicación
-        </h2>
-        <BeatStatusBadge status={beat.status} />
-      </div>
-      {beat.status !== 'published' && problems.length > 0 && (
-        <Alert tone="info">
-          <div style={{ display: 'grid', gap: 'var(--s-2)' }}>
-            <strong>Para publicar falta:</strong>
-            <ul style={{ paddingLeft: 'var(--s-5)' }}>
-              {problems.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
+    <PublicationPanel
+      noun="Beat"
+      item={beat}
+      publicPath={`/beats/${beat.slug}`}
+      problems={problems}
+      texts={TEXTS}
+      figures={
+        <>
+          <div>
+            <dt>Escuchas</dt>
+            <dd className="tnum">{beat.playCount}</dd>
           </div>
-        </Alert>
-      )}
-      <ErrorAlert error={error} />
-      <dl className={a.figures}>
-        <div>
-          <dt>Escuchas</dt>
-          <dd className="tnum">{beat.playCount}</dd>
-        </div>
-        <div>
-          <dt>Ventas</dt>
-          <dd className="tnum">{beat.salesCount}</dd>
-        </div>
-        <div>
-          <dt>Desde</dt>
-          <dd className="tnum">
-            {beat.licenses.filter((l) => l.isEnabled).length
-              ? formatMoney(Math.min(...beat.licenses.filter((l) => l.isEnabled).map((l) => l.priceCents)))
-              : '—'}
-          </dd>
-        </div>
-      </dl>
-      <div className={a.actions}>
-        {beat.status !== 'published' && (
-          <Button variant="primary" onClick={() => setPending('publish')} disabled={problems.length > 0}>
-            Publicar
-          </Button>
-        )}
-        {beat.status === 'published' && (
-          <>
-            <ButtonLink to={`/beats/${beat.slug}`} variant="secondary" icon="external" target="_blank">
-              Ver en la web
-            </ButtonLink>
-            <Button onClick={() => setPending('unpublish')}>Pasar a borrador</Button>
-          </>
-        )}
-        {beat.status !== 'archived' && (
-          <Button variant="ghost" onClick={() => setPending('archive')}>
-            Archivar
-          </Button>
-        )}
-      </div>
-      {beat.salesCount === 0 && (
-        <div className={a.danger}>
-          <span className={a.muted}>Solo mientras no se haya vendido.</span>
-          <Button variant="danger" size="sm" icon="trash" onClick={() => setPending('delete')}>
-            Eliminar
-          </Button>
-        </div>
-      )}
-      {pending && (
-        <ConfirmDialog
-          open
-          title={ACTIONS[pending].title}
-          confirmLabel={ACTIONS[pending].confirm}
-          tone={ACTIONS[pending].tone}
-          loading={running}
-          onConfirm={() => void run()}
-          onCancel={() => setPending(null)}
-        >
-          «{beat.title}». {ACTIONS[pending].body}
-        </ConfirmDialog>
-      )}
-    </section>
+          <div>
+            <dt>Ventas</dt>
+            <dd className="tnum">{beat.salesCount}</dd>
+          </div>
+          <div>
+            <dt>Desde</dt>
+            <dd className="tnum">{enabled.length ? formatMoney(Math.min(...enabled.map((l) => l.priceCents))) : '—'}</dd>
+          </div>
+        </>
+      }
+      onAction={async (action) => {
+        if (action === 'delete') {
+          await api.delete(`/admin/beats/${beat.id}`);
+          qc.removeQueries({ queryKey: adminKeys.beat(beat.id) });
+          void qc.invalidateQueries({ queryKey: ['admin'] });
+          navigate('/admin/beats', { replace: true });
+          return;
+        }
+        apply((await api.post<{ beat: AdminBeat }>(`/admin/beats/${beat.id}/${action}`)).beat);
+      }}
+    />
   );
 }
 

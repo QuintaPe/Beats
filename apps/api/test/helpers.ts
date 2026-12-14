@@ -245,6 +245,16 @@ export async function synthAudio(format: 'wav' | 'mp3', seconds: number, freq = 
   return buf;
 }
 
+/** PNG de prueba (degradado de colores), para portadas que ffmpeg tenga que procesar de verdad. */
+export async function synthImage(width = 320, height = 320): Promise<Buffer> {
+  const dir = await mkdtemp(join(tmpdir(), 'beats-synth-'));
+  const out = join(dir, 'cover.png');
+  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', `testsrc2=size=${width}x${height}`, '-frames:v', '1', out]);
+  const buf = await readFile(out);
+  await rm(dir, { recursive: true, force: true });
+  return buf;
+}
+
 export const extractToken = (text: string, param = 'token') => {
   const m = text.match(new RegExp(`[?&]${param}=([A-Za-z0-9_\\-%]+)`));
   if (!m?.[1]) throw new Error('Token no encontrado en el correo');

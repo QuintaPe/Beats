@@ -10,17 +10,16 @@ import s from './AboutPage.module.css';
 /**
  * `/sobre-nosotros`, con actitud: titular enorme en dos golpes, cinta de estilos, cifras, la historia por años, una
  * frase a todo el ancho y «Nuestras reglas»; cierra con el bloque de contacto. Los textos viven en
- * `features/about/story.ts` (provisionales); si Ajustes tiene texto «Sobre nosotros», su primer párrafo es la entradilla.
+ * `features/about/story.ts` (provisionales).
  */
 export default function AboutPage() {
   const { data: settings } = useSiteSettings();
   const name = settings?.producerName ?? DEFAULT_SITE_NAME;
-  const customLead = (settings?.aboutBody ?? '').split(/\n{2,}/)[0]?.trim();
   const [first, second] = ABOUT_HEADLINE;
 
   return (
     <>
-      <Seo {...aboutMeta({ producerName: name, heroTagline: '', aboutBody: settings?.aboutBody || ABOUT_LEAD })} siteName={name} />
+      <Seo {...aboutMeta(ABOUT_LEAD)} siteName={name} />
 
       <section className={s.hero} aria-labelledby="sobre-titulo">
         <div className="container">
@@ -29,7 +28,7 @@ export default function AboutPage() {
             <span>{first}</span> <span className={s.titleHit}>{second}</span>
           </h1>
           <div className={s.heroFoot}>
-            <p className={s.lead}>{customLead || ABOUT_LEAD}</p>
+            <p className={s.lead}>{ABOUT_LEAD}</p>
             <div className={s.actions}>
               <ButtonLink to="/contacto" variant="primary" size="lg" iconRight="arrowRight">
                 Vamos a por tu tema

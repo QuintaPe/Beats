@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { BEAT_STATUSES, type BeatStatus } from '@beats/shared';
 import { ButtonLink } from '../../components/Button';
@@ -9,21 +8,13 @@ import { AvailabilityBadge } from '../../features/catalog/Availability';
 import a from '../../features/admin/admin.module.css';
 import { useAdminBeats } from '../../features/admin/api';
 import { BEAT_STATUS_LABEL, BeatStatusBadge, PreviewStatusBadge } from '../../features/admin/StatusBadge';
-import { useListParams } from '../../features/admin/useListParams';
+import { useListParams, useListSearch } from '../../features/admin/useListParams';
 import { formatDate, formatKeyLabel } from '../../lib/format';
 
 export default function BeatsListPage() {
   const { page, filters, set } = useListParams(['q', 'status'] as const);
-  const [search, setSearch] = useState(filters.q ?? '');
+  const [search, setSearch] = useListSearch(filters.q, set);
   const { data, isPending, isError, error, refetch } = useAdminBeats({ page, q: filters.q, status: filters.status });
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      if ((filters.q ?? '') !== search.trim()) set({ q: search.trim() });
-    }, 300);
-    return () => clearTimeout(t);
-    // Solo debe reaccionar al texto escrito.
-  }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>

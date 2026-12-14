@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { passwordSchema, PASSWORD_MIN_LENGTH } from '@beats/shared';
 import { Button, ButtonLink } from '../../components/Button';
 import { Alert } from '../../components/Feedback';
-import { Field, FormError, Input, PasswordInput } from '../../components/Form';
+import { Field, FormError, PasswordInput } from '../../components/Form';
 import { useSetSession } from '../../features/auth/session';
 import { api } from '../../lib/api';
 import { Seo } from '../../lib/seo';

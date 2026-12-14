@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
@@ -11,15 +10,15 @@ import {
   type ProductInput,
   type ProductType,
 } from '@beats/shared';
-import { Button, ButtonLink } from '../../components/Button';
-import { Alert, ErrorAlert, ErrorState, LoadingState } from '../../components/Feedback';
-import { ConfirmDialog } from '../../components/Dialog';
+import { Button } from '../../components/Button';
+import { ErrorState, LoadingState } from '../../components/Feedback';
 import { Checkbox, Field, FormError, Input, Select, Textarea } from '../../components/Form';
 import { useToast } from '../../components/Toast';
 import a from '../../features/admin/admin.module.css';
 import { adminKeys, useAdminProduct } from '../../features/admin/api';
 import { FileSlot } from '../../features/admin/FileSlot';
 import { RICH_TEXT_HINT } from '../../features/admin/richTextHint';
+import { PublicationPanel, type PublishTexts } from '../../features/admin/PublicationPanel';
 import { BeatStatusBadge } from '../../features/admin/StatusBadge';
 import { api } from '../../lib/api';
 import { centsToInput, formatMoney, parseMoneyInput } from '../../lib/format';
@@ -176,9 +175,7 @@ function MediaPanel({ product }: { product: AdminProduct }) {
   );
 }
 
-type Action = 'publish' | 'unpublish' | 'archive' | 'delete';
-
-const ACTIONS: Record<Action, { title: string; body: string; confirm: string; tone: 'primary' | 'danger' }> = {
+const TEXTS: PublishTexts = {
   publish: { title: 'Publicar producto', body: 'Aparecerá en la página de productos y podrá comprarse.', confirm: 'Publicar', tone: 'primary' },
   unpublish: {
     title: 'Retirar de la venta',
@@ -203,109 +200,38 @@ const ACTIONS: Record<Action, { title: string; body: string; confirm: string; to
 function StatusPanel({ product, problems }: { product: AdminProduct; problems: string[] }) {
   const apply = useProductUpdater();
   const qc = useQueryClient();
-  const toast = useToast();
   const navigate = useNavigate();
-  const [pending, setPending] = useState<Action | null>(null);
-  const [running, setRunning] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-
-  const run = async () => {
-    if (!pending) return;
-    setRunning(true);
-    setError(null);
-    try {
-      if (pending === 'delete') {
-        await api.delete(`/admin/products/${product.id}`);
-        qc.removeQueries({ queryKey: adminKeys.product(product.id) });
-        void qc.invalidateQueries({ queryKey: ['admin'] });
-        void qc.invalidateQueries({ queryKey: ['products'] });
-        toast('Producto eliminado');
-        navigate('/admin/productos', { replace: true });
-        return;
-      }
-      apply(await api.post<Saved>(`/admin/products/${product.id}/${pending}`));
-      toast(pending === 'publish' ? 'Producto publicado' : pending === 'archive' ? 'Producto archivado' : 'Producto pasado a borrador');
-    } catch (err) {
-      setError(err);
-    } finally {
-      setPending(null);
-      setRunning(false);
-    }
-  };
-
   return (
-    <section className={a.panel} aria-labelledby="status-title">
-      <div className={a.panelHead}>
-        <h2 id="status-title" className={a.panelTitle}>
-          Publicación
-        </h2>
-        <BeatStatusBadge status={product.status} />
-      </div>
-      {product.status !== 'published' && problems.length > 0 && (
-        <Alert tone="info">
-          <div style={{ display: 'grid', gap: 'var(--s-2)' }}>
-            <strong>Para publicar falta:</strong>
-            <ul style={{ paddingLeft: 'var(--s-5)' }}>
-              {problems.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
+    <PublicationPanel
+      noun="Producto"
+      item={product}
+      publicPath={`/productos/${product.slug}`}
+      problems={problems}
+      texts={TEXTS}
+      figures={
+        <>
+          <div>
+            <dt>Precio</dt>
+            <dd className="tnum">{product.priceCents > 0 ? formatMoney(product.priceCents) : '—'}</dd>
           </div>
-        </Alert>
-      )}
-      <ErrorAlert error={error} />
-      <dl className={a.figures}>
-        <div>
-          <dt>Precio</dt>
-          <dd className="tnum">{product.priceCents > 0 ? formatMoney(product.priceCents) : '—'}</dd>
-        </div>
-        <div>
-          <dt>Ventas</dt>
-          <dd className="tnum">{product.salesCount}</dd>
-        </div>
-      </dl>
-      <div className={a.actions}>
-        {product.status !== 'published' && (
-          <Button variant="primary" onClick={() => setPending('publish')} disabled={problems.length > 0}>
-            Publicar
-          </Button>
-        )}
-        {product.status === 'published' && (
-          <>
-            <ButtonLink to={`/productos/${product.slug}`} variant="secondary" icon="external" target="_blank">
-              Ver en la web
-            </ButtonLink>
-            <Button onClick={() => setPending('unpublish')}>Pasar a borrador</Button>
-          </>
-        )}
-        {product.status !== 'archived' && (
-          <Button variant="ghost" onClick={() => setPending('archive')}>
-            Archivar
-          </Button>
-        )}
-      </div>
-      {product.salesCount === 0 && (
-        <div className={a.danger}>
-          <span className={a.muted}>Solo mientras no se haya vendido.</span>
-          <Button variant="danger" size="sm" icon="trash" onClick={() => setPending('delete')}>
-            Eliminar
-          </Button>
-        </div>
-      )}
-      {pending && (
-        <ConfirmDialog
-          open
-          title={ACTIONS[pending].title}
-          confirmLabel={ACTIONS[pending].confirm}
-          tone={ACTIONS[pending].tone}
-          loading={running}
-          onConfirm={() => void run()}
-          onCancel={() => setPending(null)}
-        >
-          «{product.title}». {ACTIONS[pending].body}
-        </ConfirmDialog>
-      )}
-    </section>
+          <div>
+            <dt>Ventas</dt>
+            <dd className="tnum">{product.salesCount}</dd>
+          </div>
+        </>
+      }
+      onAction={async (action) => {
+        if (action === 'delete') {
+          await api.delete(`/admin/products/${product.id}`);
+          qc.removeQueries({ queryKey: adminKeys.product(product.id) });
+          void qc.invalidateQueries({ queryKey: ['admin'] });
+          void qc.invalidateQueries({ queryKey: ['products'] });
+          navigate('/admin/productos', { replace: true });
+          return;
+        }
+        apply(await api.post<Saved>(`/admin/products/${product.id}/${action}`));
+      }}
+    />
   );
 }
 

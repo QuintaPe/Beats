@@ -57,14 +57,6 @@
   color: var(--c-text);
 }
 
-.intro {
-  max-width: 68ch;
-  margin-top: calc(-1 * var(--s-4));
-  margin-bottom: var(--s-8);
-  color: var(--c-text-muted);
-  font-size: var(--fs-lg);
-}
-
 .extras {
   display: grid;
   gap: var(--s-3);

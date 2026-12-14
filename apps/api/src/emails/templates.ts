@@ -1,9 +1,9 @@
+import { formatMoney } from '@beats/shared';
 import {
   button,
   chip,
   esc,
   eyebrow,
-  formatMoney,
   h1,
   itemLabel,
   layout,

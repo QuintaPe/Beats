@@ -25,7 +25,6 @@ const productFields = {
 export const productInputSchema = z.strictObject(productFields);
 export type ProductInput = z.infer<typeof productInputSchema>;
 export const productUpdateSchema = productInputSchema.partial();
-export type ProductUpdate = z.infer<typeof productUpdateSchema>;
 
 export const productSlotSchema = z.enum(PRODUCT_ASSET_SLOTS, { message: 'Archivo no válido' });
 

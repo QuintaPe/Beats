@@ -128,10 +128,6 @@
   word-spacing: 0.08em;
 }
 
-.lead {
-  color: var(--c-text-muted);
-}
-
 .checks {
   display: grid;
   gap: var(--s-2);

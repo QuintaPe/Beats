@@ -23,7 +23,7 @@ la derecha, el título salía cortado, y con marca y web en las esquinas, cortad
 son cuadradas. La URL lleva una versión de diseño (`DESIGN_VERSION`) para que las redes pidan la imagen nueva. Sustituye al diseño de «display» (cajas con rótulos en
 mayúsculas monoespaciadas, LED y forma de onda), que chocaba con el rediseño de la web.
 
-- **Rutas:** `GET /api/v1/og/beats/:slug.jpg` y `GET /api/v1/og/products/:slug.jpg` (las URL antiguas en `.png` siguen respondiendo), solo publicados. Sin sesión ni
+- **Rutas:** `GET /api/v1/og/beats/:slug.jpg` y `GET /api/v1/og/products/:slug.jpg` (las URL en `.png` de antes del 2026-12-14 ya no responden), solo publicados. Sin sesión ni
   CSRF (las piden los rastreadores), límite propio de 120 peticiones / 5 min / IP.
 - **Versión en la URL:** la ficha (`BeatDetail`, `ProductDTO`) incluye `shareImageUrl` absoluta con `?v=` derivado de
   `updated_at`. Si se edita el beat, cambia la URL y las redes piden la imagen nueva. La web la usa como `og:image`

@@ -140,7 +140,6 @@ export function PublicLayout() {
           <div className={s.footerGrid}>
             <div>
               <Logo name={name} />
-              {settings?.heroTagline && <p style={{ marginTop: 'var(--s-3)', maxWidth: '40ch' }}>{settings.heroTagline}</p>}
             </div>
             <nav className={s.footerNav} aria-label="Pie de página">
               {FOOTER_NAV.map((n) => (

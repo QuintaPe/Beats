@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ORDER_STATUSES } from '@beats/shared';
 import { Badge, EmptyState, ErrorState, LoadingState } from '../../components/Feedback';
@@ -6,21 +5,14 @@ import { Input, Select } from '../../components/Form';
 import { Pagination } from '../../components/Pagination';
 import a from '../../features/admin/admin.module.css';
 import { useAdminOrders } from '../../features/admin/api';
-import { useListParams } from '../../features/admin/useListParams';
+import { useListParams, useListSearch } from '../../features/admin/useListParams';
 import { ORDER_STATUS_LABEL, OrderStatusBadge } from '../../features/orders/OrderStatusBadge';
 import { formatDateTime, formatMoney } from '../../lib/format';
 
 export default function SalesPage() {
   const { page, filters, set } = useListParams(['q', 'status'] as const);
-  const [search, setSearch] = useState(filters.q ?? '');
+  const [search, setSearch] = useListSearch(filters.q, set);
   const { data, isPending, isError, error, refetch } = useAdminOrders({ page, q: filters.q, status: filters.status });
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      if ((filters.q ?? '') !== search.trim()) set({ q: search.trim() });
-    }, 300);
-    return () => clearTimeout(t);
-  }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>

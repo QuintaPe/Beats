@@ -70,8 +70,6 @@ const envSchema = z
     }
   });
 
-export type Env = z.infer<typeof envSchema>;
-
 export function loadConfig(source: NodeJS.ProcessEnv = process.env) {
   const parsed = envSchema.safeParse(source);
   if (!parsed.success) {

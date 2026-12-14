@@ -3,22 +3,6 @@ import { Link } from 'react-router';
 import { Icon } from './Icon';
 import s from './Page.module.css';
 
-export const pageStyles = s;
-
-/** Cabecera de página. `eyebrow` admite una ruta de navegación (p. ej. «Beats / Licencias» con enlace). */
-export function PageHeader({ eyebrow, title, lead, actions }: { eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; actions?: ReactNode }) {
-  return (
-    <header className={`container ${s.header}`}>
-      {eyebrow && <p className="label">{eyebrow}</p>}
-      <div className={s.headerRow}>
-        <h1 className={s.title}>{title}</h1>
-        {actions}
-      </div>
-      {lead && <p className={s.lead}>{lead}</p>}
-    </header>
-  );
-}
-
 /** Sección con título y, opcionalmente, un enlace «ver todo» a la derecha. */
 export function Section({
   title,
@@ -50,22 +34,5 @@ export function Section({
       )}
       {children}
     </section>
-  );
-}
-
-/** Texto plano multipárrafo (sin HTML): los párrafos se separan con una línea en blanco. */
-export function Prose({ text }: { text: string }) {
-  return (
-    <div className={s.prose}>
-      {text
-        .split(/\n{2,}/)
-        .map((p) => p.trim())
-        .filter(Boolean)
-        .map((p, i) => (
-          <p key={i} style={{ whiteSpace: 'pre-line' }}>
-            {p}
-          </p>
-        ))}
-    </div>
   );
 }

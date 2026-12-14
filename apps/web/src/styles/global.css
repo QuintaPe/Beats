@@ -144,7 +144,7 @@ p {
   color: var(--c-text-muted);
 }
 
-/* Punto de estado (logo, «disponible»). `.led-on` en el verde de la marca; `.led-rec` es el rojo de «grabar». */
+/* Punto de estado (logo, «disponible»). `.led-on` en el verde de la marca. */
 .led {
   display: inline-block;
   flex: none;
@@ -204,12 +204,6 @@ p {
     animation: none;
     transform: scaleY(0.6);
   }
-}
-
-.led-rec {
-  border-radius: 50%;
-  background: var(--c-rec);
-  box-shadow: none;
 }
 
 .skip-link {

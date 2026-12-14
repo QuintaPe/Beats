@@ -1,35 +1,7 @@
-.header {
-  padding-block: var(--s-12) var(--s-8);
-  display: grid;
-  gap: var(--s-4);
-}
-
-.headerRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--s-4);
-}
-
-/* Titular de página: rótulo condensado en mayúsculas. */
-.title {
-  font-size: var(--fs-3xl);
-  font-weight: 900;
-  font-style: italic;
-  font-stretch: var(--stretch-display);
-  text-transform: uppercase;
-  line-height: 0.95;
-}
-
-.lead {
-  max-width: 62ch;
-  color: var(--c-text-muted);
-  font-size: var(--fs-lg);
-}
-
 .section {
   padding-block: var(--s-12);
+  /* Al saltar a una sección (enlace con #id), que no quede bajo la cabecera fija. */
+  scroll-margin-top: calc(var(--header-h) + var(--s-4));
 }
 
 /* Cabecera de sección: título grande y, a la derecha, el enlace «ver todo». */
@@ -61,34 +33,4 @@
 
 .sectionLink:hover {
   color: var(--c-accent);
-}
-
-.prose {
-  max-width: 68ch;
-  display: grid;
-  gap: var(--s-4);
-  color: var(--c-text-muted);
-  font-size: var(--fs-lg);
-}
-
-.prose p:first-child {
-  color: var(--c-text);
-}
-
-.narrow {
-  width: min(100% - 2 * var(--gutter), 460px);
-  margin-inline: auto;
-  padding-block: var(--s-16);
-}
-
-.card {
-  background: var(--c-surface);
-  border: 1px solid var(--c-border-strong);
-  border-radius: var(--r-sm);
-  padding: clamp(var(--s-5), 4vw, var(--s-8));
-}
-
-/* Al saltar a una sección (enlace con #id), que no quede bajo la cabecera fija. */
-.section {
-  scroll-margin-top: calc(var(--header-h) + var(--s-4));
 }
