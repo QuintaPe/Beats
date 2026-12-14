@@ -15,10 +15,12 @@ La **API genera una imagen de 1200×630** por beat y por producto publicado, con
 **Diseño centrado (revisión 2026-12-14, «música, no aparato»):** de fondo, la propia portada muy difuminada y oscurecida
 (cada beat tiene su color); en el centro, la portada con esquinas redondeadas y, debajo, el título en cursiva negra
 condensada (una línea grande o hasta dos más pequeñas, y la portada encoge), los datos en una línea de texto («108 BPM ·
-Cm · Afrobeat»; en productos, tipo y formato) y el precio en una píldora verde («desde 29,99 €»). Marca arriba a la
-izquierda y la web arriba a la derecha, pequeñas. Todo lo importante va en el centro porque cada red recorta a su
-manera: WhatsApp de escritorio corta los lados (con el diseño anterior, portada a la izquierda y texto a la derecha,
-el título salía cortado) y las miniaturas son cuadradas. Sustituye al diseño de «display» (cajas con rótulos en
+Cm · Afrobeat»; en productos, tipo y formato) y el precio en una píldora verde («desde 29,99 €»). La marca, pequeña y
+centrada, arriba; la web no va en la imagen (ya sale en la tarjeta). **Nada va cerca de los bordes** porque cada red
+recorta a su manera: WhatsApp de escritorio quita unos 100 px de cada lado (medido sobre una captura: se ve de x≈102 a
+x≈1090), así que el título tiene un ancho máximo de 900 px; con el diseño anterior, portada a la izquierda y texto a
+la derecha, el título salía cortado, y con marca y web en las esquinas, cortadas de forma desigual. Las miniaturas
+son cuadradas. La URL lleva una versión de diseño (`DESIGN_VERSION`) para que las redes pidan la imagen nueva. Sustituye al diseño de «display» (cajas con rótulos en
 mayúsculas monoespaciadas, LED y forma de onda), que chocaba con el rediseño de la web.
 
 - **Rutas:** `GET /api/v1/og/beats/:slug.jpg` y `GET /api/v1/og/products/:slug.jpg` (las URL antiguas en `.png` siguen respondiendo), solo publicados. Sin sesión ni

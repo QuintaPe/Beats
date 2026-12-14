@@ -24,9 +24,9 @@ const SAFE_KEY = /^[A-Za-z0-9][A-Za-z0-9/_.-]{0,250}$/;
 
 /**
  * Versión del diseño: subirla al cambiar el aspecto de la imagen, para que cambien todas las URL y las redes (que
- * cachean la vista previa de cada URL) pidan la nueva. 2 = diseño centrado (2026-12-14).
+ * cachean la vista previa de cada URL) pidan la nueva. 2 = diseño centrado; 3 = sin nada en los bordes (2026-12-14).
  */
-const DESIGN_VERSION = 2;
+const DESIGN_VERSION = 3;
 
 /** Versión corta para la URL de la imagen: cambia cuando cambia el contenido (fecha de edición del registro) o el diseño. */
 export const shareVersion = (updatedAt: string) =>
@@ -89,7 +89,6 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
     }
   }
 
-  const host = new URL(config.appUrl).host;
   const siteName = async () => (await settingsRepository.getPublic(db)).producerName;
 
   /** PNG de resvg → JPEG con ffmpeg (calidad alta, una fracción del peso). Si falla, se sirve el PNG. */
@@ -146,7 +145,6 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
       const key = formatKey(b.key_root, b.key_mode);
       return {
         siteName: await siteName(),
-        host,
         title: b.title,
         meta: [`${b.bpm} BPM`, ...(key ? [key] : []), ...(b.genre ? [b.genre] : [])],
         price: b.price_from !== null ? `desde ${formatMoney(b.price_from, config.commerce.currency)}` : null,
@@ -169,7 +167,6 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
     if (!p) return void res.status(404).set('Cache-Control', 'no-store').end();
     await send(res, `product:${slug.data}:${p.updated_at}`, async () => ({
       siteName: await siteName(),
-      host,
       title: p.title,
       meta: [PRODUCT_TYPE_LABELS[p.type], p.delivery_format || 'Descarga digital'],
       price: formatMoney(p.price_cents, config.commerce.currency),

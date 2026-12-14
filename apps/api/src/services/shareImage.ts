@@ -6,9 +6,10 @@ import type satoriFn from 'satori';
 /**
  * Imagen para compartir en redes (Open Graph, 1200×630) de un beat o producto (ADR-0016). Diseño centrado: el fondo
  * es la propia portada difuminada (cada beat tiene su color), la portada en el centro y debajo el título en la
- * cursiva gruesa de la marca, los datos en una línea y el precio en verde. Todo lo importante va en el centro porque
- * cada red recorta a su manera (WhatsApp de escritorio corta los lados; las miniaturas son cuadradas). satori compone
- * el SVG y resvg lo rasteriza; la ruta lo convierte a JPEG.
+ * cursiva gruesa de la marca, los datos en una línea y el precio en verde; la marca, pequeña y centrada, arriba.
+ * Nada va cerca de los bordes porque cada red recorta a su manera: WhatsApp de escritorio quita unos 100 px de cada
+ * lado (medido el 2026-12-14) y las miniaturas son cuadradas. satori compone el SVG y resvg lo rasteriza; la ruta lo
+ * convierte a JPEG.
  *
  * Fuentes estáticas en `apps/api/assets/og` (instancias de Archivo, licencia OFL): satori no admite fuentes
  * variables ni woff2.
@@ -20,7 +21,6 @@ const C = {
   surface: '#161a16',
   text: '#f2f5f0',
   muted: 'rgba(242,245,240,0.8)',
-  faint: 'rgba(242,245,240,0.6)',
   accent: '#33d63a',
 };
 
@@ -39,8 +39,6 @@ type Picture = { data: Buffer; mime: 'image/jpeg' | 'image/png' };
 
 export interface ShareImageInput {
   siteName: string;
-  /** Host de la web, p. ej. «beats.ejemplo.dev», en la esquina. */
-  host: string;
   title: string;
   /** Datos en una línea: «108 BPM», «Cm», «Afrobeat»… (máximo 3). */
   meta: string[];
@@ -97,13 +95,14 @@ export function shareImageTree(input: ShareImageInput): Node {
     el('div', { ...full, background: 'rgba(10,12,10,0.62)' }),
     el(
       'div',
-      { ...full, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, padding: '0 80px' },
+      { ...full, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, paddingTop: 40 },
       cover(input, layout.cover),
       el(
         'div',
         {
-          // Ancho fijo: centrado, satori no parte el texto en líneas si el bloque se ajusta a su contenido.
-          width: W - 160,
+          // Ancho fijo: centrado, satori no parte el texto en líneas si el bloque se ajusta a su contenido. 900 px deja
+          // 150 a cada lado, fuera del recorte de WhatsApp de escritorio.
+          width: 900,
           fontFamily: 'Display',
           fontSize: layout.size,
           lineHeight: 1,
@@ -124,8 +123,11 @@ export function shareImageTree(input: ShareImageInput): Node {
           : el('div', {}),
       ),
     ),
-    el('div', { position: 'absolute', left: 40, top: 32, fontFamily: 'Display', fontSize: 26, textTransform: 'uppercase' }, input.siteName),
-    el('div', { position: 'absolute', right: 40, top: 36, fontFamily: 'Text', fontSize: 18, color: C.faint }, input.host),
+    el(
+      'div',
+      { position: 'absolute', left: 0, top: 30, width: W, justifyContent: 'center', fontFamily: 'Display', fontSize: 26, textTransform: 'uppercase' },
+      input.siteName,
+    ),
   );
 }
 
