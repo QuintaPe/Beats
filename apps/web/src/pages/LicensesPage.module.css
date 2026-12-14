@@ -1,0 +1,209 @@
+/* Licencias: cabecera con guía rápida a la derecha, comparativa, dudas y cierre hacia el catálogo. */
+.hero {
+  padding-block: clamp(var(--s-12), 7vw, var(--s-20)) var(--s-12);
+  border-bottom: 1px solid var(--c-border);
+  background: radial-gradient(55% 130% at 100% 0%, rgb(51 214 58 / 0.09), transparent 70%);
+}
+
+.heroGrid {
+  display: grid;
+  gap: var(--s-10);
+  align-items: end;
+}
+
+.kicker {
+  margin-bottom: var(--s-3);
+  font-weight: 600;
+  color: var(--c-accent);
+}
+
+.kicker a:hover {
+  text-decoration: underline;
+}
+
+.title {
+  font-size: clamp(3rem, 7.5vw, 6.5rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+}
+
+.titleHit {
+  display: block;
+  color: var(--c-accent);
+}
+
+.lead {
+  max-width: 52ch;
+  margin-top: var(--s-6);
+  font-size: var(--fs-lg);
+  color: var(--c-text-muted);
+}
+
+/* Guía rápida: filas nombre / para qué / precio, separadas por líneas. */
+.guide {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.guideRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--s-4);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--c-border);
+  color: inherit;
+}
+
+.guideName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 700;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.guideRow:hover .guideName {
+  color: var(--c-accent);
+}
+
+.guideFlag {
+  padding: 1px var(--s-2);
+  border-radius: var(--r-full);
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  font-size: var(--fs-xs);
+}
+
+.guideDesc {
+  grid-column: 1;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.guidePrice {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 900;
+  font-style: italic;
+}
+
+/* ── Secciones ──────────────────────────────────────────────── */
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-6);
+  margin-bottom: var(--s-6);
+}
+
+.sectionTitle {
+  font-size: var(--fs-3xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.note {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.compare {
+  padding-top: var(--s-12);
+}
+
+/* Dudas: preguntas plegables separadas por líneas, en dos columnas en escritorio. */
+.faqBlock {
+  display: grid;
+  gap: var(--s-6);
+  padding-top: var(--s-16);
+}
+
+.faq {
+  display: grid;
+  column-gap: var(--s-10);
+}
+
+.faq details {
+  border-top: 1px solid var(--c-border);
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-block: var(--s-4);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary svg {
+  flex: none;
+  color: var(--c-text-faint);
+  transition: rotate var(--t-fast) var(--ease);
+}
+
+.faq details[open] summary svg {
+  rotate: 180deg;
+  color: var(--c-accent);
+}
+
+.faq details p {
+  padding-bottom: var(--s-5);
+  color: var(--c-text-muted);
+}
+
+/* Cierre hacia el catálogo. */
+.ctaBlock {
+  padding-top: var(--s-16);
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-6);
+  padding: clamp(var(--s-6), 5vw, var(--s-12));
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(60% 120% at 100% 100%, rgb(51 214 58 / 0.16), transparent 70%),
+    var(--c-surface);
+}
+
+.ctaTitle {
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.9;
+}
+
+@media (min-width: 900px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+
+  .faq {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

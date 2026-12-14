@@ -28,6 +28,7 @@ const paths = {
   chevronLeft: <path d="M15 6l-6 6 6 6" />,
   chevronRight: <path d="M9 6l6 6-6 6" />,
   arrowRight: <path d="M5 12h14m-5-6 6 6-6 6" />,
+  arrowLeft: <path d="M19 12H5m5-6-6 6 6 6" />,
   upload: <path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />,
   trash: <path d="M4 7h16M9.5 7V4.5h5V7m-8 0 1 12.5a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9L18 7" />,
   external: <path d="M14 4h6v6m0-6-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,

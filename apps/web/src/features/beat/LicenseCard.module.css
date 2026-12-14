@@ -9,6 +9,7 @@
 }
 
 .card {
+  scroll-margin-top: calc(var(--header-h) + var(--s-6));
   display: grid;
   grid-template-rows: subgrid;
   align-content: start;
@@ -41,7 +42,13 @@
 }
 
 .name {
+  font-family: var(--font-display);
   font-size: var(--fs-xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 1;
 }
 
 .flag {
@@ -57,8 +64,11 @@
 
 .price {
   font-family: var(--font-display);
-  font-size: var(--fs-2xl);
-  font-weight: 800;
+  font-size: var(--fs-3xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
@@ -76,16 +86,41 @@
 }
 
 .row {
-  display: grid;
-  gap: 2px;
-  align-content: start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
   padding: var(--s-2) var(--s-5);
   border-top: 1px solid var(--c-border);
   font-size: var(--fs-sm);
 }
 
+.row dt {
+  color: var(--c-text-muted);
+}
+
 .row dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.yes,
+.no {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.yes,
+.unlimited {
+  color: var(--c-accent);
+}
+
+.no {
+  font-weight: 400;
+  color: var(--c-text-faint);
 }
 
 .terms {
@@ -133,4 +168,16 @@
   align-content: end;
   gap: var(--s-2);
   padding-block: 0 var(--s-5);
+}
+
+/* Al llegar desde la guía rápida (#licencia-…), la tarjeta se marca un momento. */
+.card:target {
+  animation: target-flash 1.6s var(--ease);
+}
+
+@keyframes target-flash {
+  0%,
+  40% {
+    box-shadow: inset 0 0 0 2px var(--c-accent);
+  }
 }

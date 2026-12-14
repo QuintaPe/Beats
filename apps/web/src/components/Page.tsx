@@ -33,7 +33,7 @@ export function Section({
 }) {
   const headingId = id ? `${id}-title` : undefined;
   return (
-    <section className={`container ${s.section}`} aria-labelledby={headingId}>
+    <section id={id} className={`container ${s.section}`} aria-labelledby={headingId}>
       {(title || link) && (
         <div className={s.sectionHead}>
           {title && (

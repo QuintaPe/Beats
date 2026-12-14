@@ -1,3 +1,42 @@
+/* Carrito: cabecera de flyer con el número de artículos, líneas grandes y el total en un panel con halo verde. */
+.hero {
+  padding-block: clamp(var(--s-12), 7vw, var(--s-20)) var(--s-10);
+}
+
+.kicker {
+  margin-bottom: var(--s-3);
+  font-weight: 600;
+  color: var(--c-accent);
+}
+
+.heroTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  font-size: clamp(3rem, 7.5vw, 6.5rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+}
+
+/* Número de artículos como un superíndice verde junto al título. */
+.heroCount {
+  display: grid;
+  place-items: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding-inline: 0.4em;
+  border-radius: var(--r-full);
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  font-size: 0.3em;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
 .layout {
   display: grid;
   gap: var(--s-8);
@@ -16,33 +55,35 @@
   padding: 0;
   list-style: none;
   display: grid;
-  border-top: 1px solid var(--c-border-strong);
+  border-top: 1px solid var(--c-border);
 }
 
 .line {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto auto;
-  gap: var(--s-4);
+  grid-template-columns: 88px minmax(0, 1fr) auto auto;
+  gap: var(--s-5);
   align-items: center;
-  padding: var(--s-3) var(--s-2);
+  padding-block: var(--s-4);
   border-bottom: 1px solid var(--c-border);
 }
 
-/* Artículo que ya no se puede comprar: filo rojo (REC) a la izquierda, como un canal en fallo. */
+/* Artículo que ya no se puede comprar: fondo rojo suave. */
 .problem {
+  padding-inline: var(--s-3);
+  border-radius: var(--r-md);
   background: var(--c-danger-soft);
-  box-shadow: inset 3px 0 0 var(--c-danger);
 }
 
 .cover {
   display: grid;
   place-items: center;
-  width: 64px;
+  width: 88px;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   background: var(--c-surface-3);
   color: var(--c-text-faint);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.4);
 }
 
 .cover img {
@@ -53,12 +94,18 @@
 
 .info {
   display: grid;
-  gap: var(--s-1);
+  gap: var(--s-2);
   min-width: 0;
 }
 
 .title {
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -71,15 +118,27 @@
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-2);
+  gap: var(--s-2) var(--s-3);
   align-items: center;
-  color: var(--c-text-muted);
+}
+
+.license {
+  padding: 2px var(--s-3);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-full);
   font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.licenseExclusive {
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
 }
 
 .files {
-  color: var(--c-text-faint);
-  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
 }
 
 .problemText {
@@ -91,45 +150,96 @@
 }
 
 .price {
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 900;
+  font-style: italic;
+  white-space: nowrap;
 }
 
+.keepShopping {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-6);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-text-muted);
+}
+
+.keepShopping a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.keepShopping a:hover {
+  color: var(--c-accent);
+}
+
+/* Total: panel con halo verde, el importe en grande y lo que pasa al pagar. */
 .summary {
   display: grid;
-  gap: var(--s-4);
+  gap: var(--s-5);
   padding: var(--s-6);
-  background: var(--c-surface);
-  border: 1px solid var(--c-border-strong);
-  border-top: 2px solid var(--c-accent);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgb(51 214 58 / 0.14), transparent 70%),
+    var(--c-surface);
 }
 
 .summaryTitle {
-  font-size: var(--fs-xl);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-text-muted);
 }
 
 .totals {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-block: var(--s-3);
-  border-block: 1px dashed var(--c-border-strong);
+  display: grid;
+  gap: var(--s-1);
+  margin: calc(-1 * var(--s-3)) 0 0;
 }
 
 .totals dt {
+  order: 2;
+  font-size: var(--fs-sm);
   color: var(--c-text-muted);
 }
 
 .totals dd {
-  font-size: var(--fs-2xl);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 4vw, 3.5rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  line-height: 0.9;
+}
+
+.perks {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-4) 0 0;
+  border-top: 1px solid var(--c-border);
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.perks li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.perks svg {
+  flex: none;
+  color: var(--c-accent);
 }
 
 .note {
   color: var(--c-text-muted);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
 }
 
 .note a {
@@ -138,21 +248,28 @@
 
 @media (max-width: 599px) {
   .line {
-    grid-template-columns: 48px minmax(0, 1fr) auto;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: var(--s-3);
   }
 
   .cover {
-    width: 48px;
+    width: 64px;
+  }
+
+  .title {
+    font-size: var(--fs-xl);
   }
 
   .price {
     grid-column: 2;
+    font-size: var(--fs-xl);
   }
 }
 
 @media (min-width: 900px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: var(--s-12);
   }
 
   .summary {

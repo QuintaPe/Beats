@@ -373,3 +373,25 @@ redirige `/media`; conexiones a la API y al almacenamiento (`VITE_UPLOAD_ORIGINS
   («Servicios / online», «Estudio / de grabación», el segundo en verde), la introducción de Ajustes y, a la derecha,
   «cómo funciona» en cuatro pasos numerados en contorno verde (textos fijos en `HERO`). En las tarjetas, el título y el
   precio van en la cursiva de los flyers.
+- **Ficha de beat** (`pages/BeatPage`): en la cabecera, junto a los datos, «Comprar licencia» (baja a las licencias) y
+  el precio mínimo en grande; el fondo teñido por la portada se desvanece antes de acabar la cabecera. La sección pasa
+  a «Elige tu licencia», con enlace a comparar licencias. Al final, «Más {género}» (o «Más beats» si hay menos de dos
+  del mismo género): 4 portadas sin el beat actual.
+- **Tarjetas de licencia** (`LicenseCard`, ficha y `/licencias`): nombre y precio en la cursiva de los flyers; cada
+  condición en una sola línea (etiqueta a la izquierda, valor a la derecha), «Ilimitad…» y «Sí» en verde con check y
+  «No» tenue con aspa. Las etiquetas se acortan («Ventas», «Radio y TV», «Exclusiva»).
+- `Section` pone su `id` en la propia sección (antes solo en el título), con margen para la cabecera fija: los
+  enlaces con `#id` llegan a la sección.
+- **Ficha de producto** (`pages/ProductPage`, estilos propios en `ProductPage.module.css` sobre la base de la ficha de
+  beat): «Descarga inmediata» en verde sobre el título; datos (tipo, formato, tamaño) y, en una fila, el precio en
+  grande y «Añadir al carrito»; debajo, pago con Stripe y descarga desde la cuenta. La demo se escucha desde la
+  portada (botón grande en el centro con «Escuchar demo»). Descripción, «Qué incluye» y requisitos van en columnas
+  bajo una línea verde; si «Qué incluye» es una lista de cantidades («20 kicks»), cada una sale en grande con el total
+  en verde; si no, la lista va como etiquetas. Las condiciones de uso, plegadas. Después, «Así de fácil»: los tres
+  pasos de la compra (carrito, pago con Stripe, descarga al momento). Al final, «Más del arsenal» con otros productos
+  (si los hay).
+- **Licencias** (`pages/LicensesPage`): cabecera «Tu beat, / tus reglas» con, a la derecha, una guía rápida (cada
+  licencia con su descripción y precio, enlazada a su tarjeta, que se marca en verde al llegar). Debajo, «Compara» con
+  las tarjetas (aviso de precios orientativos), «Dudas» (cuatro preguntas plegables sobre precio, exclusividad,
+  entrega y condiciones, en dos columnas) y un cierre «Ahora, encuentra tu beat» hacia el catálogo. `LicenseCard`
+  acepta `id`.

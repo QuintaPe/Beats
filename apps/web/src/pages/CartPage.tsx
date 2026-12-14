@@ -3,9 +3,8 @@ import { Link, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { FILE_TYPE_LABELS, type CartItem, type Quote } from '@beats/shared';
 import { Button, ButtonLink } from '../components/Button';
-import { Alert, Badge, EmptyState, ErrorAlert, ErrorState, LoadingState } from '../components/Feedback';
+import { Alert, EmptyState, ErrorAlert, ErrorState, LoadingState } from '../components/Feedback';
 import { Icon } from '../components/Icon';
-import { PageHeader } from '../components/Page';
 import { useSession } from '../features/auth/session';
 import { quoteKey, useQuote, useStartCheckout } from '../features/cart/api';
 import { cart, cartKey, useCart } from '../features/cart/cart';
@@ -44,10 +43,13 @@ export default function CartPage() {
     if (!cancelledOrder || sessionPending) return;
     setCancelled(true);
     if (userId) void api.post(`/checkout/orders/${cancelledOrder}/cancel`).catch(() => undefined);
-    setSp((prev) => {
-      prev.delete('cancelado');
-      return prev;
-    }, { replace: true });
+    setSp(
+      (prev) => {
+        prev.delete('cancelado');
+        return prev;
+      },
+      { replace: true },
+    );
   }, [cancelledOrder, sessionPending, userId, setSp]);
 
   const pay = () => {
@@ -71,7 +73,17 @@ export default function CartPage() {
     );
   };
 
-  const header = <PageHeader eyebrow="Compra" title="Carrito" />;
+  const header = (
+    <section className={s.hero} aria-labelledby="carrito-titulo">
+      <div className="container">
+        <p className={s.kicker}>Tu compra</p>
+        <h1 id="carrito-titulo" className={s.heroTitle}>
+          Carrito
+          {items.length > 0 && <span className={s.heroCount}>{items.length}</span>}
+        </h1>
+      </div>
+    </section>
+  );
 
   if (items.length === 0) {
     return (
@@ -85,8 +97,12 @@ export default function CartPage() {
             title="Tu carrito está vacío"
             action={
               <div style={{ display: 'flex', gap: 'var(--s-3)', flexWrap: 'wrap', justifyContent: 'center' }}>
-                <ButtonLink to="/beats" variant="primary">Explorar beats</ButtonLink>
-                <ButtonLink to="/productos" variant="secondary">Ver productos</ButtonLink>
+                <ButtonLink to="/beats" variant="primary">
+                  Explorar beats
+                </ButtonLink>
+                <ButtonLink to="/productos" variant="secondary">
+                  Ver productos
+                </ButtonLink>
               </div>
             }
           >
@@ -119,40 +135,54 @@ export default function CartPage() {
                 const href = i.slug ? `/${product ? 'productos' : 'beats'}/${i.slug}` : null;
                 const fallback = product ? 'Producto no disponible' : 'Beat no disponible';
                 return (
-                <li key={cartKey(i)} className={[s.line, i.problem && s.problem].filter(Boolean).join(' ')}>
-                  <div className={s.cover}>
-                    {i.coverUrl ? <img src={i.coverUrl} alt="" loading="lazy" /> : <Icon name={product ? 'grid' : 'music'} />}
-                  </div>
-                  <div className={s.info}>
-                    <strong className={s.title}>{href ? <Link to={href}>{i.title}</Link> : (i.title ?? fallback)}</strong>
-                    <span className={s.meta}>
-                      {i.licenseName ?? (product ? 'Producto digital' : 'Licencia no disponible')}
-                      {i.isExclusive && <Badge tone="accent">Exclusiva</Badge>}
-                    </span>
-                    {i.fileTypes.length > 0 && <span className={s.files}>{i.fileTypes.map((f) => FILE_TYPE_LABELS[f]).join(' · ')}</span>}
-                    {product && !i.problem && <span className={s.files}>Descarga digital</span>}
-                    {i.problemMessage && (
-                      <span className={s.problemText} role="status">
-                        <Icon name="alert" size={14} /> {i.problemMessage}
+                  <li key={cartKey(i)} className={[s.line, i.problem && s.problem].filter(Boolean).join(' ')}>
+                    <div className={s.cover}>
+                      {i.coverUrl ? <img src={i.coverUrl} alt="" loading="lazy" /> : <Icon name={product ? 'grid' : 'music'} />}
+                    </div>
+                    <div className={s.info}>
+                      <strong className={s.title}>{href ? <Link to={href}>{i.title}</Link> : (i.title ?? fallback)}</strong>
+                      <span className={s.meta}>
+                        <span className={[s.license, i.isExclusive && s.licenseExclusive].filter(Boolean).join(' ')}>
+                          {i.licenseName ?? (product ? 'Producto digital' : 'Licencia no disponible')}
+                        </span>
+                        {i.fileTypes.length > 0 && (
+                          <span className={s.files}>{i.fileTypes.map((f) => FILE_TYPE_LABELS[f].split(' ')[0]).join(' · ')}</span>
+                        )}
+                        {product && !i.problem && <span className={s.files}>Descarga digital</span>}
                       </span>
-                    )}
-                  </div>
-                  <span className={`${s.price} mono`}>{i.priceCents !== null && !i.problem ? formatMoney(i.priceCents, q!.currency) : '—'}</span>
-                  <Button variant="ghost" size="sm" icon="trash" aria-label={`Quitar ${i.title ?? fallback} del carrito`} onClick={() => cart.remove([cartKey(i)])} />
-                </li>
+                      {i.problemMessage && (
+                        <span className={s.problemText} role="status">
+                          <Icon name="alert" size={14} /> {i.problemMessage}
+                        </span>
+                      )}
+                    </div>
+                    <span className={`${s.price} tnum`}>{i.priceCents !== null && !i.problem ? formatMoney(i.priceCents, q!.currency) : '—'}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon="trash"
+                      aria-label={`Quitar ${i.title ?? fallback} del carrito`}
+                      onClick={() => cart.remove([cartKey(i)])}
+                    />
+                  </li>
                 );
               })}
             </ul>
           )}
+          <div className={s.keepShopping}>
+            <Link to="/beats">
+              <Icon name="arrowLeft" size={16} /> Seguir escuchando beats
+            </Link>
+            <Link to="/productos">Ver productos</Link>
+          </div>
         </div>
 
         <aside className={s.summary} aria-label="Resumen del pedido">
-          <h2 className={s.summaryTitle}>Resumen</h2>
+          <h2 className={s.summaryTitle}>Total</h2>
           <dl className={s.totals}>
-            <dt>{count}</dt>
-            <dd className="mono">{q ? formatMoney(q.totalCents, q.currency) : '—'}</dd>
+            <dt>{count} · IVA incluido</dt>
+            <dd className="tnum">{q ? formatMoney(q.totalCents, q.currency) : '—'}</dd>
           </dl>
-          <p className={s.note}>Precios finales con IVA incluido. Recibirás el recibo de Stripe y tus descargas por correo.</p>
 
           {unavailable.length > 0 && (
             <Alert tone="danger">
@@ -188,8 +218,19 @@ export default function CartPage() {
               </p>
             </div>
           )}
+          <ul className={s.perks}>
+            <li>
+              <Icon name="lock" size={16} aria-hidden="true" /> Pago seguro con Stripe
+            </li>
+            <li>
+              <Icon name="download" size={16} aria-hidden="true" /> Descarga al momento, en tu cuenta y por correo
+            </li>
+            <li>
+              <Icon name="file" size={16} aria-hidden="true" /> Recibo de Stripe por correo
+            </li>
+          </ul>
           <p className={s.note}>
-            Pago seguro con Stripe. Al pagar aceptas las <Link to="/licencias">condiciones de cada licencia</Link> y las condiciones de uso de cada producto.
+            Al pagar aceptas las <Link to="/licencias">condiciones de cada licencia</Link> y las condiciones de uso de cada producto.
           </p>
         </aside>
       </div>

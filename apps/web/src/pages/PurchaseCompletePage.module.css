@@ -1,18 +1,55 @@
-/* Pedido pagado como un recibo: estado con LED, líneas discontinuas y total en mono. */
-.receipt {
-  display: grid;
-  gap: var(--s-5);
+/* Compra completada: titular de flyer («Ya es tuyo») y el recibo en filas, con el total en grande. */
+.hero {
+  padding-block: clamp(var(--s-12), 7vw, var(--s-20)) var(--s-10);
+  background: radial-gradient(55% 130% at 100% 0%, rgb(51 214 58 / 0.12), transparent 70%);
 }
 
-.status {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  font-size: var(--fs-xs);
+.kicker {
+  margin-bottom: var(--s-3);
+  font-weight: 600;
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  font-size: clamp(3rem, 7.5vw, 6.5rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+}
+
+.titleHit {
   color: var(--c-accent);
 }
 
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-full);
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+  font-weight: 700;
+}
+
+.body {
+  max-width: 760px;
+  padding-bottom: var(--s-16);
+}
+
+.receipt {
+  display: grid;
+  gap: var(--s-6);
+}
+
 .thanks {
+  max-width: 56ch;
+  font-size: var(--fs-lg);
   color: var(--c-text-muted);
 }
 
@@ -21,16 +58,16 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px dashed var(--c-border-strong);
+  border-top: 1px solid var(--c-border);
 }
 
 .items li {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: var(--s-4);
-  padding-block: var(--s-3);
-  border-bottom: 1px dashed var(--c-border);
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--c-border);
 }
 
 .item {
@@ -40,6 +77,11 @@
 }
 
 .item strong {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
 }
 
 .license {
@@ -47,14 +89,29 @@
   color: var(--c-text-muted);
 }
 
+.price {
+  font-weight: 700;
+}
+
 .total {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-weight: 700;
+  gap: var(--s-4);
+  color: var(--c-text-muted);
 }
 
-.total .mono {
-  font-size: var(--fs-2xl);
-  font-weight: 500;
+.totalValue {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4vw, 3.25rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  color: var(--c-text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
 }

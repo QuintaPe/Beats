@@ -1,13 +1,15 @@
 import { Link, useParams } from 'react-router';
+import { Button } from '../components/Button';
 import { Alert, ErrorState, Skeleton } from '../components/Feedback';
 import { Section } from '../components/Page';
 import { ApiError } from '../lib/api';
-import { formatDuration, formatKeyLong } from '../lib/format';
+import { formatDuration, formatKeyLong, formatMoney } from '../lib/format';
 import { beatMeta } from '../lib/routeMeta';
 import { Seo, SITE_URL } from '../lib/seo';
 import { LicenseCard, licenseGridClass } from '../features/beat/LicenseCard';
 import { AddToCart } from '../features/cart/AddToCart';
-import { useBeat } from '../features/catalog/api';
+import { useBeat, useCatalog } from '../features/catalog/api';
+import { BeatGrid } from '../features/catalog/BeatCard';
 import { AvailabilityBadge } from '../features/catalog/Availability';
 import { PlayButton } from '../features/player/PlayButton';
 import { usePlayer, usePlayerTime, type Track } from '../features/player/PlayerProvider';
@@ -27,6 +29,25 @@ function DeckTimes({ track }: { track: Track }) {
       <span>Haz clic en la onda o usa ← → para saltar</span>
       <span>{formatDuration((isCurrent && duration) || track.durationSeconds)}</span>
     </div>
+  );
+}
+
+/** «Más beats»: del mismo género si hay suficientes; si no, los más recientes. Sin el beat actual. */
+function MoreBeats({ beatId, genre }: { beatId: string; genre: { slug: string; name: string } | null }) {
+  const sameGenre = useCatalog({ genre: genre?.slug, pageSize: 5 });
+  const latest = useCatalog({ pageSize: 5 });
+  const fromGenre = (sameGenre.data?.items ?? []).filter((b) => b.id !== beatId);
+  const useGenre = !!genre && fromGenre.length >= 2;
+  const beats = (useGenre ? fromGenre : (latest.data?.items ?? []).filter((b) => b.id !== beatId)).slice(0, 4);
+  if (beats.length === 0) return null;
+  return (
+    <Section
+      title={useGenre ? `Más ${genre!.name}` : 'Más beats'}
+      id="mas-beats"
+      link={{ to: useGenre ? `/beats?genre=${genre!.slug}` : '/beats', label: 'Ver todos' }}
+    >
+      <BeatGrid beats={beats} shelf />
+    </Section>
   );
 }
 
@@ -57,6 +78,8 @@ export default function BeatPage() {
   }
 
   const key = formatKeyLong(beat.keyRoot, beat.keyMode);
+  const priceFrom = beat.licenses.length ? Math.min(...beat.licenses.map((l) => l.priceCents)) : null;
+  const forSale = beat.availability === 'available' && priceFrom !== null;
 
   return (
     <>
@@ -126,6 +149,22 @@ export default function BeatPage() {
             )}
 
             {beat.description && <p className={s.description}>{beat.description}</p>}
+
+            {forSale && (
+              <div className={s.buy}>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  icon="cart"
+                  onClick={() => document.getElementById('licencias')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                >
+                  Comprar licencia
+                </Button>
+                <span className={s.buyFrom}>
+                  desde <strong className="tnum">{formatMoney(priceFrom)}</strong>
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -143,7 +182,7 @@ export default function BeatPage() {
         </div>
       </div>
 
-      <Section title="Licencias" id="licencias">
+      <Section title="Elige tu licencia" id="licencias" link={{ to: '/licencias', label: 'Comparar licencias' }}>
         <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
           {beat.availability === 'sold_exclusive' && (
             <Alert tone="danger">
@@ -166,6 +205,8 @@ export default function BeatPage() {
           )}
         </div>
       </Section>
+
+      <MoreBeats beatId={beat.id} genre={beat.genre} />
     </>
   );
 }
