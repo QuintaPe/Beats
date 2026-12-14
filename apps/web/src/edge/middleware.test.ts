@@ -91,5 +91,6 @@ describe('CSP', () => {
     expect(csp).toContain("media-src 'self' https://cdn.example https://a.r2.example https://b.r2.example;");
     expect(csp).toContain("connect-src 'self' https://a.r2.example https://b.r2.example;");
     expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain('frame-src blob:;');
   });
 });

@@ -408,7 +408,10 @@ redirige `/media`; conexiones a la API y al almacenamiento (`VITE_UPLOAD_ORIGINS
   tu música» en verde) y «Cerrar sesión». Pestañas grandes en la cursiva de la marca (mismos nombres). En «Compras y
   descargas» (`features/orders/AccountLibrary`) cada compra lleva portada de 112 px, título en cursiva y la licencia
   como etiqueta (verde si es exclusiva); los pedidos son paneles con el total en grande; perfil y contraseña van en dos
-  paneles lado a lado en escritorio.
+  paneles lado a lado en escritorio. «Ver contrato (PDF)» abre el contrato en un modal (`LicensePdfDialog`): se pide
+  con `fetch` y se muestra desde una URL `blob:` en un iframe (la API lo sirve como adjunto y no se deja enmarcar),
+  con «Descargar» arriba; sin visor de PDF integrado (Chrome en Android) ofrece abrirlo en otra pestaña. En las
+  pruebas E2E el visor sale recortado por la emulación de viewport de Playwright; en un navegador real encaja.
 - **Página principal** (`pages/HomePage`, revisión de tono): el título mantiene su texto («Servicios musicales y
   producción», lo buscan las pruebas) con «y producción» en verde en su propia línea; entrada más segura. Bajo la
   portada, una franja de garantías sin cifras inventadas (mezcla y master incluidos en el estudio, trabajo a

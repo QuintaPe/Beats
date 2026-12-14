@@ -41,7 +41,7 @@ Cookie `SameSite=Lax` + verificación de cabecera `Origin` contra la lista blanc
   con lista blanca de orígenes y `credentials: true`. Escucha solo en `127.0.0.1` detrás de Nginx (HTTPS con Certbot,
   límite de 1 MB por petición) con `TRUST_PROXY=1` para que el rate limit use la IP real.
 - **Web:** el middleware de Vercel añade a cada página CSP (`script-src 'self'`, sin `eval`; orígenes de imágenes,
-  audio y conexiones limitados a la API, el CDN y los buckets de subida; `frame-ancestors 'none'`, `object-src 'none'`),
+  audio y conexiones limitados a la API, el CDN y los buckets de subida; `frame-ancestors 'none'`, `object-src 'none'`; `frame-src blob:` solo para la vista previa del contrato PDF),
   `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` y `Cross-Origin-Opener-Policy`; `vercel.json` añade
   HSTS. La misma CSP se aplica en los E2E: una violación hace fallar las pruebas.
 - Los *sourcemaps* no se publican en producción.

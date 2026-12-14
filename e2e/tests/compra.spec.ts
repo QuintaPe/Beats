@@ -55,9 +55,20 @@ test.describe('compra', () => {
     expect(dl.status()).toBe(302);
     expect(dl.headers().location).toMatch(/^http:\/\/localhost:4012\/private\/beats\/.+X-Amz-Signature=/);
 
-    const pdf = await page.request.get((await page.getByRole('link', { name: 'Contrato (PDF)' }).getAttribute('href'))!);
-    expect(pdf.headers()['content-type']).toBe('application/pdf');
-    expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    // El contrato se abre primero en un modal (vista previa desde un blob:) y desde ahí se descarga.
+    await page.getByRole('button', { name: 'Ver contrato (PDF)' }).click();
+    const viewer = page.getByRole('dialog', { name: 'Contrato de licencia' });
+    const download = viewer.getByRole('link', { name: 'Descargar' });
+    await expect(download).toHaveAttribute('href', /^blob:/); // el PDF ya se ha cargado
+    // Con visor de PDF integrado, iframe; sin él (Chromium sin interfaz, Chrome en Android), abrir en otra pestaña.
+    await expect(viewer.locator('iframe[src^="blob:"]').or(viewer.getByRole('link', { name: 'Abrir en otra pestaña' }))).toBeVisible();
+    await expect(download).toHaveAttribute('download', /^licencia-.+\.pdf$/);
+    const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);
+    expect(file.suggestedFilename()).toMatch(/^licencia-.+\.pdf$/);
+    const { readFile } = await import('node:fs/promises');
+    expect((await readFile((await file.path())!)).subarray(0, 5).toString()).toBe('%PDF-');
+    await viewer.getByRole('button', { name: 'Cerrar' }).click();
+    await expect(viewer).toBeHidden();
 
     await page.getByRole('tab', { name: 'Pedidos' }).click();
     await expect(page.getByText('Pagado')).toBeVisible();
@@ -110,7 +121,7 @@ test.describe('compra', () => {
     await page.getByRole('link', { name: 'Ir a mis descargas' }).click();
     const zip = page.getByRole('link', { name: /Archivo del producto \(ZIP\)/ });
     await expect(zip).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Contrato (PDF)' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Ver contrato (PDF)' })).toHaveCount(0);
     await page.getByText('Condiciones de uso').click();
     await expect(page.getByText('Prohibida la reventa de los sonidos.')).toBeVisible();
     const dl = await page.request.get((await zip.getAttribute('href'))!, { maxRedirects: 0 });

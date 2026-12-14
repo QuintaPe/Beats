@@ -447,6 +447,7 @@ function injectHead(html, tags) {
 * - connect-src: la API (si está en otro origen) y los orígenes del almacenamiento (subidas directas del panel).
 * - img-src / media-src: portadas y previews: VITE_ASSETS_URL (CDN, o la API si se sirven por /media) y los orígenes
 *   del almacenamiento, a los que redirige /media con una URL firmada (ADR-0013).
+* - frame-src blob:: la vista previa del contrato PDF se muestra desde una URL blob: en un iframe.
 * - style-src 'unsafe-inline': estilos en línea de React (atributo style); los scripts sí son estrictos.
 */
 function originOf(url) {
@@ -470,6 +471,7 @@ function securityHeaders(env) {
 			`media-src ${list("'self'", assets, ...uploads)}`,
 			"font-src 'self' data:",
 			`connect-src ${list("'self'", api, ...uploads)}`,
+			"frame-src blob:",
 			"form-action 'self'",
 			"frame-ancestors 'none'",
 			"base-uri 'self'",
