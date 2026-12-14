@@ -1,4 +1,6 @@
+import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { AppError } from '../lib/errors.js';
 import type satoriFn from 'satori';
 
 /**
@@ -165,7 +167,26 @@ export function shareImageTree(input: ShareImageInput): Node {
  */
 let renderer: Promise<[typeof import('satori'), typeof import('@resvg/resvg-js')]> | undefined;
 
+/**
+ * satori parte el texto con `Intl.Segmenter`, y algunos Node de distribución (ICU reducida, p. ej. el de AlmaLinux)
+ * mueren con SIGSEGV al usarlo: un rastreador tumbaría la API entera. Se prueba una vez en un proceso aparte, con
+ * el mismo binario y entorno (`NODE_ICU_DATA`); si falla, la imagen responde 503 y la API sigue en pie.
+ */
+let segmenterOk: Promise<boolean> | undefined;
+export function intlSegmenterWorks() {
+  segmenterOk ??= new Promise((resolve) => {
+    const code = 'const s=new Intl.Segmenter("es",{granularity:"word"});process.exit([...s.segment("Hola mundo")].length===3?0:1)';
+    const child = spawn(process.execPath, ['-e', code], { stdio: 'ignore', env: process.env, timeout: 10_000 });
+    child.on('error', () => resolve(false));
+    child.on('close', (status) => resolve(status === 0));
+  });
+  return segmenterOk;
+}
+
 export async function renderShareImage(input: ShareImageInput): Promise<Buffer> {
+  if (!(await intlSegmenterWorks())) {
+    throw new AppError(503, 'SHARE_IMAGE_UNAVAILABLE', 'Imagen no disponible: este Node no tiene Intl.Segmenter operativo (datos de ICU).');
+  }
   renderer ??= Promise.all([import('satori'), import('@resvg/resvg-js')]);
   const [{ default: satori }, { Resvg }] = await renderer;
   const svg = await satori(shareImageTree(input) as Parameters<typeof satori>[0], { ...SHARE_IMAGE, fonts: loadFonts() });

@@ -142,6 +142,30 @@ pm2 install pm2-logrotate && pm2 set pm2-logrotate:max_size 10M && pm2 set pm2-l
 cd ~/apps/beats/apps/api && node --env-file=.env dist/scripts/create-admin.js --email tu@correo.com --name "Tu nombre"
 ```
 
+### ICU (idiomas de Node)
+
+El Node 22 de AlmaLinux (`nodejs-22.23.5-1.el10_3`) trae **ICU reducida, solo inglés**. Consecuencias, comprobadas el
+2026-12-14: las fechas y precios `es-ES` de correos y contratos salen en inglés («December 14, 2026», «€49.99») e
+`Intl.Segmenter`, que satori usa para las imágenes para compartir, **mata el proceso con SIGSEGV**: cada rastreador
+que pedía una imagen tumbaba la API unos segundos. Se corrige sin cambiar de Node, con los datos completos de ICU de la
+**misma versión** (`node -p process.versions.icu`), publicados por unicode-org:
+
+```bash
+v=$(node -p process.versions.icu)              # p. ej. 78.3
+mkdir -p ~/icu && cd ~/icu
+curl -sSLO https://github.com/unicode-org/icu/releases/download/release-$v/icu4c-$v-data-bin-l.zip
+curl -sSLO https://github.com/unicode-org/icu/releases/download/release-$v/SHASUM512.txt
+grep "icu4c-$v-data-bin-l.zip$" SHASUM512.txt | sha512sum -c -
+python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extract('icudt${v%%.*}l.dat')" icu4c-$v-data-bin-l.zip
+rm icu4c-*.zip SHASUM512.txt
+cd ~/apps/beats && pm2 delete beats && pm2 start ecosystem.config.cjs && pm2 save   # recoge NODE_ICU_DATA
+```
+
+`ecosystem.config.cjs` pasa `NODE_ICU_DATA=~/icu` **solo a beats** y solo si existe `icudt<versión mayor>l.dat`: el
+resto de apps del VPS no cambia. **Tras actualizar Node con dnf**, si cambia la versión mayor de ICU hay que repetir los
+pasos; mientras tanto la API avisa en el log («Node sin datos de ICU para español») y la imagen para compartir responde
+503 en vez de tumbar el proceso (se comprueba `Intl.Segmenter` en un proceso aparte antes del primer render).
+
 ### Variables de producción (`apps/api/.env`)
 
 Referencia completa en [08](08-servicios-externos.md); lo específico de producción:

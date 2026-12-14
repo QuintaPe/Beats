@@ -52,6 +52,12 @@ async function main() {
 
   const server = app.listen(config.port, config.host, () => logger.info({ host: config.host, port: config.port, env: config.env }, 'API escuchando'));
 
+  // Node con ICU reducida (solo inglés): fechas y precios de correos y contratos saldrían en inglés y no habría
+  // imágenes para compartir. Se corrige con NODE_ICU_DATA (docs/12-despliegue.md § ICU).
+  if (Intl.DateTimeFormat.supportedLocalesOf('es').length === 0) {
+    logger.warn({ icu: process.versions.icu }, 'Node sin datos de ICU para español: define NODE_ICU_DATA con los datos completos');
+  }
+
   let closing = false;
   const shutdown = async (signal: string) => {
     if (closing) return;
