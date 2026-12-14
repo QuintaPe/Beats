@@ -75,7 +75,7 @@ Enlaces que generan los correos (rutas que debe implementar el frontend): `/veri
 | ✅ | GET | `/products/:slug` | Ficha de un producto publicado (404 si no existe, es borrador o está archivado) |
 | ✅ | POST | `/contact` | `{name, email, subject, message, serviceId?, replyContact?, website?}` (`website` = honeypot oculto) → 202. Un `serviceId` que ya no existe no impide el envío: se guarda sin servicio |
 | ✅ | GET | `/sitemap.xml` | Fuera de `/api/v1`. Páginas públicas, beats y productos publicados (`APP_URL` como base). Caché 1 h. ADR-0009 |
-| ✅ | GET | `/og/beats/:slug.png` · `/og/products/:slug.png` | Imagen para compartir en redes (PNG 1200×630) de un beat o producto publicado: portada, marca, título, datos y onda. Sin sesión; caché 1 día (`?v=` cambia al editar). Límite 120 / 5 min / IP. La ficha (`BeatDetail`, `ProductDTO`) trae su URL absoluta en `shareImageUrl`. ADR-0016
+| ✅ | GET | `/og/beats/:slug.jpg` · `/og/products/:slug.jpg` (y `.png`, URL antiguas) | Imagen para compartir en redes (JPEG 1200×630, < 300 KB para WhatsApp) de un beat o producto publicado: portada, marca, título, datos y onda. Sin sesión; caché 1 día (`?v=` cambia al editar). Límite 120 / 5 min / IP. La ficha (`BeatDetail`, `ProductDTO`) trae su URL absoluta en `shareImageUrl`. ADR-0016
 
 **Caché HTTP de las lecturas públicas:** listados del catálogo `max-age` 15–30 s (con `stale-while-revalidate`);
 ajustes del sitio, licencias, géneros, etiquetas y tonalidades `no-cache` (el navegador revalida con ETag y recibe

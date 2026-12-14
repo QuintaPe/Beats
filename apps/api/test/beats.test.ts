@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AssetKind } from '@beats/shared';
-import { createUser, hasFfmpeg, setupTestApp, synthAudio, type TestApp } from './helpers.js';
+import { createUser, hasFfmpeg, imageSize, setupTestApp, synthAudio, type TestApp } from './helpers.js';
 
 let t: TestApp;
 let admin: Awaited<ReturnType<typeof createUser>>['client'];
@@ -178,24 +178,26 @@ describe.skipIf(!hasFfmpeg)('flujo completo: subir, generar preview, publicar y 
   it('genera la imagen para compartir en redes (Open Graph) del beat publicado', async () => {
     const detail = await request(t.app).get(`/api/v1/catalog/beats/${slug}`);
     const shareUrl: string = detail.body.beat.shareImageUrl;
-    expect(shareUrl).toMatch(new RegExp(`/api/v1/og/beats/${slug}\\.png\\?v=[0-9a-f]{10}$`));
+    expect(shareUrl).toMatch(new RegExp(`/api/v1/og/beats/${slug}\\.jpg\\?v=[0-9a-f]{10}$`));
 
     const path = new URL(shareUrl).pathname + new URL(shareUrl).search;
     const res = await request(t.app).get(path).buffer(true);
     expect(res.status).toBe(200);
-    expect(res.headers['content-type']).toBe('image/png');
+    // JPEG (WhatsApp descarta vistas previas de más de ~300 KB) de 1200×630; sin ffmpeg, PNG.
+    expect(res.headers['content-type']).toBe(hasFfmpeg ? 'image/jpeg' : 'image/png');
     expect(res.headers['cache-control']).toContain('max-age=86400');
-    // PNG de 1200×630 (cabecera IHDR).
-    const png = res.body as Buffer;
-    expect(png.subarray(1, 4).toString()).toBe('PNG');
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    const img = res.body as Buffer;
+    expect(imageSize(img)).toEqual([1200, 630]);
+    if (hasFfmpeg) expect(img.length).toBeLessThan(300 * 1024);
+    // Las URL antiguas en .png siguen respondiendo.
+    expect((await request(t.app).get(path.replace('.jpg?', '.png?'))).status).toBe(200);
 
     // Al editar el beat cambia la versión de la URL (los rastreadores piden la nueva).
     await admin.patch(`/api/v1/admin/beats/${beatId}`).send({ description: 'Nueva descripción' });
     const again = await request(t.app).get(`/api/v1/catalog/beats/${slug}`);
     expect(again.body.beat.shareImageUrl).not.toBe(shareUrl);
 
-    expect((await request(t.app).get('/api/v1/og/beats/no-existe.png')).status).toBe(404);
+    expect((await request(t.app).get('/api/v1/og/beats/no-existe.jpg')).status).toBe(404);
     expect((await request(t.app).get('/api/v1/og/beats/..%2Fetc.png')).status).toBe(404);
   });
 

@@ -250,3 +250,15 @@ export const extractToken = (text: string, param = 'token') => {
   if (!m?.[1]) throw new Error('Token no encontrado en el correo');
   return decodeURIComponent(m[1]);
 };
+
+/** Ancho y alto de un PNG (cabecera IHDR) o un JPEG (marcador SOF). */
+export function imageSize(img: Buffer): [number, number] {
+  if (img.subarray(1, 4).toString() === 'PNG') return [img.readUInt32BE(16), img.readUInt32BE(20)];
+  if (img[0] !== 0xff || img[1] !== 0xd8) throw new Error('Ni PNG ni JPEG');
+  for (let i = 2; i < img.length; ) {
+    const marker = img[i + 1]!;
+    if (marker >= 0xc0 && marker <= 0xc3) return [img.readUInt16BE(i + 7), img.readUInt16BE(i + 5)];
+    i += 2 + img.readUInt16BE(i + 2);
+  }
+  throw new Error('JPEG sin marcador SOF');
+}

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -14,7 +14,7 @@ import { settingsRepository } from '../settings/settings.js';
 
 /**
  * Imágenes para compartir (Open Graph) de beats y productos publicados (ADR-0016):
- *   GET /api/v1/og/beats/:slug.png · GET /api/v1/og/products/:slug.png
+ *   GET /api/v1/og/beats/:slug.jpg · GET /api/v1/og/products/:slug.jpg (también `.png`, URL antiguas)
  * Sin sesión ni CSRF (las piden los rastreadores de WhatsApp, Instagram, X…). La URL lleva `?v=` con la versión del
  * contenido (`shareVersion`): si el beat cambia, cambia la URL y los rastreadores piden la nueva. Se cachean un día
  * en HTTP y, en memoria, los últimos renders (cada uno cuesta unos cientos de ms de CPU).
@@ -25,8 +25,14 @@ const SAFE_KEY = /^[A-Za-z0-9][A-Za-z0-9/_.-]{0,250}$/;
 /** Versión corta para la URL de la imagen: cambia cuando cambia el contenido (fecha de edición del registro). */
 export const shareVersion = (updatedAt: string) => createHash('sha1').update(updatedAt).digest('hex').slice(0, 10);
 
+/**
+ * Se sirve en JPEG: con la portada dentro, el PNG pasa de 300 KB y WhatsApp descarta las vistas previas que superan ese
+ * tamaño (comprobado el 2026-12-14: pedía la imagen y no la mostraba). Las URL antiguas en `.png` siguen funcionando.
+ */
 export const shareImagePath = (kind: 'beats' | 'products', slug: string, updatedAt: string) =>
-  `/api/v1/og/${kind}/${slug}.png?v=${shareVersion(updatedAt)}`;
+  `/api/v1/og/${kind}/${slug}.jpg?v=${shareVersion(updatedAt)}`;
+
+const fileSlug = (file: string) => file.replace(/\.(png|jpg)$/, '');
 
 function runFfmpeg(bin: string, args: string[]) {
   return new Promise<void>((resolve, reject) => {
@@ -40,8 +46,8 @@ function runFfmpeg(bin: string, args: string[]) {
 
 export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
   const { db, storage, config, logger } = ctx;
-  const cache = new Map<string, Buffer>();
-  const remember = (key: string, png: Buffer) => {
+  const cache = new Map<string, { data: Buffer; type: string }>();
+  const remember = (key: string, png: { data: Buffer; type: string }) => {
     cache.delete(key);
     cache.set(key, png);
     if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
@@ -68,24 +74,41 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
   const host = new URL(config.appUrl).host;
   const siteName = async () => (await settingsRepository.getPublic(db)).producerName;
 
+  /** PNG de resvg → JPEG con ffmpeg (calidad alta, una fracción del peso). Si falla, se sirve el PNG. */
+  async function toJpeg(png: Buffer): Promise<{ data: Buffer; type: string }> {
+    const dir = await mkdtemp(join(tmpdir(), 'beats-og-'));
+    try {
+      const src = join(dir, 'share.png');
+      const out = join(dir, 'share.jpg');
+      await writeFile(src, png);
+      await runFfmpeg(config.ffmpegPath, ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, '-q:v', '3', '-frames:v', '1', out]);
+      return { data: await readFile(out), type: 'image/jpeg' };
+    } catch (err) {
+      logger.warn({ err }, 'Imagen para redes en PNG: no se pudo convertir a JPEG');
+      return { data: png, type: 'image/png' };
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
   async function send(res: import('express').Response, cacheKey: string, build: () => Promise<ShareImageInput>) {
-    let png = cache.get(cacheKey);
-    if (!png) {
-      png = await renderShareImage(await build());
-      remember(cacheKey, png);
+    let img = cache.get(cacheKey);
+    if (!img) {
+      img = await toJpeg(await renderShareImage(await build()));
+      remember(cacheKey, img);
     }
     res
-      .set('Content-Type', 'image/png')
+      .set('Content-Type', img.type)
       .set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
       .set('Cross-Origin-Resource-Policy', 'cross-origin')
-      .send(png);
+      .send(img.data);
   }
 
   const r = Router();
   r.use(limits.shareImage);
 
   r.get('/beats/:file', async (req, res) => {
-    const slug = slugSchema.safeParse(String(req.params.file).replace(/\.png$/, ''));
+    const slug = slugSchema.safeParse(fileSlug(String(req.params.file)));
     if (!slug.success) return void res.status(404).end();
     const b = first<{
       title: string; bpm: number; key_root: KeyRoot | null; key_mode: KeyMode | null; waveform: string | null;
@@ -121,7 +144,7 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
   });
 
   r.get('/products/:file', async (req, res) => {
-    const slug = slugSchema.safeParse(String(req.params.file).replace(/\.png$/, ''));
+    const slug = slugSchema.safeParse(fileSlug(String(req.params.file)));
     if (!slug.success) return void res.status(404).end();
     const p = first<{ title: string; type: ProductType; price_cents: number; delivery_format: string; cover_key: string | null; updated_at: string }>(
       await db.execute({

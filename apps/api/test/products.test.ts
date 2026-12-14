@@ -4,7 +4,7 @@ import type { AssetKind } from '@beats/shared';
 import { first } from '../src/db/client.js';
 import { uuidv7 } from '../src/lib/crypto.js';
 import { signDownloadToken } from '../src/modules/downloads/downloads.js';
-import { client, createUser, setupTestApp, type TestApp } from './helpers.js';
+import { client, createUser, hasFfmpeg, setupTestApp, type TestApp } from './helpers.js';
 
 /** Productos digitales (Fase 9, ADR-0014): panel, catálogo, compra (también mezclada con beats), descarga y reembolso. */
 const BASIC = '01938000-0000-7000-8000-000000000001';
@@ -136,11 +136,11 @@ describe('productos: catálogo', () => {
     const detail = await client(t.app).get(`/api/v1/products/${slug}`);
     expect(detail.body.product).toMatchObject({ title: 'Plantilla Vocal Pro', priceCents: 1999, currency: 'eur', fileSizeBytes: 4000 });
     expect(JSON.stringify(detail.body)).not.toContain(file.key);
-    // Imagen para compartir en redes: PNG generado por la API (si la portada no se puede leer, sale sin ella).
+    // Imagen para compartir en redes: JPEG generado por la API (si la portada no se puede leer, sale sin ella).
     const share = new URL(detail.body.product.shareImageUrl);
-    expect(share.pathname).toBe(`/api/v1/og/products/${slug}.png`);
+    expect(share.pathname).toBe(`/api/v1/og/products/${slug}.jpg`);
     const png = await request(t.app).get(share.pathname + share.search).buffer(true);
-    expect([png.status, png.headers['content-type']]).toEqual([200, 'image/png']);
+    expect([png.status, png.headers['content-type']]).toEqual([200, hasFfmpeg ? 'image/jpeg' : 'image/png']);
     expect((await client(t.app).get('/api/v1/sitemap.xml')).status).toBe(404); // el sitemap vive fuera de /api/v1
     expect((await request(t.app).get('/sitemap.xml')).text).toContain(`/productos/${slug}</loc>`);
   });

@@ -14,7 +14,7 @@ La **API genera una imagen de 1200×630** por beat y por producto publicado, con
 izquierda; marca con su LED, título en cursiva negra condensada, datos como en un display (BPM, tono y género; o precio
 y formato) y, en los beats, su forma de onda (48 picos) y «Licencias desde…».
 
-- **Rutas:** `GET /api/v1/og/beats/:slug.png` y `GET /api/v1/og/products/:slug.png`, solo publicados. Sin sesión ni
+- **Rutas:** `GET /api/v1/og/beats/:slug.jpg` y `GET /api/v1/og/products/:slug.jpg` (las URL antiguas en `.png` siguen respondiendo), solo publicados. Sin sesión ni
   CSRF (las piden los rastreadores), límite propio de 120 peticiones / 5 min / IP.
 - **Versión en la URL:** la ficha (`BeatDetail`, `ProductDTO`) incluye `shareImageUrl` absoluta con `?v=` derivado de
   `updated_at`. Si se edita el beat, cambia la URL y las redes piden la imagen nueva. La web la usa como `og:image`
@@ -23,6 +23,9 @@ y formato) y, en los beats, su forma de onda (48 picos) y «Licencias desde…»
   [resvg-js](https://github.com/yisibl/resvg-js) lo rasteriza a PNG. La portada (JPEG, PNG, WebP o AVIF) se descarga del
   almacenamiento y se convierte a un JPEG cuadrado de 600 px con el **ffmpeg** que la API ya usa para el audio; si falla,
   la imagen sale con la «M» de la marca en su lugar (nunca un error).
+- **Formato JPEG (2026-12-14):** el PNG con la portada pesaba ~310 KB y **WhatsApp no mostraba la vista previa** (pedía
+  la imagen y la descartaba; su límite práctico ronda los 300 KB). El PNG de resvg se convierte con ffmpeg a JPEG
+  (`-q:v 3`): ~70 KB sin diferencia visible. Si ffmpeg falla, se sirve el PNG.
 - **Fuentes:** `apps/api/assets/og/` guarda instancias estáticas de Archivo (negra cursiva y negrita, condensadas; y
   regular y seminegrita de ancho normal, para el contrato PDF, sacadas de la fuente variable de Google Fonts) e IBM
   Plex Mono, generadas con fonttools desde los paquetes de Fontsource (licencia OFL, incluida en la carpeta). satori no
