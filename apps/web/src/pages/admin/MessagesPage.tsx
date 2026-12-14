@@ -65,9 +65,13 @@ export default function MessagesPage() {
               </thead>
               <tbody>
                 {data.items.map((m) => (
-                  <tr key={m.id} className={m.status === 'unread' ? a.unread : undefined}>
+                  <tr key={m.id} className={m.status === 'unread' ? a.unread : m.status === 'archived' ? a.archived : undefined}>
                     <td>
-                      {m.status === 'unread' && <span className="visually-hidden">Sin leer: </span>}
+                      {m.status === 'unread' && (
+                        <span className={a.unreadDot}>
+                          <span className="visually-hidden">Sin leer: </span>
+                        </span>
+                      )}
                       {m.name} <span className={a.muted}>· {m.email}</span>
                     </td>
                     <td>
@@ -78,6 +82,12 @@ export default function MessagesPage() {
                         <>
                           {' '}
                           <Badge tone="accent">{m.serviceTitle}</Badge>
+                        </>
+                      )}
+                      {m.status === 'archived' && (
+                        <>
+                          {' '}
+                          <Badge>Archivado</Badge>
                         </>
                       )}
                     </td>

@@ -106,7 +106,6 @@ export function PublicLayout() {
             ))}
           </nav>
           <div className={s.actions}>
-            <ButtonLink to="/beats" variant="ghost" size="sm" icon="search" aria-label="Buscar beats" className={s.hideMobile} />
             <CartAction />
             <AccountAction />
             <button

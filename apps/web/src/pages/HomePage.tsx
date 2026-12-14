@@ -11,7 +11,7 @@ import { formatDuration, formatKeyLabel } from '../lib/format';
 import { useFeatured } from '../features/catalog/api';
 import { useBeatShelf } from '../features/catalog/useBeatShelf';
 import { useProducts } from '../features/products/api';
-import { ProductGrid } from '../features/products/ProductCard';
+import { ProductGrid, ProductShowcase } from '../features/products/ProductCard';
 import { ContactCta } from '../features/services/ServiceSections';
 import { useSiteSettings } from '../features/site/useSiteSettings';
 import { DEFAULT_SITE_NAME, type BeatListItem } from '@beats/shared';
@@ -39,6 +39,14 @@ const AREAS: { to: string; title: string; text: string; cta: string }[] = [
     text: 'Drumkits y plantillas vocales para FL Studio, con pago seguro y descarga inmediata.',
     cta: 'Ver productos',
   },
+];
+
+/** Franja bajo la portada: lo que es verdad para cualquier cliente, sin cifras inventadas. */
+const PROMISES: { icon: 'mail' | 'music' | 'download' | 'lock'; text: string }[] = [
+  { icon: 'music', text: 'Mezcla y master incluidos en el estudio' },
+  { icon: 'mail', text: 'Trabajamos contigo a distancia' },
+  { icon: 'download', text: 'Beats y productos con descarga inmediata' },
+  { icon: 'lock', text: 'Pago seguro con Stripe' },
 ];
 
 const GridSkeleton = () => (
@@ -128,11 +136,11 @@ export default function HomePage() {
           <div className={s.heroMain}>
             <p className={s.heroKicker}>Estudio en Palma de Mallorca · online</p>
             <h1 id="portada-titulo" className={s.heroTitle}>
-              Servicios musicales y producción
+              Servicios musicales <span className={s.heroHit}>y producción</span>
             </h1>
             <p className={s.heroLead}>
-              Grabamos, mezclamos y masterizamos tus canciones en nuestro estudio de Palma de Mallorca o a distancia, estés donde estés. Y si buscas
-              sonidos para producir, tienes nuestros drumkits, plantillas y beats.
+              Grabamos, mezclamos y masterizamos tus temas para que suenen como tienen que sonar: en nuestro estudio de Palma de Mallorca o a
+              distancia, estés donde estés. Y si produces, aquí tienes nuestros beats, drumkits y plantillas.
             </p>
             <div className={s.ctas}>
               <ButtonLink to="/servicios-online" variant="primary" size="lg" iconRight="arrowRight">
@@ -147,6 +155,14 @@ export default function HomePage() {
         </div>
       </section>
 
+      <ul className={`container ${s.promises}`} aria-label="Por qué con nosotros">
+        {PROMISES.map((pr) => (
+          <li key={pr.text}>
+            <Icon name={pr.icon} size={18} aria-hidden="true" /> {pr.text}
+          </li>
+        ))}
+      </ul>
+
       {(shelfPending || shelf.length > 0) && (
         <Section title="Beats destacados" id="beats" link={{ to: '/beats', label: 'Todos los beats' }}>
           <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
@@ -160,8 +176,11 @@ export default function HomePage() {
 
       <Section title="¿Qué necesitas?" id="apartados">
         <ul className={s.areas}>
-          {AREAS.map((a) => (
+          {AREAS.map((a, i) => (
             <li key={a.to} className={s.area}>
+              <span className={s.areaNumber} aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <h3 className={s.areaTitle}>
                 <Link to={a.to}>{a.title}</Link>
               </h3>
@@ -176,7 +195,13 @@ export default function HomePage() {
 
       {(products.isPending || topProducts.length > 0) && (
         <Section title="Productos digitales" id="productos" link={{ to: '/productos', label: 'Ver todos' }}>
-          {products.isPending ? <GridSkeleton /> : <ProductGrid products={topProducts} />}
+          {products.isPending ? (
+            <GridSkeleton />
+          ) : topProducts.length <= 2 ? (
+            <ProductShowcase products={topProducts} />
+          ) : (
+            <ProductGrid products={topProducts} />
+          )}
         </Section>
       )}
 

@@ -63,6 +63,36 @@
   letter-spacing: -0.01em;
 }
 
+.heroHit {
+  display: block;
+  color: var(--c-accent);
+  white-space: nowrap;
+}
+
+/* Franja de garantías bajo la portada, separada por líneas finas. */
+.promises {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  padding: 0;
+  list-style: none;
+}
+
+.promises li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding-block: var(--s-5);
+  border-top: 1px solid var(--c-border);
+  border-bottom: 1px solid var(--c-border);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+
+.promises svg {
+  flex: none;
+  color: var(--c-accent);
+}
+
 .heroLead {
   max-width: 54ch;
   font-size: var(--fs-lg);
@@ -159,12 +189,30 @@
 .area {
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
   gap: var(--s-3);
-  padding: var(--s-6);
+  min-height: 300px;
+  padding: var(--s-8) var(--s-6) var(--s-6);
+  overflow: hidden;
   border-radius: var(--r-lg);
   background: var(--c-surface);
   transition: background-color var(--t-fast) var(--ease);
+}
+
+/* Al pasar por encima, un halo verde sube desde abajo. */
+.area::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 70% at 50% 120%, rgb(51 214 58 / 0.22), transparent 70%);
+  opacity: 0;
+  transition: opacity var(--t-base) var(--ease);
+  pointer-events: none;
+}
+
+.area:hover::before,
+.area:focus-within::before {
+  opacity: 1;
 }
 
 .area:hover,
@@ -172,8 +220,19 @@
   background: var(--c-surface-2);
 }
 
+.areaNumber {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--c-accent);
+}
+
 .areaTitle {
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-3xl);
   font-weight: 900;
   font-style: italic;
   font-stretch: var(--stretch-display);
@@ -198,6 +257,14 @@
 
 .areaText {
   color: var(--c-text-muted);
+}
+
+.areaCta svg {
+  transition: translate var(--t-fast) var(--ease);
+}
+
+.area:hover .areaCta svg {
+  translate: 4px 0;
 }
 
 .areaCta {

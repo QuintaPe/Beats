@@ -53,61 +53,6 @@
   gap: var(--s-3);
 }
 
-/* ── Cinta de estilos ──────────────────────────────────────── */
-.ticker {
-  overflow: hidden;
-  border-block: 1px solid var(--c-border);
-  background: var(--c-accent);
-  color: var(--c-accent-ink);
-}
-
-.tickerTrack {
-  display: flex;
-  width: max-content;
-  animation: ticker 32s linear infinite;
-}
-
-.tickerTrack ul {
-  display: flex;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.tickerTrack li {
-  display: flex;
-  align-items: center;
-  gap: var(--s-4);
-  padding: var(--s-2) var(--s-4) var(--s-2) 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-lg);
-  font-weight: 900;
-  font-style: italic;
-  font-stretch: var(--stretch-display);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.tickerTrack li::after {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-@keyframes ticker {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tickerTrack {
-    animation: none;
-  }
-}
-
 /* ── Cifras ─────────────────────────────────────────────────── */
 .stats {
   display: grid;

@@ -2,23 +2,23 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 22px;
-  padding: 0 var(--s-2);
-  border-radius: var(--r-sm);
-  font-size: var(--fs-2xs);
-  font-weight: 500;
-  letter-spacing: 0.1em;
+  height: 24px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-full);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 700;
   white-space: nowrap;
-  background: var(--c-bg);
+  background: var(--c-surface-3);
   color: var(--c-text-muted);
-  border: 1px solid var(--c-border-strong);
 }
 
-/* Punto de estado: un LED cuadrado. */
+/* Punto de estado redondo, del color de la etiqueta. */
 .dot::before {
   content: '';
   width: 6px;
   height: 6px;
+  border-radius: 50%;
   background: currentColor;
 }
 
@@ -26,19 +26,16 @@
 .success {
   background: var(--c-accent-soft);
   color: var(--c-accent);
-  border-color: var(--c-accent-line);
 }
 
 .danger {
   background: var(--c-danger-soft);
   color: var(--c-danger);
-  border-color: var(--c-danger-line);
 }
 
 .info {
   background: var(--c-info-soft);
   color: var(--c-info);
-  border-color: rgb(157 183 232 / 0.35);
 }
 
 .spinner {
@@ -93,9 +90,8 @@
   gap: var(--s-3);
   padding: var(--s-16) var(--s-6);
   text-align: center;
-  background: var(--c-inset);
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  border-radius: var(--r-lg);
 }
 
 .stateIcon {
@@ -103,9 +99,8 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border: 1px solid var(--c-border-strong);
-  border-radius: var(--r-sm);
-  background: var(--c-surface-2);
+  border-radius: 50%;
+  background: var(--c-surface-3);
   color: var(--c-text-muted);
 }
 
@@ -123,9 +118,8 @@
   display: flex;
   gap: var(--s-3);
   padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   font-size: var(--fs-sm);
-  border: 1px solid;
 }
 
 .alert > svg {

@@ -60,13 +60,7 @@ function TagPicker({ value, onChange }: { value: string[]; onChange: (ids: strin
     <div className={s.tags}>
       <div className={s.chips} role="group" aria-label="Etiquetas">
         {tags.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={s.chip}
-            aria-pressed={selected.has(t.id)}
-            onClick={() => toggle(t.id)}
-          >
+          <button key={t.id} type="button" className={s.chip} aria-pressed={selected.has(t.id)} onClick={() => toggle(t.id)}>
             #{t.name}
           </button>
         ))}
@@ -121,7 +115,7 @@ export function BeatInfoForm({
           <Input value={values.slug ?? ''} onChange={(e) => form.setValue('slug', e.target.value || undefined)} />
         </Field>
       )}
-      <div className={a.formGrid}>
+      <div className={`${a.formGrid} ${a.formGrid3}`}>
         <Field label="Género" error={errors.genreId} optional>
           <Select value={values.genreId ?? ''} onChange={(e) => form.setValue('genreId', e.target.value || null)}>
             <option value="">Sin género</option>

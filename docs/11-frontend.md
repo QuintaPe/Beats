@@ -340,8 +340,7 @@ redirige `/media`; conexiones a la API y al almacenamiento (`VITE_UPLOAD_ORIGINS
 
 - **Sobre nosotros** (`pages/AboutPage`): cuenta la historia del estudio con actitud y no repite la portada (sin
   portadas de beats ni «Qué hacemos»). Titular enorme en dos golpes («Aquí no se hacen demos. / Se hacen temas.», el
-  segundo en verde), cinta verde de estilos en movimiento (quieta con movimiento reducido), cifras grandes, «Cómo
-  llegamos hasta aquí» por años (año enorme en contorno, «Hoy» relleno en verde), una frase a todo el ancho, «Nuestras
+  segundo en verde), cifras grandes, «Cómo llegamos hasta aquí» por años (año enorme en contorno, «Hoy» relleno en verde), una frase a todo el ancho, «Nuestras
   reglas» (01–03 en contorno verde) y el bloque de contacto. Los textos están en `features/about/story.ts` y **son
   provisionales e inventados** (fechas, cifras e historia): hay que cambiarlos por los reales antes de publicar. Si
   Ajustes tiene texto «Sobre nosotros», su primer párrafo sustituye a la entradilla. La fila de 4 portadas de la
@@ -395,3 +394,81 @@ redirige `/media`; conexiones a la API y al almacenamiento (`VITE_UPLOAD_ORIGINS
   las tarjetas (aviso de precios orientativos), «Dudas» (cuatro preguntas plegables sobre precio, exclusividad,
   entrega y condiciones, en dos columnas) y un cierre «Ahora, encuentra tu beat» hacia el catálogo. `LicenseCard`
   acepta `id`.
+- **Carrito** (`pages/CartPage`): cabecera de flyer «Carrito» con el número de artículos en un círculo verde. Cada
+  línea lleva portada de 88 px con sombra, título en cursiva de la marca, la licencia como etiqueta (verde si es
+  exclusiva), los formatos y el precio en grande. Debajo, enlaces para seguir comprando (beats y productos). El resumen
+  es un panel con halo verde: total en grande («N artículos · IVA incluido»), botón de pago y lo que pasa al pagar
+  (Stripe, descarga al momento, recibo por correo). Nuevo icono `arrowLeft`.
+- **Compra completada** (`pages/PurchaseCompletePage`): con el pago confirmado, la cabecera dice «Ya es tuyo» con el
+  número de pedido encima y una etiqueta verde «Pago confirmado»; el recibo va en filas (título en cursiva, licencia,
+  precio), el total pagado en grande y los botones «Ir a mis descargas» y «Seguir escuchando». Los demás estados
+  (confirmando, reembolso, sin completar) mantienen sus mensajes bajo la cabecera «Tu compra».
+- **Cuenta** (`pages/AccountPage`): cabecera de flyer con el nombre del artista en grande, el correo, la etiqueta
+  «Verificado» y la fecha de alta; a la derecha, desde la primera compra, las cifras (compras, pedidos e «Invertido en
+  tu música» en verde) y «Cerrar sesión». Pestañas grandes en la cursiva de la marca (mismos nombres). En «Compras y
+  descargas» (`features/orders/AccountLibrary`) cada compra lleva portada de 112 px, título en cursiva y la licencia
+  como etiqueta (verde si es exclusiva); los pedidos son paneles con el total en grande; perfil y contraseña van en dos
+  paneles lado a lado en escritorio.
+- **Página principal** (`pages/HomePage`, revisión de tono): el título mantiene su texto («Servicios musicales y
+  producción», lo buscan las pruebas) con «y producción» en verde en su propia línea; entrada más segura. Bajo la
+  portada, una franja de garantías sin cifras inventadas (mezcla y master incluidos en el estudio, trabajo a
+  distancia, descarga inmediata, pago con Stripe). «¿Qué necesitas?» numera los tres apartados 01–03 en contorno
+  verde, con títulos más grandes y un halo verde al pasar por encima. Con uno o dos productos, la sección de productos
+  usa `ProductShowcase` en lugar de la rejilla.
+- **404** (`pages/NotFoundPage`): sin la onda plana de «sin señal» (estética de aparato). Un «404» gigante en contorno
+  verde junto al titular «Este tema / no está en la lista», el motivo (por defecto «La página no existe o se ha
+  movido.», o el `what` de la ficha de beat o producto) y salidas a inicio, beats y contacto. Debajo, «Mientras tanto,
+  dale al play» con la fila de beats de la portada (`useBeatShelf`), si hay.
+- **Contacto, ajuste de coherencia:** el titular pasa a «Hablemos / de tu música» (segunda línea en verde); las tres
+  partes del formulario llevan número 01–03 en contorno verde y título en mayúsculas cursivas, como los pasos de
+  Estudio y Servicios online; las opciones de servicio son paneles rellenos sin borde (la elegida, con filo verde) y
+  los grupos se rotulan en verde; «Tu consulta» es un panel con halo verde, como el total del carrito, con el precio
+  en la cursiva de la marca.
+- **Panel, base y Resumen** (`app/layouts/AdminLayout`, `features/admin/admin.module.css`, `pages/admin/DashboardPage`):
+  sin estética de aparato. Títulos de pantalla y de panel en la cursiva de la marca, en mayúsculas; paneles y tablas
+  rellenos y redondeados sin borde; cabeceras de tabla en la letra normal (no mono). Barra lateral con el rótulo
+  «Panel» en píldora verde y enlaces redondeados. En el Resumen, las cifras van en paneles sueltos (ingresos con halo
+  verde) con el número en la cursiva de la marca; las barras de reproducciones son lisas (no segmentadas como un
+  vúmetro) y los rankings llevan el puesto 01, 02… en contorno verde.
+- **Etiquetas, avisos y estados vacíos** (`components/Feedback`): las etiquetas (`Badge`) son píldoras en la letra
+  normal, sin borde ni espaciado de máquina, y el punto de estado es redondo (antes un «LED» cuadrado); los avisos
+  (`Alert`) y los estados vacíos van sin borde y redondeados. Afecta a la web y al panel.
+- **Panel · Servicios** (`pages/admin/ServicesAdminPage`): las dos tablas (online y presenciales) comparten anchos de
+  columna (`colgroup` + `table-layout: fixed`, clase `.fixed`) para quedar alineadas. En los formularios del panel,
+  `.formGrid` alinea arriba (un campo con ayuda ya no estira a sus vecinos de fila).
+- **Panel · Productos** (`pages/admin/ProductEditPage`): en «Publicación», precio y ventas en grande (`.figures`) y
+  «Eliminar» aparte, al pie del panel con su condición (`.danger`). La columna lateral (publicación y archivos) es
+  fija al hacer scroll en escritorio (`.aside`). Las tarjetas de archivos (`FileSlot`) son rellenas, sin borde
+  (también en la ficha de beat). El listado no necesitó cambios propios.
+- **Panel · Beats** (`pages/admin/BeatEditPage`, `features/admin/BeatInfoForm`): en «Publicación», escuchas, ventas y
+  «desde» en grande (`.figures`) y «Eliminar» aparte al pie (`.danger`), como en productos. Género, BPM y tonalidad
+  en una sola fila (`.formGrid3`). En «Licencias y precios», la exclusiva lleva la etiqueta «Exclusiva». Las columnas
+  de la ficha usan `.stack` (sin fijar al hacer scroll, porque la lateral es más alta que la pantalla). El listado y
+  «Nuevo beat» no necesitaron cambios propios.
+- **Panel · Ventas** (`pages/admin/SaleDetailPage`): en el detalle, el total va en grande en la cursiva de la marca
+  (fila `.totalRow`) y los importes en negrita con cifras tabulares (no mono); una tabla dentro de un panel ya no
+  repite su fondo ni sus esquinas. El listado no necesitó cambios propios.
+- **Panel · Licencias** (`pages/admin/LicensesAdminPage`): en el formulario, las casillas («Archivos incluidos» y
+  radio/exclusiva/activa) van en fila con aire entre opciones (`.checks`) y el rótulo del grupo como el de un campo
+  (`.groupLabel`). En la tabla, los archivos usan las etiquetas cortas de la web («MP3 · WAV · Stems»), no el tipo en
+  mayúsculas.
+- **Panel · Géneros y etiquetas** (`pages/admin/TaxonomyPage`): plurales correctos («1 beat», «2 beats», también en el
+  aviso al eliminar) y «Todavía no hay ninguna» para etiquetas. Arreglo general en `Button`: el icono no se encoge
+  cuando el botón va apretado en una fila (el «+» de «Añadir» se quedaba en un punto).
+- **Panel · Mensajes** (`pages/admin/MessagesPage`, `MessageDetailPage`): en la bandeja, los no leídos llevan un punto
+  verde y el remitente en negrita (antes, un filo verde pegado al borde) y los archivados salen atenuados con la
+  etiqueta «Archivado». En el detalle, el mensaje y sus acciones a la izquierda y un panel «Remitente» a la derecha
+  (nombre, correo, Instagram o teléfono, servicio) en filas etiqueta / valor (`.facts`), en lugar de todo en una
+  línea gris bajo el asunto.
+- **Panel · Usuarios** (`pages/admin/UsersPage`): la etiqueta de rol «Admin» va en azul (`info`) para no confundirse
+  con el estado «Verificado» en verde. El resto ya encajaba con la base nueva.
+- **Panel · Correos enviados** (`pages/admin/EmailsPage`): bajo el asunto (en negrita) sale el nombre legible de la
+  plantilla («Confirmación de pedido», «Entrega de licencias»…) en lugar del identificador en mono. Los nombres viven en
+  `features/admin/emailLabels.ts`, compartido con el detalle de una venta (que antes tenía su propia lista, incompleta).
+- **Panel · Ajustes** (`pages/admin/SettingsPage`): las ayudas de «Sobre nosotros» dicen la verdad tras el rediseño
+  (el título no se muestra porque la página tiene titular propio; del texto solo se usa el primer párrafo como entrada
+  y para buscadores). «Redes sociales» queda separada por una línea (`.subsection`) en vez de un simple margen.
+- **Transiciones entre páginas** ([ADR-0017](adr/0017-transiciones-entre-paginas.md)): todas las navegaciones que
+  cambian de ruta usan View Transitions (fundido con un leve desplazamiento hacia arriba), activadas en un solo sitio
+  (`lib/viewTransitions.ts`, llamado desde `app/router.tsx`). Cabecera, barra lateral del panel, reproductor y avisos
+  se quedan quietos; los filtros (solo cambian `?…`) no animan; con «reducir movimiento», nada.

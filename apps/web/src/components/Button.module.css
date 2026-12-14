@@ -19,6 +19,11 @@
 }
 
 /* Pulsado: se encoge un poco, como un botón de reproductor. */
+/* El icono nunca se encoge, aunque el botón esté apretado en una fila (si no, se queda en un punto). */
+.button svg {
+  flex: none;
+}
+
 .button:active:not(:disabled) {
   transform: scale(0.97);
 }

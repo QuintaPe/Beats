@@ -36,7 +36,7 @@ export function AdminLayout() {
       <Seo title="Panel de administración" noindex />
       <aside className={s.sidebar}>
         <span className={s.brand}>
-          <span className="led led-on" aria-hidden="true" />
+          <span className={s.dot} aria-hidden="true" />
           <span className={s.brandName}>{name}</span>
           <span className={s.brandTag}>Panel</span>
         </span>
@@ -57,11 +57,7 @@ export function AdminLayout() {
           <NavLink to="/" className={s.link}>
             <Icon name="external" size={18} /> Ver la web
           </NavLink>
-          <button
-            className={s.link}
-            onClick={() => logout.mutate()}
-            disabled={logout.isPending}
-          >
+          <button className={s.link} onClick={() => logout.mutate()} disabled={logout.isPending}>
             <Icon name="logout" size={18} /> Cerrar sesión
           </button>
         </div>

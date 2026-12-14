@@ -1,11 +1,9 @@
-/* Indicadores unidos en una franja, como los medidores de una mesa: líneas de 1 px, sin huecos. */
+/* Cifras en paneles sueltos; los ingresos, con halo verde, abren la fila. */
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  margin-bottom: var(--s-6);
-  background: var(--c-surface);
-  border-top: 1px solid var(--c-border-strong);
-  border-left: 1px solid var(--c-border);
+  gap: var(--s-3);
+  margin-bottom: var(--s-5);
 }
 
 .tile {
@@ -13,19 +11,33 @@
   gap: var(--s-2);
   align-content: start;
   padding: var(--s-5);
-  border-right: 1px solid var(--c-border);
-  border-bottom: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.tileMain {
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgb(51 214 58 / 0.16), transparent 70%),
+    var(--c-surface);
 }
 
 a.tile:hover {
-  background: var(--c-surface-2);
+  background-color: var(--c-surface-2);
 }
 
 .tileValue {
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xl);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3vw, 2.5rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+
+.tileHot {
+  color: var(--c-accent);
 }
 
 .tileNote {
@@ -45,8 +57,7 @@ a.tile:hover {
   flex-direction: column;
   justify-content: space-between;
   height: 180px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--c-text-faint);
   text-align: right;
 }
@@ -56,7 +67,7 @@ a.tile:hover {
   height: 180px;
   display: flex;
   align-items: flex-end;
-  gap: 2px; /* separación de superficie entre barras */
+  gap: 3px;
   border-bottom: 1px solid var(--c-border-strong);
   background-image: linear-gradient(var(--c-border) 1px, transparent 1px);
   background-size: 100% 50%;
@@ -73,8 +84,8 @@ a.tile:hover {
 .bar {
   width: 100%;
   min-height: 0;
-  /* Barra segmentada como un vúmetro de LED. */
-  background: repeating-linear-gradient(to top, var(--c-accent) 0 3px, transparent 3px 5px);
+  border-radius: 3px 3px 0 0;
+  background: var(--c-accent);
   transition: opacity var(--t-fast);
 }
 
@@ -95,8 +106,8 @@ a.tile:hover {
   display: none;
   padding: var(--s-2) var(--s-3);
   background: var(--c-surface-3);
-  border: 1px solid var(--c-border-strong);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.4);
   white-space: nowrap;
   font-size: var(--fs-xs);
   pointer-events: none;
@@ -110,8 +121,7 @@ a.tile:hover {
   grid-column: 2;
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--c-text-faint);
 }
 
@@ -125,17 +135,30 @@ a.tile:hover {
 
 .top li {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--s-3);
-  font-size: var(--fs-sm);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--c-border);
+  font-weight: 600;
   counter-increment: top;
 }
 
+.top li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* Puesto en la cursiva de la marca, en contorno verde. */
 .top li::before {
-  content: counter(top);
-  font-family: var(--font-mono);
-  color: var(--c-text-faint);
-  width: 2ch;
+  content: counter(top, decimal-leading-zero);
+  width: 2.5ch;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 900;
+  font-style: italic;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--c-accent);
 }
 
 .top a {

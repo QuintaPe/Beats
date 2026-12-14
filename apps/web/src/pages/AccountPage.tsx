@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { changePasswordSchema, updateProfileSchema, PASSWORD_MIN_LENGTH, type PublicUser } from '@beats/shared';
 import { Button } from '../components/Button';
-import { Alert, Badge } from '../components/Feedback';
+import { Alert } from '../components/Feedback';
+import { Icon } from '../components/Icon';
 import { Field, FormError, Input, PasswordInput } from '../components/Form';
-import { PageHeader, pageStyles } from '../components/Page';
 import { useToast } from '../components/Toast';
 import { useLogout, useSession, useSetSession } from '../features/auth/session';
 import { LicensesList, OrdersList } from '../features/orders/AccountLibrary';
-import tabs from './AccountPage.module.css';
+import { useMyLicenses, useMyOrders } from '../features/cart/api';
+import a from './AccountPage.module.css';
 import { api, errorMessage } from '../lib/api';
-import { formatDate } from '../lib/format';
+import { formatDate, formatMoney } from '../lib/format';
 import { Seo } from '../lib/seo';
 import { useForm } from '../lib/useForm';
 
@@ -23,8 +24,8 @@ function ProfileForm({ user }: { user: PublicUser }) {
     toast('Perfil actualizado');
   });
   return (
-    <form onSubmit={form.handleSubmit} noValidate className={pageStyles.card} style={{ display: 'grid', gap: 'var(--s-5)' }}>
-      <h2 style={{ fontSize: 'var(--fs-xl)' }}>Perfil</h2>
+    <form onSubmit={form.handleSubmit} noValidate className={a.panel}>
+      <h2 className={a.panelTitle}>Perfil</h2>
       <FormError>{form.formError}</FormError>
       <Field label="Nombre o nombre artístico" error={form.errors.name}>
         <Input autoComplete="name" value={form.values.name} onChange={(e) => form.setValue('name', e.target.value)} />
@@ -49,11 +50,15 @@ function PasswordForm() {
     toast('Contraseña actualizada. Se han cerrado tus otras sesiones.');
   });
   return (
-    <form onSubmit={form.handleSubmit} noValidate className={pageStyles.card} style={{ display: 'grid', gap: 'var(--s-5)' }}>
-      <h2 style={{ fontSize: 'var(--fs-xl)' }}>Contraseña</h2>
+    <form onSubmit={form.handleSubmit} noValidate className={a.panel}>
+      <h2 className={a.panelTitle}>Contraseña</h2>
       <FormError>{form.formError}</FormError>
       <Field label="Contraseña actual" error={form.errors.currentPassword}>
-        <PasswordInput autoComplete="current-password" value={form.values.currentPassword} onChange={(e) => form.setValue('currentPassword', e.target.value)} />
+        <PasswordInput
+          autoComplete="current-password"
+          value={form.values.currentPassword}
+          onChange={(e) => form.setValue('currentPassword', e.target.value)}
+        />
       </Field>
       <Field label="Nueva contraseña" error={form.errors.newPassword} hint={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres.`}>
         <PasswordInput autoComplete="new-password" value={form.values.newPassword} onChange={(e) => form.setValue('newPassword', e.target.value)} />
@@ -93,6 +98,31 @@ function VerificationNotice() {
   );
 }
 
+/** Cifras de la cabecera: compras activas, pedidos pagados y lo invertido (solo desde la primera compra). */
+function AccountStats() {
+  const licenses = useMyLicenses();
+  const orders = useMyOrders();
+  if (!licenses.data || !orders.data) return null;
+  const paid = orders.data.filter((o) => o.status === 'paid');
+  if (paid.length === 0) return null;
+  const spent = paid.reduce((sum, o) => sum + o.totalCents, 0);
+  const stats = [
+    { value: String(licenses.data.filter((g) => g.status === 'active').length), label: 'Compras' },
+    { value: String(paid.length), label: 'Pedidos' },
+    { value: formatMoney(spent, paid[0]?.currency ?? 'EUR'), label: 'Invertido en tu música' },
+  ];
+  return (
+    <dl className={a.stats}>
+      {stats.map((st) => (
+        <div key={st.label}>
+          <dt>{st.label}</dt>
+          <dd className="tnum">{st.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 const TABS = [
   { id: 'licencias', label: 'Compras y descargas' },
   { id: 'pedidos', label: 'Pedidos' },
@@ -118,31 +148,37 @@ export default function AccountPage() {
   return (
     <>
       <Seo title="Mi cuenta" noindex />
-      <PageHeader
-        eyebrow="Mi cuenta"
-        title={user.name}
-        lead={
-          <span style={{ display: 'inline-flex', gap: 'var(--s-3)', alignItems: 'center', flexWrap: 'wrap' }}>
-            {user.email}
-            {user.emailVerified ? <Badge tone="success">Verificado</Badge> : <Badge tone="info">Sin verificar</Badge>}
-            <span style={{ fontSize: 'var(--fs-sm)' }}>· Cliente desde {formatDate(user.createdAt)}</span>
-          </span>
-        }
-        actions={
-          <Button
-            variant="ghost"
-            icon="logout"
-            loading={logout.isPending}
-            onClick={() => logout.mutate()}
-          >
-            Cerrar sesión
-          </Button>
-        }
-      />
-      <div className="container" style={{ display: 'grid', gap: 'var(--s-6)', maxWidth: 860, marginInline: 'auto', paddingBottom: 'var(--s-16)' }}>
+      <section className={a.hero} aria-labelledby="cuenta-titulo">
+        <div className={`container ${a.heroGrid}`}>
+          <div className={a.heroMain}>
+            <p className={a.kicker}>Tu cuenta</p>
+            <h1 id="cuenta-titulo" className={a.title}>
+              {user.name}
+            </h1>
+            <p className={a.who}>
+              <span>{user.email}</span>
+              {user.emailVerified ? (
+                <span className={a.verified}>
+                  <Icon name="check" size={14} aria-hidden="true" /> Verificado
+                </span>
+              ) : (
+                <span className={a.unverified}>Sin verificar</span>
+              )}
+              <span className={a.since}>Cliente desde {formatDate(user.createdAt)}</span>
+            </p>
+          </div>
+          <div className={a.heroSide}>
+            <AccountStats />
+            <Button variant="ghost" size="sm" icon="logout" loading={logout.isPending} onClick={() => logout.mutate()}>
+              Cerrar sesión
+            </Button>
+          </div>
+        </div>
+      </section>
+      <div className={`container ${a.content}`}>
         {notice && <Alert tone="info">{notice}</Alert>}
         {!user.emailVerified && <VerificationNotice />}
-        <div role="tablist" aria-label="Secciones de la cuenta" className={tabs.tabs}>
+        <div role="tablist" aria-label="Secciones de la cuenta" className={a.tabs}>
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -151,7 +187,7 @@ export default function AccountPage() {
               aria-selected={tab === t.id}
               aria-controls={`panel-${t.id}`}
               tabIndex={tab === t.id ? 0 : -1}
-              className={tabs.tab}
+              className={a.tab}
               onClick={() => selectTab(t.id)}
               onKeyDown={(e) => {
                 if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -165,7 +201,7 @@ export default function AccountPage() {
             </button>
           ))}
         </div>
-        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} style={{ display: 'grid', gap: 'var(--s-6)' }}>
+        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className={tab === 'perfil' ? a.profileGrid : a.panelBody}>
           {tab === 'licencias' && <LicensesList />}
           {tab === 'pedidos' && <OrdersList />}
           {tab === 'perfil' && (

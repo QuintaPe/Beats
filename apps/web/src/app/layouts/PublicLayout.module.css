@@ -9,6 +9,7 @@
 }
 
 .header {
+  view-transition-name: site-header;
   position: sticky;
   top: 0;
   z-index: 30;
@@ -168,10 +169,6 @@
   }
 }
 
-.hideMobile {
-  display: none;
-}
-
 .main {
   flex: 1;
   /* Mientras llega el código de la página (rutas diferidas) el contenido está vacío: sin esta altura el pie se pinta
@@ -223,10 +220,6 @@
 
   .menuButton {
     display: none;
-  }
-
-  .hideMobile {
-    display: inline-flex;
   }
 
   /* Marca a la izquierda; enlaces (y redes, si hay) ajustados a su contenido a la derecha, sin saltos de línea. */

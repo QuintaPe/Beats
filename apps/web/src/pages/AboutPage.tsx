@@ -1,6 +1,6 @@
 import { DEFAULT_SITE_NAME } from '@beats/shared';
 import { ButtonLink } from '../components/Button';
-import { ABOUT_GENRES, ABOUT_HEADLINE, ABOUT_LEAD, ABOUT_QUOTE, ABOUT_RULES, ABOUT_STATS, ABOUT_TIMELINE } from '../features/about/story';
+import { ABOUT_HEADLINE, ABOUT_LEAD, ABOUT_QUOTE, ABOUT_RULES, ABOUT_STATS, ABOUT_TIMELINE } from '../features/about/story';
 import { ContactCta } from '../features/services/ServiceSections';
 import { useSiteSettings } from '../features/site/useSiteSettings';
 import { aboutMeta } from '../lib/routeMeta';
@@ -41,19 +41,6 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-
-      {/* Cinta de estilos: decorativa, se repite para que el desplazamiento no tenga cortes. */}
-      <div className={s.ticker} aria-label={`Estilos: ${ABOUT_GENRES.join(', ')}`}>
-        <div className={s.tickerTrack} aria-hidden="true">
-          {[0, 1].map((n) => (
-            <ul key={n}>
-              {ABOUT_GENRES.map((g) => (
-                <li key={g}>{g}</li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </div>
 
       <div className="container">
         <dl className={s.stats}>

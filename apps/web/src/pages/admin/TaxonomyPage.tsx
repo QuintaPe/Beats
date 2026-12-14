@@ -81,7 +81,7 @@ function TaxonomyList({
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data!.length === 0 ? (
-        <p className={a.muted}>Todavía no hay ninguno.</p>
+        <p className={a.muted}>{endpoint === 'tags' ? 'Todavía no hay ninguna.' : 'Todavía no hay ninguno.'}</p>
       ) : (
         <div className={a.tableWrap}>
           <table className={a.table}>
@@ -91,7 +91,12 @@ function TaxonomyList({
                   <td>
                     {editing?.id === it.id ? (
                       <form onSubmit={rename} style={{ display: 'flex', gap: 'var(--s-2)' }}>
-                        <Input autoFocus aria-label="Nuevo nombre" value={editing.name} onChange={(e) => setEditing({ id: it.id, name: e.target.value })} />
+                        <Input
+                          autoFocus
+                          aria-label="Nuevo nombre"
+                          value={editing.name}
+                          onChange={(e) => setEditing({ id: it.id, name: e.target.value })}
+                        />
                         <Button type="submit" size="sm" variant="primary" loading={busy}>
                           Guardar
                         </Button>
@@ -106,11 +111,17 @@ function TaxonomyList({
                     )}
                   </td>
                   <td className="mono" style={{ width: 90 }}>
-                    {it.beatCount} beats
+                    {it.beatCount} {it.beatCount === 1 ? 'beat' : 'beats'}
                   </td>
                   <td style={{ width: 1 }}>
                     <div className={a.actions} style={{ flexWrap: 'nowrap' }}>
-                      <Button size="sm" variant="ghost" icon="edit" aria-label={`Renombrar ${it.name}`} onClick={() => setEditing({ id: it.id, name: it.name })} />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon="edit"
+                        aria-label={`Renombrar ${it.name}`}
+                        onClick={() => setEditing({ id: it.id, name: it.name })}
+                      />
                       <Button size="sm" variant="ghost" icon="trash" aria-label={`Eliminar ${it.name}`} onClick={() => setDeleting(it)} />
                     </div>
                   </td>
@@ -132,8 +143,8 @@ function TaxonomyList({
         {!deleting?.beatCount
           ? 'No está asignado a ningún beat.'
           : endpoint === 'genres'
-            ? `${deleting.beatCount} beats quedarán sin género (no se borran).`
-            : `Se quitará de ${deleting.beatCount} beats.`}
+            ? `${deleting.beatCount} ${deleting.beatCount === 1 ? 'beat quedará' : 'beats quedarán'} sin género (no se borran).`
+            : `Se quitará de ${deleting.beatCount} ${deleting.beatCount === 1 ? 'beat' : 'beats'}.`}
       </ConfirmDialog>
     </section>
   );

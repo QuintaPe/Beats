@@ -249,7 +249,15 @@ function CategoryTable({
         <p className={a.muted}>No hay servicios en esta categoría.</p>
       ) : (
         <div className={a.tableWrap}>
-          <table className={a.table}>
+          <table className={`${a.table} ${a.fixed}`}>
+            {/* Mismos anchos en las dos tablas (online y presenciales) para que las columnas queden alineadas. */}
+            <colgroup>
+              <col style={{ width: 104 }} />
+              <col />
+              <col style={{ width: '30%' }} />
+              <col style={{ width: 120 }} />
+              <col style={{ width: 150 }} />
+            </colgroup>
             <thead>
               <tr>
                 <th scope="col">Orden</th>
@@ -266,7 +274,13 @@ function CategoryTable({
                 <tr key={s.id}>
                   <td>
                     <div className={a.actions} style={{ gap: 'var(--s-1)', flexWrap: 'nowrap' }}>
-                      <Button size="sm" variant="ghost" aria-label={`Subir ${s.title}`} disabled={i === 0 || !!moving} onClick={() => void move(i, -1)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Subir ${s.title}`}
+                        disabled={i === 0 || !!moving}
+                        onClick={() => void move(i, -1)}
+                      >
                         ↑
                       </Button>
                       <Button
@@ -340,7 +354,9 @@ export default function ServicesAdminPage() {
       <div className={a.head}>
         <div>
           <h1 className={a.title}>Servicios</h1>
-          <p className={a.sub}>Servicios online y presenciales. Se muestran con su precio y se consultan por el formulario de contacto, sin pago en la web.</p>
+          <p className={a.sub}>
+            Servicios online y presenciales. Se muestran con su precio y se consultan por el formulario de contacto, sin pago en la web.
+          </p>
         </div>
         {!editing && !editingTexts && (
           <div className={a.actions}>
@@ -396,8 +412,8 @@ export default function ServicesAdminPage() {
         onConfirm={() => void remove()}
         onCancel={() => setDeleting(null)}
       >
-        Se eliminará «{deleting?.title}». Los mensajes recibidos sobre este servicio conservan su nombre. Si solo quieres ocultarlo de la web,
-        edítalo y desmarca «Activo».
+        Se eliminará «{deleting?.title}». Los mensajes recibidos sobre este servicio conservan su nombre. Si solo quieres ocultarlo de la web, edítalo
+        y desmarca «Activo».
       </ConfirmDialog>
     </>
   );

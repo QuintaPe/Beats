@@ -21,3 +21,4 @@ Estados: **Propuesta** → **Aceptada** / **Rechazada** / **Sustituida por ADR-X
 | [0014](0014-pedidos-con-beats-y-productos.md) | Pedidos con licencias de beats y productos digitales | Aceptada |
 | [0015](0015-identidad-visual-mpr.md) | Identidad visual de MPR Beats: panel de estudio con el verde de la marca | Aceptada |
 | [0016](0016-imagenes-para-compartir.md) | Imágenes para compartir en redes generadas por la API | Aceptada |
+| [0017](0017-transiciones-entre-paginas.md) | Transiciones entre páginas con View Transitions | Aceptada |

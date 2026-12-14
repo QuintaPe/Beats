@@ -1,6 +1,120 @@
+/* Cuenta: cabecera de flyer con el nombre del artista y sus cifras, pestañas grandes y la biblioteca debajo. */
+.hero {
+  padding-block: clamp(var(--s-12), 7vw, var(--s-20)) var(--s-10);
+  background: radial-gradient(55% 130% at 100% 0%, rgb(51 214 58 / 0.1), transparent 70%);
+}
+
+.heroGrid {
+  display: grid;
+  gap: var(--s-8);
+  align-items: end;
+}
+
+.heroMain {
+  min-width: 0;
+}
+
+.kicker {
+  margin-bottom: var(--s-3);
+  font-weight: 600;
+  color: var(--c-accent);
+}
+
+.title {
+  font-size: clamp(3rem, 7.5vw, 6.5rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  margin-top: var(--s-5);
+  color: var(--c-text-muted);
+}
+
+.verified,
+.unverified {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 1px var(--s-3);
+  border-radius: var(--r-full);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.verified {
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+}
+
+.unverified {
+  border: 1px solid var(--c-border-strong);
+  color: var(--c-text);
+}
+
+.since {
+  font-size: var(--fs-sm);
+  color: var(--c-text-faint);
+}
+
+.heroSide {
+  display: grid;
+  gap: var(--s-5);
+  justify-items: start;
+}
+
+/* Cifras en la cursiva de los flyers, separadas por líneas finas. */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-8);
+  margin: 0;
+}
+
+.stats div {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.stats dt {
+  order: 2;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  line-height: 0.9;
+}
+
+.stats div:last-child dd {
+  color: var(--c-accent);
+}
+
+.content {
+  display: grid;
+  gap: var(--s-6);
+  padding-bottom: var(--s-16);
+}
+
+/* Pestañas grandes, en mayúsculas de la marca, con el filo verde en la activa. */
 .tabs {
   display: flex;
-  gap: var(--s-1);
+  gap: var(--s-6);
   overflow-x: auto;
   overflow-y: hidden; /* el filo activo baja 1 px sobre la línea: sin esto aparece una barra de desplazamiento vertical */
   border-bottom: 1px solid var(--c-border);
@@ -8,13 +122,17 @@
 
 .tab {
   flex: none;
-  padding: var(--s-3) var(--s-4);
-  border-bottom: 2px solid transparent;
+  padding-block: var(--s-3);
+  border-bottom: 3px solid transparent;
   margin-bottom: -1px;
-  color: var(--c-text-muted);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  font-stretch: var(--stretch-label);
+  color: var(--c-text-faint);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  transition: color var(--t-fast) var(--ease);
 }
 
 .tab:hover {
@@ -24,4 +142,57 @@
 .tab[aria-selected='true'] {
   border-bottom-color: var(--c-accent);
   color: var(--c-text);
+}
+
+.panelBody {
+  display: grid;
+  gap: var(--s-6);
+}
+
+/* Perfil y contraseña, lado a lado en escritorio. */
+.profileGrid {
+  display: grid;
+  gap: var(--s-6);
+  align-items: start;
+}
+
+.panel {
+  display: grid;
+  gap: var(--s-5);
+  padding: clamp(var(--s-5), 4vw, var(--s-8));
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+}
+
+.panelTitle {
+  font-size: var(--fs-2xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+@media (max-width: 599px) {
+  .tabs {
+    gap: var(--s-4);
+  }
+
+  .tab {
+    font-size: var(--fs-base);
+  }
+}
+
+@media (min-width: 900px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .heroSide {
+    justify-items: end;
+  }
+
+  .profileGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

@@ -32,6 +32,11 @@
   letter-spacing: -0.01em;
 }
 
+.titleHit {
+  display: block;
+  color: var(--c-accent);
+}
+
 .lead {
   max-width: 48ch;
   margin-top: var(--s-5);
@@ -110,11 +115,28 @@
 .sectionTitle {
   float: left; /* también es el legend del fieldset: así se comporta como un título normal */
   width: 100%;
+  margin-bottom: var(--s-2);
+  padding: 0;
   font-family: var(--font-display);
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-3xl);
   font-weight: 900;
   font-style: italic;
   font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.95;
+}
+
+/* Pasos numerados en contorno verde, como los de Estudio y Servicios online. */
+.step {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+}
+
+.step::before {
+  content: attr(data-step);
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--c-accent);
 }
 
 .pair {
@@ -139,7 +161,8 @@
 
 .groupLabel {
   font-size: var(--fs-sm);
-  color: var(--c-text-muted);
+  font-weight: 600;
+  color: var(--c-accent);
 }
 
 /* Opciones iguales en rejilla: nombre y, debajo, detalle y precio. Un círculo a la derecha marca la elegida. */
@@ -154,15 +177,14 @@
   display: grid;
   align-content: start;
   gap: 2px;
-  min-height: 64px;
-  padding: var(--s-3) var(--s-10) var(--s-3) var(--s-4);
-  border-radius: var(--r-md);
-  border: 1px solid var(--c-border-strong);
-  background: var(--c-bg-raised);
+  min-height: 76px;
+  padding: var(--s-4) var(--s-10) var(--s-4) var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
   cursor: pointer;
   transition:
     background-color var(--t-fast) var(--ease),
-    border-color var(--t-fast) var(--ease);
+    box-shadow var(--t-fast) var(--ease);
 }
 
 /* El radio real queda invisible pero sigue siendo el control (teclado y lectores de pantalla). */
@@ -176,8 +198,8 @@
 .option::after {
   content: '';
   position: absolute;
-  top: var(--s-3);
-  right: var(--s-3);
+  top: var(--s-4);
+  right: var(--s-4);
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -186,12 +208,12 @@
 }
 
 .option:hover {
-  border-color: var(--c-text-faint);
+  background: var(--c-surface-2);
 }
 
 .option:has(input:checked) {
-  border-color: var(--c-accent);
   background: var(--c-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--c-accent);
 }
 
 .option:has(input:checked)::after {
@@ -205,7 +227,7 @@
 }
 
 .optionName {
-  font-weight: 600;
+  font-weight: 700;
   line-height: var(--lh-snug);
 }
 
@@ -224,11 +246,29 @@
   color: var(--c-danger);
 }
 
-/* Resumen: sin fondo, filas separadas por líneas finas como los datos de la banda superior. */
+/* Resumen: panel con halo verde, como el total del carrito; filas separadas por líneas finas. */
 .summary {
   display: grid;
   align-content: start;
   gap: var(--s-5);
+  padding: var(--s-6);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgb(51 214 58 / 0.14), transparent 70%),
+    var(--c-surface);
+}
+
+.summaryTitle {
+  font-size: var(--fs-2xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.summary .facts > div:last-child {
+  border-bottom: 0;
 }
 
 .facts dd.muted {
@@ -237,6 +277,11 @@
 }
 
 .facts dd.price {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.15;
   color: var(--c-accent);
   font-variant-numeric: tabular-nums;
 }

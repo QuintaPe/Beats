@@ -9,9 +9,6 @@ export const ABOUT_HEADLINE = ['Aquí no se hacen demos.', 'Se hacen temas.'] as
 export const ABOUT_LEAD =
   'Beats, grabación, mezcla y master con un solo nivel: el de los temas que suenan. Si llegas a MPR es porque quieres que lo tuyo reviente, y para eso estamos.';
 
-/** Estilos que pasan por el estudio, en la cinta que se desliza bajo el titular. */
-export const ABOUT_GENRES = ['Trap', 'Drill', 'Reggaetón', 'R&B', 'Afro', 'Boom bap', 'Dancehall', 'Pop urbano', 'Rap'];
-
 export const ABOUT_STATS = [
   { value: '+350', label: 'temas mezclados' },
   { value: '+60', label: 'artistas que repiten' },

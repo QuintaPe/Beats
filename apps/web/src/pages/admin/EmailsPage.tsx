@@ -5,6 +5,7 @@ import { Select } from '../../components/Form';
 import { Pagination } from '../../components/Pagination';
 import { useToast } from '../../components/Toast';
 import a from '../../features/admin/admin.module.css';
+import { emailLabel } from '../../features/admin/emailLabels';
 import { useAdminEmails, type EmailLogItem } from '../../features/admin/api';
 import { useListParams } from '../../features/admin/useListParams';
 import { api, errorMessage } from '../../lib/api';
@@ -77,19 +78,17 @@ export default function EmailsPage() {
                 {data.items.map((m) => (
                   <tr key={m.id}>
                     <td>
-                      {m.subject}
-                      <div className={`${a.muted} mono`} style={{ fontSize: 'var(--fs-2xs)' }}>
-                        {m.template}
+                      <strong>{m.subject}</strong>
+                      <div className={a.muted} style={{ fontSize: 'var(--fs-xs)' }}>
+                        {emailLabel(m.template)}
                       </div>
-                      {m.lastError && m.status !== 'sent' && (
-                        <div style={{ color: 'var(--c-danger)', fontSize: 'var(--fs-xs)' }}>{m.lastError}</div>
-                      )}
+                      {m.lastError && m.status !== 'sent' && <div style={{ color: 'var(--c-danger)', fontSize: 'var(--fs-xs)' }}>{m.lastError}</div>}
                     </td>
                     <td>{m.to}</td>
                     <td>
                       <Badge tone={STATUS[m.status].tone}>{STATUS[m.status].label}</Badge>
                     </td>
-                    <td className="mono">{m.attempts}</td>
+                    <td className="tnum">{m.attempts}</td>
                     <td className={a.muted} style={{ whiteSpace: 'nowrap' }}>
                       {formatDateTime(m.sentAt ?? m.createdAt)}
                     </td>

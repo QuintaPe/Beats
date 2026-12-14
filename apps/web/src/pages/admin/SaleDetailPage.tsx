@@ -7,20 +7,13 @@ import { Alert, Badge, ErrorAlert, ErrorState, LoadingState } from '../../compon
 import { Field, Textarea } from '../../components/Form';
 import { useToast } from '../../components/Toast';
 import a from '../../features/admin/admin.module.css';
+import { emailLabel } from '../../features/admin/emailLabels';
 import { adminKeys, useAdminOrder } from '../../features/admin/api';
 import { OrderStatusBadge } from '../../features/orders/OrderStatusBadge';
 import { api } from '../../lib/api';
 import { formatDateTime, formatMoney } from '../../lib/format';
 
 const PAYMENT_LABEL = { created: 'Iniciado', succeeded: 'Cobrado', failed: 'Fallido', refunded: 'Reembolsado', disputed: 'En disputa' } as const;
-const EMAIL_LABEL: Record<string, string> = {
-  orderConfirmation: 'Confirmación de pedido',
-  licenseDelivery: 'Entrega de licencias',
-  adminNewSale: 'Aviso de venta (admin)',
-  orderRefunded: 'Reembolso (cliente)',
-  adminOrderAlert: 'Alerta (admin)',
-};
-
 export default function SaleDetailPage() {
   const { id = '' } = useParams();
   const [awaitingRefund, setAwaitingRefund] = useState(false);
@@ -136,19 +129,15 @@ export default function SaleDetailPage() {
                             </>
                           )}
                         </td>
-                        <td className="mono" style={{ textAlign: 'right' }}>
+                        <td className="tnum" style={{ textAlign: 'right', fontWeight: 700 }}>
                           {formatMoney(i.priceCents, order.currency)}
                         </td>
                       </tr>
                     );
                   })}
-                  <tr>
-                    <td>
-                      <strong>Total (IVA incluido)</strong>
-                    </td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
-                      <strong>{formatMoney(order.totalCents, order.currency)}</strong>
-                    </td>
+                  <tr className={a.totalRow}>
+                    <td>Total (IVA incluido)</td>
+                    <td className="tnum">{formatMoney(order.totalCents, order.currency)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -180,8 +169,12 @@ export default function SaleDetailPage() {
                   {order.payments.map((p) => (
                     <li key={p.id} style={{ display: 'grid', gap: 'var(--s-1)' }}>
                       <span style={{ display: 'flex', gap: 'var(--s-2)', alignItems: 'center' }}>
-                        <Badge tone={p.status === 'succeeded' ? 'success' : p.status === 'created' ? 'info' : 'danger'}>{PAYMENT_LABEL[p.status]}</Badge>
-                        <span className="mono">{formatMoney(p.amountCents, p.currency)}</span>
+                        <Badge tone={p.status === 'succeeded' ? 'success' : p.status === 'created' ? 'info' : 'danger'}>
+                          {PAYMENT_LABEL[p.status]}
+                        </Badge>
+                        <span className="tnum" style={{ fontWeight: 700 }}>
+                          {formatMoney(p.amountCents, p.currency)}
+                        </span>
                       </span>
                       {p.providerPaymentId && <span className={`${a.muted} mono`}>{p.providerPaymentId}</span>}
                       {p.failureReason && <span className={a.muted}>{p.failureReason}</span>}
@@ -201,7 +194,7 @@ export default function SaleDetailPage() {
                 <ul style={{ display: 'grid', gap: 'var(--s-2)', margin: 0, padding: 0, listStyle: 'none' }}>
                   {order.emails.map((e) => (
                     <li key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--s-3)' }}>
-                      <span>{EMAIL_LABEL[e.template] ?? e.template}</span>
+                      <span>{emailLabel(e.template)}</span>
                       <Badge tone={e.status === 'sent' ? 'success' : e.status === 'failed' ? 'danger' : 'info'}>
                         {e.status === 'sent' ? 'Enviado' : e.status === 'failed' ? 'Fallido' : 'En cola'}
                       </Badge>

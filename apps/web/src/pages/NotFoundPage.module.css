@@ -1,55 +1,58 @@
-.wrap {
-  padding-block: var(--s-12) var(--s-16);
+/* 404: «404» gigante en contorno verde junto al titular de flyer, y beats para escuchar debajo. */
+.hero {
+  padding-block: clamp(var(--s-12), 7vw, var(--s-20));
+  overflow: hidden;
+  background: radial-gradient(50% 120% at 15% 50%, rgb(51 214 58 / 0.1), transparent 70%);
 }
 
-/* Pantalla de un equipo sin entrada: fondo hundido, onda plana con un pico y LED rojo. */
-.screen {
+.grid {
   display: grid;
+  gap: var(--s-6);
+  align-items: center;
+}
+
+.big {
+  font-family: var(--font-display);
+  font-size: clamp(8rem, 24vw, 20rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--c-accent);
+  user-select: none;
+}
+
+.body {
+  display: grid;
+  gap: var(--s-5);
   justify-items: start;
-  gap: var(--s-4);
-  max-width: 760px;
-  padding: clamp(var(--s-6), 5vw, var(--s-12));
-  background: var(--c-inset);
-  border: 1px solid var(--c-border-strong);
 }
 
-.status {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  font-size: var(--fs-xs);
-  color: var(--c-text-muted);
-}
-
-.wave {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  width: 100%;
-  height: 72px;
-  margin-block: var(--s-2) var(--s-4);
-  border-block: 1px solid var(--c-border);
-}
-
-.wave span {
-  flex: 1;
-  min-width: 0;
-  min-height: 1px;
-  background: var(--c-text-faint);
+.kicker {
+  font-weight: 600;
+  color: var(--c-accent);
 }
 
 .title {
-  font-family: var(--font-display);
-  font-size: var(--fs-3xl);
+  font-size: clamp(2.75rem, 6vw, 5rem);
   font-weight: 900;
   font-style: italic;
   font-stretch: var(--stretch-display);
   text-transform: uppercase;
-  line-height: 0.95;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+}
+
+.hit {
+  display: block;
+  color: var(--c-accent);
 }
 
 .text {
-  max-width: 52ch;
+  max-width: 48ch;
+  font-size: var(--fs-lg);
   color: var(--c-text-muted);
 }
 
@@ -58,4 +61,30 @@
   flex-wrap: wrap;
   gap: var(--s-3);
   margin-top: var(--s-2);
+}
+
+.more {
+  display: grid;
+  gap: var(--s-6);
+  padding-bottom: var(--s-16);
+}
+
+.moreTitle {
+  font-size: var(--fs-3xl);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.95;
+}
+
+.moreTitle .hit {
+  display: inline;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-12);
+  }
 }

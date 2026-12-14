@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import { FILE_TYPE_LABELS, FILE_TYPES, UPLOAD_RULES, type AdminBeat, type FileType, type PreviewGenerateInput } from '@beats/shared';
 import { Button, ButtonLink } from '../../components/Button';
-import { Alert, ErrorAlert, ErrorState, LoadingState } from '../../components/Feedback';
+import { Alert, Badge, ErrorAlert, ErrorState, LoadingState } from '../../components/Feedback';
 import { ConfirmDialog } from '../../components/Dialog';
 import { Checkbox, Field, Input } from '../../components/Form';
 import { useToast } from '../../components/Toast';
@@ -103,8 +103,7 @@ function PreviewPanel({ beat }: { beat: AdminBeat }) {
         <PreviewStatusBadge status={beat.previewStatus} />
       </div>
       <p className={a.sub}>
-        Se genera en el servidor a partir del WAV (o del MP3) en calidad reducida y con tu voice tag repetido. Es lo único que se
-        reproduce en la web.
+        Se genera en el servidor a partir del WAV (o del MP3) en calidad reducida y con tu voice tag repetido. Es lo único que se reproduce en la web.
       </p>
       {beat.previewStatus === 'ready' && beat.previewUrl && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-3)' }}>
@@ -115,7 +114,11 @@ function PreviewPanel({ beat }: { beat: AdminBeat }) {
       {beat.previewStatus === 'failed' && beat.previewError && <Alert tone="danger">{beat.previewError}</Alert>}
       {error instanceof ApiError && error.code === 'NO_VOICE_TAG' ? (
         <Alert tone="info">
-          Antes de generar previews sube tu voice tag en <Link to="/admin/ajustes" style={{ textDecoration: 'underline' }}>Ajustes</Link>.
+          Antes de generar previews sube tu voice tag en{' '}
+          <Link to="/admin/ajustes" style={{ textDecoration: 'underline' }}>
+            Ajustes
+          </Link>
+          .
         </Alert>
       ) : (
         <ErrorAlert error={error} />
@@ -132,12 +135,7 @@ function PreviewPanel({ beat }: { beat: AdminBeat }) {
         </Field>
       </div>
       <div>
-        <Button
-          icon="refresh"
-          onClick={() => void generate()}
-          loading={sending || beat.previewStatus === 'processing'}
-          disabled={!hasSource}
-        >
+        <Button icon="refresh" onClick={() => void generate()} loading={sending || beat.previewStatus === 'processing'} disabled={!hasSource}>
           {beat.previewStatus === 'ready' ? 'Regenerar preview' : 'Generar preview'}
         </Button>
         {!hasSource && <p className={a.sub}>Sube primero el WAV o el MP3.</p>}
@@ -203,9 +201,7 @@ function LicensesPanel({ beat }: { beat: AdminBeat }) {
         <h2 id="lic-title" className={a.panelTitle}>
           Licencias y precios
         </h2>
-        <p className={a.sub}>
-          Activa las licencias que se venden para este beat. El precio inicial es el de la licencia; puedes ajustarlo aquí.
-        </p>
+        <p className={a.sub}>Activa las licencias que se venden para este beat. El precio inicial es el de la licencia; puedes ajustarlo aquí.</p>
       </div>
       {isPending ? (
         <LoadingState />
@@ -223,13 +219,24 @@ function LicensesPanel({ beat }: { beat: AdminBeat }) {
               {rows.map((r, i) => (
                 <tr key={r.licenseId}>
                   <td>
-                    <Checkbox label={<span className="visually-hidden">Vender {r.name}</span>} checked={r.enabled} onChange={(e) => update(i, { enabled: e.target.checked })} />
+                    <Checkbox
+                      label={<span className="visually-hidden">Vender {r.name}</span>}
+                      checked={r.enabled}
+                      onChange={(e) => update(i, { enabled: e.target.checked })}
+                    />
                   </td>
                   <td>
-                    {r.name} {r.isExclusive && <span className="label">· exclusiva</span>}
+                    <span className={a.nameWithBadge}>
+                      {r.name} {r.isExclusive && <Badge tone="accent">Exclusiva</Badge>}
+                    </span>
                   </td>
                   <td style={{ width: 140 }}>
-                    <Input inputMode="decimal" aria-label={`Precio de ${r.name}`} value={r.price} onChange={(e) => update(i, { price: e.target.value })} />
+                    <Input
+                      inputMode="decimal"
+                      aria-label={`Precio de ${r.name}`}
+                      value={r.price}
+                      onChange={(e) => update(i, { price: e.target.value })}
+                    />
                   </td>
                 </tr>
               ))}
@@ -312,9 +319,24 @@ type Action = 'publish' | 'unpublish' | 'archive' | 'delete';
 
 const ACTIONS: Record<Action, { title: string; body: string; confirm: string; tone: 'primary' | 'danger' }> = {
   publish: { title: 'Publicar beat', body: 'Aparecerá en el catálogo y podrá comprarse.', confirm: 'Publicar', tone: 'primary' },
-  unpublish: { title: 'Retirar del catálogo', body: 'Volverá a borrador. Las licencias ya vendidas siguen siendo válidas.', confirm: 'Pasar a borrador', tone: 'primary' },
-  archive: { title: 'Archivar beat', body: 'Deja de mostrarse y de venderse. Los compradores conservan sus descargas.', confirm: 'Archivar', tone: 'danger' },
-  delete: { title: 'Eliminar beat', body: 'Se borrará definitivamente junto con sus archivos. Solo es posible si nunca se ha vendido.', confirm: 'Eliminar', tone: 'danger' },
+  unpublish: {
+    title: 'Retirar del catálogo',
+    body: 'Volverá a borrador. Las licencias ya vendidas siguen siendo válidas.',
+    confirm: 'Pasar a borrador',
+    tone: 'primary',
+  },
+  archive: {
+    title: 'Archivar beat',
+    body: 'Deja de mostrarse y de venderse. Los compradores conservan sus descargas.',
+    confirm: 'Archivar',
+    tone: 'danger',
+  },
+  delete: {
+    title: 'Eliminar beat',
+    body: 'Se borrará definitivamente junto con sus archivos. Solo es posible si nunca se ha vendido.',
+    confirm: 'Eliminar',
+    tone: 'danger',
+  },
 };
 
 function StatusPanel({ beat, problems }: { beat: AdminBeat; problems: string[] }) {
@@ -371,17 +393,23 @@ function StatusPanel({ beat, problems }: { beat: AdminBeat; problems: string[] }
         </Alert>
       )}
       <ErrorAlert error={error} />
-      <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 'var(--s-2) var(--s-4)', fontSize: 'var(--fs-sm)' }}>
-        <dt className={a.muted}>Escuchas</dt>
-        <dd className="mono">{beat.playCount}</dd>
-        <dt className={a.muted}>Ventas</dt>
-        <dd className="mono">{beat.salesCount}</dd>
-        <dt className={a.muted}>Desde</dt>
-        <dd className="mono">
-          {beat.licenses.filter((l) => l.isEnabled).length
-            ? formatMoney(Math.min(...beat.licenses.filter((l) => l.isEnabled).map((l) => l.priceCents)))
-            : '—'}
-        </dd>
+      <dl className={a.figures}>
+        <div>
+          <dt>Escuchas</dt>
+          <dd className="tnum">{beat.playCount}</dd>
+        </div>
+        <div>
+          <dt>Ventas</dt>
+          <dd className="tnum">{beat.salesCount}</dd>
+        </div>
+        <div>
+          <dt>Desde</dt>
+          <dd className="tnum">
+            {beat.licenses.filter((l) => l.isEnabled).length
+              ? formatMoney(Math.min(...beat.licenses.filter((l) => l.isEnabled).map((l) => l.priceCents)))
+              : '—'}
+          </dd>
+        </div>
       </dl>
       <div className={a.actions}>
         {beat.status !== 'published' && (
@@ -402,12 +430,15 @@ function StatusPanel({ beat, problems }: { beat: AdminBeat; problems: string[] }
             Archivar
           </Button>
         )}
-        {beat.salesCount === 0 && (
-          <Button variant="danger" icon="trash" onClick={() => setPending('delete')}>
+      </div>
+      {beat.salesCount === 0 && (
+        <div className={a.danger}>
+          <span className={a.muted}>Solo mientras no se haya vendido.</span>
+          <Button variant="danger" size="sm" icon="trash" onClick={() => setPending('delete')}>
             Eliminar
           </Button>
-        )}
-      </div>
+        </div>
+      )}
       {pending && (
         <ConfirmDialog
           open
@@ -450,7 +481,7 @@ export default function BeatEditPage() {
         </div>
       </div>
       <div className={a.grid2}>
-        <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
+        <div className={a.stack}>
           <section className={a.panel} aria-labelledby="info-title">
             <h2 id="info-title" className={a.panelTitle}>
               Información
@@ -467,7 +498,7 @@ export default function BeatEditPage() {
           </section>
           <LicensesPanel beat={beat} />
         </div>
-        <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
+        <div className={a.stack}>
           <StatusPanel beat={beat} problems={publishProblems} />
           <AvailabilityPanel beat={beat} />
           <MediaPanel beat={beat} />

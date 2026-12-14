@@ -1,5 +1,6 @@
 import { lazy, type ReactNode } from 'react';
 import { createBrowserRouter } from 'react-router';
+import { enableViewTransitions } from '../lib/viewTransitions';
 import { RedirectIfAuthenticated, RequireAuth } from '../features/auth/session';
 import { AdminLayout } from './layouts/AdminLayout';
 import { PublicLayout } from './layouts/PublicLayout';
@@ -124,3 +125,6 @@ export const router = createBrowserRouter([
     ],
   },
 ]);
+
+// Transición suave entre páginas (View Transitions del navegador).
+enableViewTransitions(router);

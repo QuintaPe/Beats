@@ -4,9 +4,8 @@
   align-items: center;
   gap: var(--s-3);
   padding: var(--s-3) var(--s-4);
-  border: 1px solid var(--c-border);
   border-radius: var(--r-md);
-  background: var(--c-bg-raised);
+  background: var(--c-surface-2);
 }
 
 .icon {
@@ -15,7 +14,7 @@
   width: 40px;
   height: 40px;
   border-radius: var(--r-sm);
-  background: var(--c-surface-2);
+  background: var(--c-surface-3);
   color: var(--c-text-muted);
   overflow: hidden;
 }

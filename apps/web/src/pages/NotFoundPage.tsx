@@ -1,38 +1,54 @@
 import { ButtonLink } from '../components/Button';
+import { BeatGrid } from '../features/catalog/BeatCard';
+import { useBeatShelf } from '../features/catalog/useBeatShelf';
 import { Seo } from '../lib/seo';
 import s from './NotFoundPage.module.css';
 
-/** Una línea plana de onda: «sin señal». Puntos fijos para que no cambie entre renderizados. */
-const FLAT = Array.from({ length: 64 }, (_, i) => (i > 26 && i < 34 ? [0.35, 0.8, 0.55, 1, 0.6, 0.3, 0.15][i - 27]! : 0.04));
+/** Beats para no irse con las manos vacías: los destacados (o los últimos), si hay. */
+function Suggestions() {
+  const { beats } = useBeatShelf();
+  if (beats.length === 0) return null;
+  return (
+    <section className={`container ${s.more}`} aria-labelledby="mientras-tanto">
+      <h2 id="mientras-tanto" className={s.moreTitle}>
+        Mientras tanto, <span className={s.hit}>dale al play</span>
+      </h2>
+      <BeatGrid beats={beats} shelf />
+    </section>
+  );
+}
 
-/** 404: «sin señal» con la estética de un equipo y salidas a las secciones principales. */
+/** 404: titular de flyer con un «404» gigante en contorno, salidas a las secciones principales y beats para escuchar. */
 export default function NotFoundPage({ what }: { what?: string }) {
   return (
-    <div className={`container ${s.wrap}`}>
+    <>
       <Seo title="Página no encontrada" noindex />
-      <div className={s.screen}>
-        <span className={s.status}>
-          Error 404
-        </span>
-        <div className={s.wave} aria-hidden="true">
-          {FLAT.map((h, i) => (
-            <span key={i} style={{ height: `${h * 100}%` }} />
-          ))}
+      <section className={s.hero} aria-labelledby="no-encontrada">
+        <div className={`container ${s.grid}`}>
+          <span className={s.big} aria-hidden="true">
+            404
+          </span>
+          <div className={s.body}>
+            <p className={s.kicker}>Error 404 · Página no encontrada</p>
+            <h1 id="no-encontrada" className={s.title}>
+              Este tema <span className={s.hit}>no está en la lista</span>
+            </h1>
+            <p className={s.text}>{what ?? 'La página no existe o se ha movido.'}</p>
+            <div className={s.actions}>
+              <ButtonLink to="/" variant="primary" size="lg" iconRight="arrowRight">
+                Ir al inicio
+              </ButtonLink>
+              <ButtonLink to="/beats" variant="secondary" size="lg">
+                Ver los beats
+              </ButtonLink>
+              <ButtonLink to="/contacto" variant="ghost" size="lg">
+                Contacto
+              </ButtonLink>
+            </div>
+          </div>
         </div>
-        <h1 className={s.title}>No encontramos lo que buscas</h1>
-        <p className={s.text}>{what ?? 'La página no existe o se ha movido.'}</p>
-        <div className={s.actions}>
-          <ButtonLink to="/" variant="primary" iconRight="arrowRight">
-            Ir al inicio
-          </ButtonLink>
-          <ButtonLink to="/beats" variant="secondary">
-            Ver los beats
-          </ButtonLink>
-          <ButtonLink to="/contacto" variant="ghost">
-            Contacto
-          </ButtonLink>
-        </div>
-      </div>
-    </div>
+      </section>
+      <Suggestions />
+    </>
   );
 }

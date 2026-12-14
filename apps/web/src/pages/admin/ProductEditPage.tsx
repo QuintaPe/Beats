@@ -63,11 +63,7 @@ function useProductUpdater() {
 function ProductForm({ product, onSaved }: { product?: AdminProduct; onSaved: (saved: Saved) => void }) {
   const form = useForm(formSchema, toInput(product), async ({ price, ...rest }) => {
     const body: ProductInput = { ...rest, priceCents: price };
-    onSaved(
-      product
-        ? await api.patch<Saved>(`/admin/products/${product.id}`, body)
-        : await api.post<Saved>('/admin/products', body),
-    );
+    onSaved(product ? await api.patch<Saved>(`/admin/products/${product.id}`, body) : await api.post<Saved>('/admin/products', body));
   });
   const { values, errors } = form;
   const text = (key: 'title' | 'slug' | 'summary' | 'description' | 'contents' | 'deliveryFormat' | 'requirements' | 'terms' | 'price') => ({
@@ -148,8 +144,8 @@ function MediaPanel({ product }: { product: AdminProduct }) {
           Portada y archivos
         </h2>
         <p className={a.sub}>
-          El archivo del producto se guarda en el almacenamiento privado y solo se entrega a quien lo compra. Si lo sustituyes, los
-          compradores descargan la versión nueva.
+          El archivo del producto se guarda en el almacenamiento privado y solo se entrega a quien lo compra. Si lo sustituyes, los compradores
+          descargan la versión nueva.
         </p>
       </div>
       <FileSlot
@@ -184,9 +180,24 @@ type Action = 'publish' | 'unpublish' | 'archive' | 'delete';
 
 const ACTIONS: Record<Action, { title: string; body: string; confirm: string; tone: 'primary' | 'danger' }> = {
   publish: { title: 'Publicar producto', body: 'Aparecerá en la página de productos y podrá comprarse.', confirm: 'Publicar', tone: 'primary' },
-  unpublish: { title: 'Retirar de la venta', body: 'Volverá a borrador. Quien ya lo compró lo sigue pudiendo descargar.', confirm: 'Pasar a borrador', tone: 'primary' },
-  archive: { title: 'Archivar producto', body: 'Deja de mostrarse y de venderse. Los compradores conservan sus descargas.', confirm: 'Archivar', tone: 'danger' },
-  delete: { title: 'Eliminar producto', body: 'Se borrará definitivamente junto con sus archivos. Solo es posible si nunca se ha vendido.', confirm: 'Eliminar', tone: 'danger' },
+  unpublish: {
+    title: 'Retirar de la venta',
+    body: 'Volverá a borrador. Quien ya lo compró lo sigue pudiendo descargar.',
+    confirm: 'Pasar a borrador',
+    tone: 'primary',
+  },
+  archive: {
+    title: 'Archivar producto',
+    body: 'Deja de mostrarse y de venderse. Los compradores conservan sus descargas.',
+    confirm: 'Archivar',
+    tone: 'danger',
+  },
+  delete: {
+    title: 'Eliminar producto',
+    body: 'Se borrará definitivamente junto con sus archivos. Solo es posible si nunca se ha vendido.',
+    confirm: 'Eliminar',
+    tone: 'danger',
+  },
 };
 
 function StatusPanel({ product, problems }: { product: AdminProduct; problems: string[] }) {
@@ -243,11 +254,15 @@ function StatusPanel({ product, problems }: { product: AdminProduct; problems: s
         </Alert>
       )}
       <ErrorAlert error={error} />
-      <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 'var(--s-2) var(--s-4)', fontSize: 'var(--fs-sm)' }}>
-        <dt className={a.muted}>Precio</dt>
-        <dd className="mono">{product.priceCents > 0 ? formatMoney(product.priceCents) : '—'}</dd>
-        <dt className={a.muted}>Ventas</dt>
-        <dd className="mono">{product.salesCount}</dd>
+      <dl className={a.figures}>
+        <div>
+          <dt>Precio</dt>
+          <dd className="tnum">{product.priceCents > 0 ? formatMoney(product.priceCents) : '—'}</dd>
+        </div>
+        <div>
+          <dt>Ventas</dt>
+          <dd className="tnum">{product.salesCount}</dd>
+        </div>
       </dl>
       <div className={a.actions}>
         {product.status !== 'published' && (
@@ -268,12 +283,15 @@ function StatusPanel({ product, problems }: { product: AdminProduct; problems: s
             Archivar
           </Button>
         )}
-        {product.salesCount === 0 && (
-          <Button variant="danger" icon="trash" onClick={() => setPending('delete')}>
+      </div>
+      {product.salesCount === 0 && (
+        <div className={a.danger}>
+          <span className={a.muted}>Solo mientras no se haya vendido.</span>
+          <Button variant="danger" size="sm" icon="trash" onClick={() => setPending('delete')}>
             Eliminar
           </Button>
-        )}
-      </div>
+        </div>
+      )}
       {pending && (
         <ConfirmDialog
           open
@@ -359,7 +377,7 @@ export default function ProductEditPage() {
             }}
           />
         </section>
-        <div style={{ display: 'grid', gap: 'var(--s-6)', alignContent: 'start' }}>
+        <div className={a.aside}>
           <StatusPanel product={product} problems={publishProblems} />
           <MediaPanel product={product} />
         </div>

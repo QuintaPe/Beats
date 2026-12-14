@@ -33,7 +33,7 @@ function PlaysChart({ points }: { points: AdminStats['last30Days']['playsByDay']
       <div className={s.chart} role="img" aria-label={`Reproducciones por día en los últimos 30 días: ${total} en total, máximo ${max} en un día.`}>
         <div className={s.yAxis} aria-hidden="true">
           <span>{nf.format(max)}</span>
-          <span>{nf.format(Math.round(max / 2))}</span>
+          <span>{max >= 2 ? nf.format(Math.round(max / 2)) : ''}</span>
           <span>0</span>
         </div>
         <div className={s.plot} aria-hidden="true">
@@ -67,7 +67,7 @@ function PlaysChart({ points }: { points: AdminStats['last30Days']['playsByDay']
               {[...days].reverse().map((d) => (
                 <tr key={d.day}>
                   <td>{label(d.day)}</td>
-                  <td className="mono">{nf.format(d.plays)}</td>
+                  <td className="tnum">{nf.format(d.plays)}</td>
                 </tr>
               ))}
             </tbody>
@@ -98,7 +98,7 @@ export default function DashboardPage() {
       </div>
 
       <div className={s.tiles}>
-        <div className={s.tile}>
+        <div className={`${s.tile} ${s.tileMain}`}>
           <span className="label">Ingresos</span>
           <span className={s.tileValue}>{formatMoney(data.last30Days.revenueCents, data.currency)}</span>
           <span className={s.tileNote}>
@@ -126,9 +126,7 @@ export default function DashboardPage() {
         </Link>
         <Link to="/admin/mensajes?status=unread" className={s.tile}>
           <span className="label">Mensajes sin leer</span>
-          <span className={s.tileValue} style={{ color: data.unreadMessages ? 'var(--c-accent)' : undefined }}>
-            {nf.format(data.unreadMessages)}
-          </span>
+          <span className={[s.tileValue, data.unreadMessages > 0 && s.tileHot].filter(Boolean).join(' ')}>{nf.format(data.unreadMessages)}</span>
           <span className={s.tileNote}>Ir a la bandeja</span>
         </Link>
       </div>
@@ -149,7 +147,7 @@ export default function DashboardPage() {
               {data.last30Days.topBeats.map((t) => (
                 <li key={t.id}>
                   <Link to={`/admin/beats/${t.id}`}>{t.title}</Link>
-                  <span className="mono">{nf.format(t.plays)}</span>
+                  <span className="tnum">{nf.format(t.plays)}</span>
                 </li>
               ))}
             </ol>
@@ -166,7 +164,7 @@ export default function DashboardPage() {
               {data.last30Days.topProducts.map((t) => (
                 <li key={t.id}>
                   <Link to={`/admin/productos/${t.id}`}>{t.title}</Link>
-                  <span className="mono">{nf.format(t.sales)}</span>
+                  <span className="tnum">{nf.format(t.sales)}</span>
                 </li>
               ))}
             </ol>

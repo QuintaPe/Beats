@@ -74,7 +74,7 @@ export default function ContactPage() {
           <div>
             <p className={cs.kicker}>Contacto</p>
             <h1 id="contacto-titulo" className={cs.title}>
-              Hablemos
+              Hablemos <span className={cs.titleHit}>de tu música</span>
             </h1>
             <p className={cs.lead}>Consulta un servicio, reserva tu sesión en el estudio o cuéntanos tu proyecto. Te respondemos lo antes posible.</p>
           </div>
@@ -113,7 +113,9 @@ export default function ContactPage() {
           <FormError>{form.formError}</FormError>
           {/* Una sola pregunta: los servicios reales (opcional). Elegir uno propone el asunto, que sigue siendo editable. */}
           <fieldset className={cs.need}>
-            <legend className={cs.sectionTitle}>¿Qué necesitas?</legend>
+            <legend className={`${cs.sectionTitle} ${cs.step}`} data-step="01">
+              ¿Qué necesitas?
+            </legend>
             {SERVICE_CATEGORIES.map((c) => {
               const group = services.data?.filter((x) => x.category === c) ?? [];
               return (
@@ -145,7 +147,9 @@ export default function ContactPage() {
             )}
           </fieldset>
           <div className={cs.section}>
-            <h2 className={cs.sectionTitle}>Tus datos</h2>
+            <h2 className={`${cs.sectionTitle} ${cs.step}`} data-step="02">
+              Tus datos
+            </h2>
             <div className={cs.pair}>
               <Field label="Nombre" error={errors.name}>
                 <Input autoComplete="name" value={values.name} onChange={(e) => setValue('name', e.target.value)} />
@@ -164,7 +168,9 @@ export default function ContactPage() {
             </Field>
           </div>
           <div className={cs.section}>
-            <h2 className={cs.sectionTitle}>Tu mensaje</h2>
+            <h2 className={`${cs.sectionTitle} ${cs.step}`} data-step="03">
+              Tu mensaje
+            </h2>
             <Field label="Asunto" error={errors.subject}>
               <Input value={values.subject} onChange={(e) => setValue('subject', e.target.value)} />
             </Field>
@@ -191,7 +197,7 @@ export default function ContactPage() {
 
         {/* Resumen de la consulta (mismo lenguaje que los datos de la banda superior): se actualiza al elegir. */}
         <aside className={cs.summary} aria-labelledby="resumen-titulo">
-          <h2 id="resumen-titulo" className={cs.sectionTitle}>
+          <h2 id="resumen-titulo" className={cs.summaryTitle}>
             Tu consulta
           </h2>
           <dl className={cs.facts} aria-live="polite">

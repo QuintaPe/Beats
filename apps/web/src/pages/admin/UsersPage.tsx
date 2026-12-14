@@ -65,7 +65,7 @@ export default function UsersPage() {
                 {data.items.map((u) => (
                   <tr key={u.id}>
                     <td>
-                      <strong>{u.name}</strong> {u.role === 'admin' && <Badge tone="accent">Admin</Badge>}
+                      <strong>{u.name}</strong> {u.role === 'admin' && <Badge tone="info">Admin</Badge>}
                     </td>
                     <td>{u.email}</td>
                     <td>

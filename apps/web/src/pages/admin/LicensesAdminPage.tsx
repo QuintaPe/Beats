@@ -20,17 +20,15 @@ const limitField = z
   .refine((v) => v === '' || /^\d+$/.test(v), 'Número entero o vacío')
   .transform((v) => (v === '' ? null : Number(v)));
 
-const formSchema = licenseInputSchema
-  .omit({ defaultPriceCents: true, maxStreams: true, maxSales: true, maxMusicVideos: true, slug: true })
-  .extend({
-    price: z
-      .string()
-      .refine((v) => parseMoneyInput(v) !== null, 'Precio no válido')
-      .transform((v) => parseMoneyInput(v)!),
-    maxStreams: limitField,
-    maxSales: limitField,
-    maxMusicVideos: limitField,
-  });
+const formSchema = licenseInputSchema.omit({ defaultPriceCents: true, maxStreams: true, maxSales: true, maxMusicVideos: true, slug: true }).extend({
+  price: z
+    .string()
+    .refine((v) => parseMoneyInput(v) !== null, 'Precio no válido')
+    .transform((v) => parseMoneyInput(v)!),
+  maxStreams: limitField,
+  maxSales: limitField,
+  maxMusicVideos: limitField,
+});
 
 const toInput = (l?: LicenseDTO): z.input<typeof formSchema> => ({
   name: l?.name ?? '',
@@ -61,8 +59,7 @@ function LicenseForm({ license, onDone }: { license?: LicenseDTO; onDone: () => 
   });
   const { values, errors } = form;
   const fileTypes = values.fileTypes ?? [];
-  const toggleType = (t: FileType) =>
-    form.setValue('fileTypes', fileTypes.includes(t) ? fileTypes.filter((x) => x !== t) : [...fileTypes, t]);
+  const toggleType = (t: FileType) => form.setValue('fileTypes', fileTypes.includes(t) ? fileTypes.filter((x) => x !== t) : [...fileTypes, t]);
 
   return (
     <form onSubmit={form.handleSubmit} noValidate className={a.panel}>
@@ -88,10 +85,8 @@ function LicenseForm({ license, onDone }: { license?: LicenseDTO; onDone: () => 
         <Input value={values.description ?? ''} onChange={(e) => form.setValue('description', e.target.value)} />
       </Field>
       <fieldset style={{ border: 0, padding: 0, display: 'grid', gap: 'var(--s-2)' }}>
-        <legend className="label" style={{ marginBottom: 'var(--s-2)' }}>
-          Archivos incluidos
-        </legend>
-        <div className={a.actions}>
+        <legend className={a.groupLabel}>Archivos incluidos</legend>
+        <div className={a.checks}>
           {FILE_TYPES.map((t) => (
             <Checkbox key={t} label={FILE_TYPE_LABELS[t]} checked={fileTypes.includes(t)} onChange={() => toggleType(t)} />
           ))}
@@ -109,8 +104,12 @@ function LicenseForm({ license, onDone }: { license?: LicenseDTO; onDone: () => 
           <Input inputMode="numeric" value={values.maxMusicVideos} onChange={(e) => form.setValue('maxMusicVideos', e.target.value)} />
         </Field>
       </div>
-      <div className={a.actions} style={{ gap: 'var(--s-6)' }}>
-        <Checkbox label="Permite radio y TV" checked={!!values.allowsBroadcasting} onChange={(e) => form.setValue('allowsBroadcasting', e.target.checked)} />
+      <div className={a.checks}>
+        <Checkbox
+          label="Permite radio y TV"
+          checked={!!values.allowsBroadcasting}
+          onChange={(e) => form.setValue('allowsBroadcasting', e.target.checked)}
+        />
         <Checkbox
           label="Exclusiva (se vende una sola vez)"
           checked={!!values.isExclusive}
@@ -168,7 +167,11 @@ export default function LicensesAdminPage() {
       </div>
       {editing && (
         <div style={{ marginBottom: 'var(--s-6)' }}>
-          <LicenseForm key={editing === 'new' ? 'new' : editing.id} license={editing === 'new' ? undefined : editing} onDone={() => setEditing(null)} />
+          <LicenseForm
+            key={editing === 'new' ? 'new' : editing.id}
+            license={editing === 'new' ? undefined : editing}
+            onDone={() => setEditing(null)}
+          />
         </div>
       )}
       {isPending ? (
@@ -197,7 +200,7 @@ export default function LicensesAdminPage() {
                     <strong>{l.name}</strong> {l.isExclusive && <Badge tone="accent">Exclusiva</Badge>}
                   </td>
                   <td className="mono">{formatMoney(l.defaultPriceCents)}</td>
-                  <td>{l.fileTypes.map((t) => t.toUpperCase()).join(' · ')}</td>
+                  <td>{l.fileTypes.map((t) => FILE_TYPE_LABELS[t].split(' ')[0]).join(' · ')}</td>
                   <td className={a.muted}>{formatLimit(l.maxStreams, 'reproducciones')}</td>
                   <td>{l.isActive ? <Badge tone="success">Activa</Badge> : <Badge>Inactiva</Badge>}</td>
                   <td>

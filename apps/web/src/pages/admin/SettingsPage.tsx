@@ -48,15 +48,23 @@ function SettingsForm({ initial }: { initial: SiteSettings }) {
       >
         <Textarea rows={2} {...text('heroTagline')} />
       </Field>
-      <Field label="Título de «Sobre nosotros»" error={errors.aboutTitle} optional>
+      <Field
+        label="Título de «Sobre nosotros»"
+        error={errors.aboutTitle}
+        hint="Ahora mismo no se muestra: la página usa su titular propio («Aquí no se hacen demos…»)."
+        optional
+      >
         <Input {...text('aboutTitle')} />
       </Field>
-      <Field label="Texto de «Sobre nosotros»" error={errors.aboutBody} hint="Separa los párrafos con una línea en blanco." optional>
+      <Field
+        label="Texto de «Sobre nosotros»"
+        error={errors.aboutBody}
+        hint="Solo se muestra el primer párrafo, como entrada bajo el titular; la historia, las cifras y las reglas de la página son fijas por ahora. También se usa como descripción para buscadores."
+        optional
+      >
         <Textarea rows={10} {...text('aboutBody')} />
       </Field>
-      <h2 className={a.panelTitle} style={{ marginTop: 'var(--s-4)' }}>
-        Redes sociales
-      </h2>
+      <h2 className={`${a.panelTitle} ${a.subsection}`}>Redes sociales</h2>
       <div className={a.formGrid}>
         {SOCIALS.map((s) => (
           <Field key={s.key} label={s.label} error={errors[s.key]} optional>
@@ -94,8 +102,8 @@ export default function SettingsPage() {
               Voice tag
             </h2>
             <p className={a.sub}>
-              Audio corto (MP3 o WAV) que se mezcla periódicamente en las previews para protegerlas. Al cambiarlo, regenera las previews
-              de los beats que quieras actualizar.
+              Audio corto (MP3 o WAV) que se mezcla periódicamente en las previews para protegerlas. Al cambiarlo, regenera las previews de los beats
+              que quieras actualizar.
             </p>
           </div>
           <FileSlot
