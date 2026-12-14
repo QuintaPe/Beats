@@ -20,7 +20,7 @@ export interface RouteMeta {
 }
 
 /** Tamaño de las imágenes para compartir que genera la API (ADR-0016). */
-const SHARE_IMAGE_SIZE = [1200, 630] as const;
+export const SHARE_IMAGE_SIZE = [1200, 630] as const;
 
 type Brand = Pick<SiteSettings, 'producerName' | 'heroTagline' | 'aboutBody'>;
 

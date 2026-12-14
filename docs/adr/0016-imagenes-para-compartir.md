@@ -28,6 +28,13 @@ mayúsculas monoespaciadas, LED y forma de onda), que chocaba con el rediseño d
 - **Versión en la URL:** la ficha (`BeatDetail`, `ProductDTO`) incluye `shareImageUrl` absoluta con `?v=` derivado de
   `updated_at`. Si se edita el beat, cambia la URL y las redes piden la imagen nueva. La web la usa como `og:image`
   (con `og:image:width/height/alt`), tanto en el navegador como en el middleware del edge.
+- **Imagen general de la web (2026-12-14):** `GET /api/v1/og/site.jpg` para la portada y las páginas sin imagen
+  propia (catálogo, productos, servicios, contacto, licencias, sobre nosotros). La marca grande arriba, en el centro
+  las portadas de los **5 últimos beats publicados** en fila (escalonadas, sobre las mismas portadas difuminadas) y
+  debajo «Servicios musicales y producción» con una píldora verde «Escucha los beats». Sin beats con portada, solo la
+  marca y el lema. `GET /site/settings` devuelve su URL en `shareImageUrl`, con `?v=` derivado del nombre del sitio y
+  de las portadas y fechas de edición de esos beats: al publicar o editar uno, las redes piden la nueva. Solo la usa el
+  middleware del edge (los rastreadores no ejecutan JavaScript); las páginas privadas y los 404 siguen sin imagen.
 - **Render:** [satori](https://github.com/vercel/satori) compone el SVG a partir de un árbol de nodos (sin React) y
   [resvg-js](https://github.com/yisibl/resvg-js) lo rasteriza a PNG. La portada (JPEG, PNG, WebP o AVIF) se descarga del
   almacenamiento y, en una sola pasada del **ffmpeg** que la API ya usa para el audio, se saca un JPEG cuadrado de 600 px y el fondo (1200×630 con desenfoque gaussiano); si falla,

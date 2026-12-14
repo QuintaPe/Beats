@@ -201,6 +201,21 @@ describe.skipIf(!hasFfmpeg)('flujo completo: subir, generar preview, publicar y 
     expect((await request(t.app).get('/api/v1/og/beats/..%2Fetc.png')).status).toBe(404);
   });
 
+  it('genera la imagen general de la web con las portadas de los últimos beats', async () => {
+    const shareUrl: string = (await request(t.app).get('/api/v1/site/settings')).body.shareImageUrl;
+    expect(shareUrl).toMatch(/\/api\/v1\/og\/site\.jpg\?v=[0-9a-f]{10}$/);
+    const res = await request(t.app).get(new URL(shareUrl).pathname + new URL(shareUrl).search).buffer(true);
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toBe('image/jpeg');
+    expect(imageSize(res.body as Buffer)).toEqual([1200, 630]);
+    expect((res.body as Buffer).length).toBeLessThan(300 * 1024);
+    expect((await request(t.app).get('/api/v1/og/site.gif')).status).toBe(404);
+
+    // Al editar uno de los últimos beats cambia la versión de la URL.
+    await admin.patch(`/api/v1/admin/beats/${beatId}`).send({ description: 'Otra descripción' });
+    expect((await request(t.app).get('/api/v1/site/settings')).body.shareImageUrl).not.toBe(shareUrl);
+  });
+
   it('filtra y ordena el catálogo', async () => {
     const q = (qs: string) => request(t.app).get(`/api/v1/catalog/beats?${qs}`).then((r) => r.body);
     expect((await q('q=neón')).total).toBe(1);

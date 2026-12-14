@@ -6,6 +6,7 @@ import { audit } from '../../lib/audit.js';
 import { unprocessable } from '../../lib/errors.js';
 import { nowIso } from '../../lib/time.js';
 import { parse, parsePatch } from '../../lib/validation.js';
+import { siteImagePath } from '../seo/siteImage.js';
 
 /**
  * Ajustes editables del sitio (`site_settings`, clave → JSON).
@@ -48,7 +49,10 @@ export function createPublicSettingsRouter(ctx: AppContext) {
   const r = Router();
   r.get('/settings', async (_req, res) => {
     // no-cache: el navegador revalida con ETag (304 si no ha cambiado), así un cambio del panel se ve al momento.
-    res.set('Cache-Control', 'no-cache').json({ settings: await settingsRepository.getPublic(ctx.db) });
+    // `shareImageUrl`: la imagen general para redes (ADR-0016), que usan la portada y las páginas sin imagen propia.
+    const settings = await settingsRepository.getPublic(ctx.db);
+    const shareImageUrl = `${ctx.config.apiUrl}${await siteImagePath(ctx.db, settings.producerName)}`;
+    res.set('Cache-Control', 'no-cache').json({ settings, shareImageUrl });
   });
   return r;
 }

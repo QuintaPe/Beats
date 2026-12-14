@@ -9,12 +9,15 @@ import type { AppContext } from '../../context.js';
 import { first } from '../../db/client.js';
 import { formatMoney } from '../../emails/layout.js';
 import type { Limiters } from '../../middleware/rateLimit.js';
-import { renderShareImage, type ShareImageInput } from '../../services/shareImage.js';
+import { renderShareImage, renderSiteImage, type Picture, type ShareImageInput } from '../../services/shareImage.js';
 import { settingsRepository } from '../settings/settings.js';
+import { latestCovers, siteImageVersion } from './siteImage.js';
+import { DESIGN_VERSION } from './version.js';
 
 /**
  * Imágenes para compartir (Open Graph) de beats y productos publicados (ADR-0016):
  *   GET /api/v1/og/beats/:slug.jpg · GET /api/v1/og/products/:slug.jpg (también `.png`, URL antiguas)
+ *   GET /api/v1/og/site.jpg: la imagen general de la web (`siteImage.ts`)
  * Sin sesión ni CSRF (las piden los rastreadores de WhatsApp, Instagram, X…). La URL lleva `?v=` con la versión del
  * contenido (`shareVersion`): si el beat cambia, cambia la URL y los rastreadores piden la nueva. Se cachean un día
  * en HTTP y, en memoria, los últimos renders (cada uno cuesta unos cientos de ms de CPU).
@@ -22,11 +25,6 @@ import { settingsRepository } from '../settings/settings.js';
 const CACHE_MAX = 64;
 const SAFE_KEY = /^[A-Za-z0-9][A-Za-z0-9/_.-]{0,250}$/;
 
-/**
- * Versión del diseño: subirla al cambiar el aspecto de la imagen, para que cambien todas las URL y las redes (que
- * cachean la vista previa de cada URL) pidan la nueva. 2 = diseño centrado; 3 = sin nada en los bordes (2026-12-14).
- */
-const DESIGN_VERSION = 3;
 
 /** Versión corta para la URL de la imagen: cambia cuando cambia el contenido (fecha de edición del registro) o el diseño. */
 export const shareVersion = (updatedAt: string) =>
@@ -38,6 +36,9 @@ export const shareVersion = (updatedAt: string) =>
  */
 export const shareImagePath = (kind: 'beats' | 'products', slug: string, updatedAt: string) =>
   `/api/v1/og/${kind}/${slug}.jpg?v=${shareVersion(updatedAt)}`;
+
+/** Lema de la imagen general: el mismo título que la portada de la web. */
+const SITE_TAGLINE = 'Servicios musicales y producción';
 
 const fileSlug = (file: string) => file.replace(/\.(png|jpg)$/, '');
 
@@ -89,6 +90,47 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
     }
   }
 
+  /**
+   * Portadas de los últimos beats → cuadrados de 300 px para la fila y, en la misma pasada de ffmpeg, el fondo: todas
+   * en fila, a 1200×630 y difuminadas. Las que no se puedan leer se omiten.
+   */
+  async function siteCovers(keys: string[]): Promise<{ covers: Picture[]; background: Picture | null }> {
+    const dir = await mkdtemp(join(tmpdir(), 'beats-og-'));
+    try {
+      const srcs: string[] = [];
+      for (const [i, key] of keys.entries()) {
+        if (!SAFE_KEY.test(key) || key.includes('..')) continue;
+        const src = join(dir, `src-${i}`);
+        try {
+          await storage.download('public', key, src);
+          srcs.push(src);
+        } catch (err) {
+          logger.warn({ err, key }, 'Imagen general sin una portada');
+        }
+      }
+      if (!srcs.length) return { covers: [], background: null };
+      const n = srcs.length;
+      const squares = srcs.map((_, i) => `[${i}:v]scale=300:300:force_original_aspect_ratio=increase,crop=300:300,split=2[s${i}][t${i}]`);
+      const row = n > 1 ? `${srcs.map((_, i) => `[t${i}]`).join('')}hstack=inputs=${n}[row]` : '[t0]null[row]';
+      const bg = '[row]scale=1200:630:force_original_aspect_ratio=increase,crop=1200:630,gblur=sigma=40[bg]';
+      const outs = srcs.flatMap((_, i) => ['-map', `[s${i}]`, '-frames:v', '1', '-q:v', '3', join(dir, `sq-${i}.jpg`)]);
+      await runFfmpeg(config.ffmpegPath, [
+        '-hide_banner', '-loglevel', 'error', '-y',
+        ...srcs.flatMap((s) => ['-i', s]),
+        '-filter_complex', [...squares, row, bg].join(';'),
+        ...outs,
+        '-map', '[bg]', '-frames:v', '1', '-q:v', '4', join(dir, 'bg.jpg'),
+      ]);
+      const covers = await Promise.all(srcs.map(async (_, i) => ({ data: await readFile(join(dir, `sq-${i}.jpg`)), mime: 'image/jpeg' as const })));
+      return { covers, background: { data: await readFile(join(dir, 'bg.jpg')), mime: 'image/jpeg' } };
+    } catch (err) {
+      logger.warn({ err }, 'Imagen general sin portadas');
+      return { covers: [], background: null };
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
   const siteName = async () => (await settingsRepository.getPublic(db)).producerName;
 
   /** PNG de resvg → JPEG con ffmpeg (calidad alta, una fracción del peso). Si falla, se sirve el PNG. */
@@ -108,10 +150,10 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
     }
   }
 
-  async function send(res: import('express').Response, cacheKey: string, build: () => Promise<ShareImageInput>) {
+  async function send(res: import('express').Response, cacheKey: string, build: () => Promise<Buffer>) {
     let img = cache.get(cacheKey);
     if (!img) {
-      img = await toJpeg(await renderShareImage(await build()));
+      img = await toJpeg(await build());
       remember(cacheKey, img);
     }
     res
@@ -143,13 +185,13 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
     if (!b) return void res.status(404).set('Cache-Control', 'no-store').end();
     await send(res, `beat:${slug.data}:${b.updated_at}:${b.price_from}`, async () => {
       const key = formatKey(b.key_root, b.key_mode);
-      return {
+      return renderShareImage({
         siteName: await siteName(),
         title: b.title,
         meta: [`${b.bpm} BPM`, ...(key ? [key] : []), ...(b.genre ? [b.genre] : [])],
         price: b.price_from !== null ? `desde ${formatMoney(b.price_from, config.commerce.currency)}` : null,
         ...(await coverImages(b.cover_key)),
-      };
+      });
     });
   });
 
@@ -165,13 +207,25 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
       }),
     );
     if (!p) return void res.status(404).set('Cache-Control', 'no-store').end();
-    await send(res, `product:${slug.data}:${p.updated_at}`, async () => ({
-      siteName: await siteName(),
-      title: p.title,
-      meta: [PRODUCT_TYPE_LABELS[p.type], p.delivery_format || 'Descarga digital'],
-      price: formatMoney(p.price_cents, config.commerce.currency),
-      ...(await coverImages(p.cover_key)),
-    }));
+    await send(res, `product:${slug.data}:${p.updated_at}`, async () =>
+      renderShareImage({
+        siteName: await siteName(),
+        title: p.title,
+        meta: [PRODUCT_TYPE_LABELS[p.type], p.delivery_format || 'Descarga digital'],
+        price: formatMoney(p.price_cents, config.commerce.currency),
+        ...(await coverImages(p.cover_key)),
+      }),
+    );
+  });
+
+  // Sin `?v=` obligatorio: la URL vieja sirve siempre la imagen actual (la versión solo fuerza a las redes a pedirla).
+  r.get('/site.:ext', async (req, res) => {
+    if (req.params.ext !== 'jpg' && req.params.ext !== 'png') return void res.status(404).end();
+    const name = await siteName();
+    const covers = await latestCovers(db);
+    await send(res, `site:${siteImageVersion(name, covers)}`, async () =>
+      renderSiteImage({ siteName: name, tagline: SITE_TAGLINE, ...(await siteCovers(covers.map((c) => c.coverKey))) }),
+    );
   });
 
   return r;

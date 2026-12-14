@@ -35,7 +35,7 @@ function loadFonts() {
   return fonts;
 }
 
-type Picture = { data: Buffer; mime: 'image/jpeg' | 'image/png' };
+export type Picture = { data: Buffer; mime: 'image/jpeg' | 'image/png' };
 
 export interface ShareImageInput {
   siteName: string;
@@ -131,6 +131,58 @@ export function shareImageTree(input: ShareImageInput): Node {
   );
 }
 
+/** Imagen general de la web (portada y páginas sin imagen propia): marca, las últimas portadas en fila y el lema. */
+export interface SiteImageInput {
+  siteName: string;
+  tagline: string;
+  /** Portadas cuadradas de los últimos beats publicados (hasta 5). Sin ninguna, solo la marca y el lema. */
+  covers: Picture[];
+  /** Las mismas portadas en fila, difuminadas a 1200×630, de fondo. */
+  background?: Picture | null;
+}
+
+export const SITE_IMAGE_COVERS = 5;
+
+export function siteImageTree(input: SiteImageInput): Node {
+  const { width: W, height: H } = SHARE_IMAGE;
+  const full = { position: 'absolute', left: 0, top: 0, width: W, height: H };
+  const covers = input.covers.slice(0, SITE_IMAGE_COVERS);
+  const size = 162;
+  return el(
+    'div',
+    { width: W, height: H, position: 'relative', background: C.bg, color: C.text, fontFamily: 'Semi' },
+    input.background
+      ? picture(input.background, { ...full, objectFit: 'cover' })
+      : el('div', { ...full, backgroundImage: 'radial-gradient(circle at 50% 40%, #1d241d 0%, #0a0c0a 70%)' }),
+    el('div', { ...full, background: 'rgba(10,12,10,0.66)' }),
+    el(
+      'div',
+      { ...full, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30 },
+      el('div', { fontFamily: 'Display', fontSize: covers.length ? 96 : 130, lineHeight: 0.9, textTransform: 'uppercase' }, input.siteName),
+      covers.length > 0
+        ? el(
+            'div',
+            { gap: 18 },
+            // Escalonadas: un poco de ritmo, como portadas sobre una mesa.
+            ...covers.map((c, i) =>
+              el(
+                'div',
+                { width: size, height: size, borderRadius: 14, overflow: 'hidden', boxShadow: '0 16px 40px rgba(0,0,0,0.55)', marginTop: i % 2 ? 14 : 0 },
+                picture(c, { width: size, height: size, objectFit: 'cover' }),
+              ),
+            ),
+          )
+        : el('div', {}),
+      el(
+        'div',
+        { alignItems: 'center', gap: 18 },
+        el('div', { fontSize: 30, color: C.muted }, input.tagline),
+        el('div', { background: C.accent, color: C.bg, fontSize: 24, padding: '8px 20px', borderRadius: 999 }, 'Escucha los beats'),
+      ),
+    ),
+  );
+}
+
 /**
  * satori y resvg se cargan en la primera imagen y no al arrancar: ocupan memoria y solo se usan cuando
  * un rastreador pide una imagen para compartir (y el router guarda las últimas en memoria).
@@ -153,12 +205,15 @@ export function intlSegmenterWorks() {
   return segmenterOk;
 }
 
-export async function renderShareImage(input: ShareImageInput): Promise<Buffer> {
+export const renderShareImage = (input: ShareImageInput) => render(shareImageTree(input));
+export const renderSiteImage = (input: SiteImageInput) => render(siteImageTree(input));
+
+async function render(tree: Node): Promise<Buffer> {
   if (!(await intlSegmenterWorks())) {
     throw new AppError(503, 'SHARE_IMAGE_UNAVAILABLE', 'Imagen no disponible: este Node no tiene Intl.Segmenter operativo (datos de ICU).');
   }
   renderer ??= Promise.all([import('satori'), import('@resvg/resvg-js')]);
   const [{ default: satori }, { Resvg }] = await renderer;
-  const svg = await satori(shareImageTree(input) as Parameters<typeof satori>[0], { ...SHARE_IMAGE, fonts: loadFonts() });
+  const svg = await satori(tree as Parameters<typeof satori>[0], { ...SHARE_IMAGE, fonts: loadFonts() });
   return new Resvg(svg, { fitTo: { mode: 'width', value: SHARE_IMAGE.width } }).render().asPng();
 }

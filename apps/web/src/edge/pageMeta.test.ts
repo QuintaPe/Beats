@@ -3,6 +3,7 @@ import type { BeatDetail } from '@beats/shared';
 import { injectHead, resolvePage, type FetchJson } from './pageMeta';
 
 const SITE = 'https://beats.example';
+const SITE_IMAGE = 'https://api.example/api/v1/og/site.jpg?v=abc';
 const settings = {
   producerName: 'Nova "Beats"',
   heroTagline: 'Beats <oscuros>',
@@ -31,7 +32,7 @@ const api =
   async (path) =>
     overrides[path] ??
     (path === '/api/v1/site/settings'
-      ? { status: 200, body: { settings } }
+      ? { status: 200, body: { settings, shareImageUrl: SITE_IMAGE } }
       : path === '/api/v1/catalog/beats/noche'
         ? { status: 200, body: { beat } }
         : path === '/api/v1/services?category=online'
@@ -116,6 +117,22 @@ describe('metadatos en el edge', () => {
     expect(h).toContain('name="description" content="Beats &lt;oscuros&gt;"');
     const empty = await html('/', api({ '/api/v1/site/settings': { status: 200, body: { settings: { ...settings, heroTagline: '' } } } }));
     expect(empty.html).toContain('Grabación, mezcla, mastering y producción en Palma de Mallorca y online.');
+  });
+
+  it('páginas sin imagen propia: la imagen general de la web; las fichas conservan la suya y las privadas no llevan', async () => {
+    for (const path of ['/', '/beats', '/contacto', '/productos', '/servicios-online']) {
+      const { html: h } = await html(path);
+      expect(h, path).toContain(`property="og:image" content="${SITE_IMAGE.replace(/&/g, '&amp;')}"`);
+      expect(h, path).toContain('name="twitter:card" content="summary_large_image"');
+      expect(h, path).toContain('property="og:image:width" content="1200"');
+    }
+    expect((await html('/beats/noche')).html).toContain('og/beats/noche.png');
+    expect((await html('/beats/noche')).html).not.toContain('og/site.jpg');
+    expect((await html('/cuenta')).html).not.toContain('og:image');
+    expect((await html('/no-existe')).html).not.toContain('og:image');
+    // API antigua sin el campo: sin imagen, como antes.
+    const old = api({ '/api/v1/site/settings': { status: 200, body: { settings } } });
+    expect((await html('/', old)).html).not.toContain('og:image');
   });
 
   it('escapa los textos del productor', async () => {

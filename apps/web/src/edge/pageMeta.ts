@@ -10,6 +10,7 @@ import {
   productMeta,
   productsMeta,
   SERVICE_PATHS,
+  SHARE_IMAGE_SIZE,
   servicesMeta,
   type HeadTag,
   type RouteMeta,
@@ -39,9 +40,14 @@ export async function resolvePage(pathname: string, fetchJson: FetchJson, siteUr
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   const settingsRes = await fetchJson('/api/v1/site/settings');
   if (settingsRes.status !== 200) throw new Error(`settings ${settingsRes.status}`);
-  const settings = (settingsRes.body as { settings: SiteSettings }).settings;
+  const { settings, shareImageUrl } = settingsRes.body as { settings: SiteSettings; shareImageUrl?: string };
   const siteName = settings.producerName;
-  const done = (meta: RouteMeta, status = 200) => ({ status, tags: headTags(meta, siteName, siteUrl) });
+  // Páginas sin imagen propia (portada, catálogo, contacto…): la imagen general de la web (ADR-0016).
+  const withSiteImage = (meta: RouteMeta): RouteMeta =>
+    meta.image || meta.noindex || !shareImageUrl
+      ? meta
+      : { ...meta, image: shareImageUrl, imageSize: SHARE_IMAGE_SIZE, imageAlt: `${siteName} · ${homeMeta(settings).title}` };
+  const done = (meta: RouteMeta, status = 200) => ({ status, tags: headTags(withSiteImage(meta), siteName, siteUrl) });
 
   const staticMeta = STATIC[path];
   if (staticMeta) return done(staticMeta(settings));
