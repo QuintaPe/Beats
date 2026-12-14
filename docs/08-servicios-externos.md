@@ -33,7 +33,7 @@ en `apps/api/src/config/env.ts` (si falta una variable obligatoria, el proceso n
 | `S3_FORCE_PATH_STYLE` | No | `true` para MinIO |
 | `CURRENCY`, `RESERVATION_MINUTES` | No | `eur`, 30 min (mínimo 30, exigido por Stripe) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Host sí | Servidor SMTP |
-| `MAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL` | Sí | Remitente y buzón del administrador |
+| `MAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL` | Sí | Remitente y buzones del administrador (`ADMIN_NOTIFICATION_EMAIL` admite varios separados por comas; todos reciben avisos de contacto y de ventas) |
 | `FFMPEG_PATH` | No | Ruta de ffmpeg (por defecto `ffmpeg`) |
 | `STRIPE_SECRET_KEY` | Sí | `sk_test_…`/`sk_live_…` (o *restricted key* `rk_…`). El modo (test/live) se deduce de la clave |
 | `STRIPE_WEBHOOK_SECRET` | Sí | `whsec_…` del endpoint de webhook (o el que imprime `stripe listen` en local) |

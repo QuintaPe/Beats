@@ -64,6 +64,12 @@ describe('configuración', () => {
   it('en producción exige https y rate limit activo', () => {
     expect(() => loadConfig(testEnv({ NODE_ENV: 'production' }))).toThrow(/https/);
   });
+
+  it('acepta varios buzones de aviso separados por comas', () => {
+    const c = loadConfig(testEnv({ ADMIN_NOTIFICATION_EMAIL: ' uno@test.dev , otro@test.dev,' }));
+    expect(c.mail.adminEmail).toBe('uno@test.dev, otro@test.dev');
+    expect(() => loadConfig(testEnv({ ADMIN_NOTIFICATION_EMAIL: 'uno@test.dev,no-es-correo' }))).toThrow(/ADMIN_NOTIFICATION_EMAIL/);
+  });
 });
 
 describe('plantillas de correo', () => {

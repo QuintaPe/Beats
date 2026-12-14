@@ -46,7 +46,12 @@ const envSchema = z
     SMTP_USER: z.string().optional(),
     SMTP_PASS: z.string().optional(),
     MAIL_FROM: z.string().min(3),
-    ADMIN_NOTIFICATION_EMAIL: z.email(),
+    /** Uno o varios buzones separados por comas: todos reciben los avisos de administración. */
+    ADMIN_NOTIFICATION_EMAIL: z
+      .string()
+      .transform((v) => v.split(',').map((e) => e.trim()).filter(Boolean))
+      .pipe(z.array(z.email()).min(1))
+      .transform((list) => list.join(', ')),
 
     FFMPEG_PATH: z.string().default('ffmpeg'),
 
