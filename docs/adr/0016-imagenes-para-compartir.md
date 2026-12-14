@@ -10,9 +10,16 @@ Al pegar el enlace de un beat o de un producto en WhatsApp, Instagram o X, la vi
 clientes de MPR Beats llegan sobre todo desde Instagram, así que esa tarjeta es la primera impresión.
 
 ## Decisión
-La **API genera una imagen de 1200×630** por beat y por producto publicado, con la identidad de la web: portada a la
-izquierda; marca con su LED, título en cursiva negra condensada, datos como en un display (BPM, tono y género; o precio
-y formato) y, en los beats, su forma de onda (48 picos) y «Licencias desde…».
+La **API genera una imagen de 1200×630** por beat y por producto publicado, con la identidad de la web.
+
+**Diseño centrado (revisión 2026-12-14, «música, no aparato»):** de fondo, la propia portada muy difuminada y oscurecida
+(cada beat tiene su color); en el centro, la portada con esquinas redondeadas y, debajo, el título en cursiva negra
+condensada (una línea grande o hasta dos más pequeñas, y la portada encoge), los datos en una línea de texto («108 BPM ·
+Cm · Afrobeat»; en productos, tipo y formato) y el precio en una píldora verde («desde 29,99 €»). Marca arriba a la
+izquierda y la web arriba a la derecha, pequeñas. Todo lo importante va en el centro porque cada red recorta a su
+manera: WhatsApp de escritorio corta los lados (con el diseño anterior, portada a la izquierda y texto a la derecha,
+el título salía cortado) y las miniaturas son cuadradas. Sustituye al diseño de «display» (cajas con rótulos en
+mayúsculas monoespaciadas, LED y forma de onda), que chocaba con el rediseño de la web.
 
 - **Rutas:** `GET /api/v1/og/beats/:slug.jpg` y `GET /api/v1/og/products/:slug.jpg` (las URL antiguas en `.png` siguen respondiendo), solo publicados. Sin sesión ni
   CSRF (las piden los rastreadores), límite propio de 120 peticiones / 5 min / IP.
@@ -21,7 +28,7 @@ y formato) y, en los beats, su forma de onda (48 picos) y «Licencias desde…»
   (con `og:image:width/height/alt`), tanto en el navegador como en el middleware del edge.
 - **Render:** [satori](https://github.com/vercel/satori) compone el SVG a partir de un árbol de nodos (sin React) y
   [resvg-js](https://github.com/yisibl/resvg-js) lo rasteriza a PNG. La portada (JPEG, PNG, WebP o AVIF) se descarga del
-  almacenamiento y se convierte a un JPEG cuadrado de 600 px con el **ffmpeg** que la API ya usa para el audio; si falla,
+  almacenamiento y, en una sola pasada del **ffmpeg** que la API ya usa para el audio, se saca un JPEG cuadrado de 600 px y el fondo (1200×630 con desenfoque gaussiano); si falla,
   la imagen sale con la «M» de la marca en su lugar (nunca un error).
 - **Formato JPEG (2026-12-14):** el PNG con la portada pesaba ~310 KB y **WhatsApp no mostraba la vista previa** (pedía
   la imagen y la descartaba; su límite práctico ronda los 300 KB). El PNG de resvg se convierte con ffmpeg a JPEG

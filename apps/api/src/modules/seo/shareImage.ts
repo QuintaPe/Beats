@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { Router } from 'express';
-import { formatKey, PRODUCT_TYPE_LABELS, slugSchema, summarizePeaks, type KeyMode, type KeyRoot, type ProductType } from '@beats/shared';
+import { formatKey, PRODUCT_TYPE_LABELS, slugSchema, type KeyMode, type KeyRoot, type ProductType } from '@beats/shared';
 import type { AppContext } from '../../context.js';
 import { first } from '../../db/client.js';
 import { formatMoney } from '../../emails/layout.js';
@@ -22,8 +22,15 @@ import { settingsRepository } from '../settings/settings.js';
 const CACHE_MAX = 64;
 const SAFE_KEY = /^[A-Za-z0-9][A-Za-z0-9/_.-]{0,250}$/;
 
-/** Versión corta para la URL de la imagen: cambia cuando cambia el contenido (fecha de edición del registro). */
-export const shareVersion = (updatedAt: string) => createHash('sha1').update(updatedAt).digest('hex').slice(0, 10);
+/**
+ * Versión del diseño: subirla al cambiar el aspecto de la imagen, para que cambien todas las URL y las redes (que
+ * cachean la vista previa de cada URL) pidan la nueva. 2 = diseño centrado (2026-12-14).
+ */
+const DESIGN_VERSION = 2;
+
+/** Versión corta para la URL de la imagen: cambia cuando cambia el contenido (fecha de edición del registro) o el diseño. */
+export const shareVersion = (updatedAt: string) =>
+  createHash('sha1').update(`${updatedAt}:${DESIGN_VERSION}`).digest('hex').slice(0, 10);
 
 /**
  * Se sirve en JPEG: con la portada dentro, el PNG pasa de 300 KB y WhatsApp descarta las vistas previas que superan ese
@@ -53,19 +60,30 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
     if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
   };
 
-  /** Portada (JPEG, WebP, AVIF…) → JPEG cuadrado de 600 px con ffmpeg. Sin portada o si falla: la imagen sin ella. */
-  async function coverJpeg(key: string | null): Promise<ShareImageInput['cover']> {
-    if (!key || !SAFE_KEY.test(key) || key.includes('..')) return null;
+  /**
+   * Portada (JPEG, WebP, AVIF…) → con una sola pasada de ffmpeg, la portada cuadrada de 600 px y el fondo: la misma
+   * portada a 1200×630 muy difuminada. Sin portada o si falla: la imagen sin ella (fondo oscuro y la «M»).
+   */
+  async function coverImages(key: string | null): Promise<Pick<ShareImageInput, 'cover' | 'background'>> {
+    if (!key || !SAFE_KEY.test(key) || key.includes('..')) return {};
     const dir = await mkdtemp(join(tmpdir(), 'beats-og-'));
     try {
       const src = join(dir, 'cover');
-      const out = join(dir, 'cover.jpg');
+      const sq = join(dir, 'cover.jpg');
+      const bg = join(dir, 'background.jpg');
       await storage.download('public', key, src);
-      await runFfmpeg(config.ffmpegPath, ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, '-vf', 'scale=600:600:force_original_aspect_ratio=increase,crop=600:600', '-frames:v', '1', '-q:v', '3', out]);
-      return { data: await readFile(out), mime: 'image/jpeg' };
+      await runFfmpeg(config.ffmpegPath, [
+        '-hide_banner', '-loglevel', 'error', '-y', '-i', src,
+        '-filter_complex',
+        '[0:v]split=2[a][b];[a]scale=600:600:force_original_aspect_ratio=increase,crop=600:600[sq];' +
+          '[b]scale=1200:630:force_original_aspect_ratio=increase,crop=1200:630,gblur=sigma=45[bg]',
+        '-map', '[sq]', '-frames:v', '1', '-q:v', '3', sq,
+        '-map', '[bg]', '-frames:v', '1', '-q:v', '4', bg,
+      ]);
+      return { cover: { data: await readFile(sq), mime: 'image/jpeg' }, background: { data: await readFile(bg), mime: 'image/jpeg' } };
     } catch (err) {
       logger.warn({ err, key }, 'Imagen para redes sin portada');
-      return null;
+      return {};
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -111,11 +129,11 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
     const slug = slugSchema.safeParse(fileSlug(String(req.params.file)));
     if (!slug.success) return void res.status(404).end();
     const b = first<{
-      title: string; bpm: number; key_root: KeyRoot | null; key_mode: KeyMode | null; waveform: string | null;
+      title: string; bpm: number; key_root: KeyRoot | null; key_mode: KeyMode | null;
       genre: string | null; cover_key: string | null; updated_at: string; price_from: number | null;
     }>(
       await db.execute({
-        sql: `SELECT b.title, b.bpm, b.key_root, b.key_mode, b.waveform, b.updated_at, g.name AS genre, c.storage_key AS cover_key,
+        sql: `SELECT b.title, b.bpm, b.key_root, b.key_mode, b.updated_at, g.name AS genre, c.storage_key AS cover_key,
                 (SELECT MIN(bl.price_cents) FROM beat_licenses bl JOIN licenses l ON l.id = bl.license_id
                   WHERE bl.beat_id = b.id AND bl.is_enabled = 1 AND l.is_active = 1) AS price_from
               FROM beats b LEFT JOIN genres g ON g.id = b.genre_id LEFT JOIN media_assets c ON c.id = b.cover_asset_id
@@ -129,16 +147,10 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
       return {
         siteName: await siteName(),
         host,
-        kind: 'Beat',
         title: b.title,
-        specs: [
-          { label: 'BPM', value: String(b.bpm) },
-          ...(key ? [{ label: 'Tono', value: key }] : []),
-          ...(b.genre ? [{ label: 'Género', value: b.genre }] : []),
-        ],
-        peaks: b.waveform ? summarizePeaks(JSON.parse(b.waveform) as number[]) : null,
-        footer: b.price_from !== null ? `Licencias desde ${formatMoney(b.price_from, config.commerce.currency)}` : 'Escucha la preview',
-        cover: await coverJpeg(b.cover_key),
+        meta: [`${b.bpm} BPM`, ...(key ? [key] : []), ...(b.genre ? [b.genre] : [])],
+        price: b.price_from !== null ? `desde ${formatMoney(b.price_from, config.commerce.currency)}` : null,
+        ...(await coverImages(b.cover_key)),
       };
     });
   });
@@ -158,14 +170,10 @@ export function createShareImageRouter(ctx: AppContext, limits: Limiters) {
     await send(res, `product:${slug.data}:${p.updated_at}`, async () => ({
       siteName: await siteName(),
       host,
-      kind: PRODUCT_TYPE_LABELS[p.type],
       title: p.title,
-      specs: [
-        { label: 'Precio', value: formatMoney(p.price_cents, config.commerce.currency) },
-        { label: 'Formato', value: p.delivery_format || 'Descarga digital' },
-      ],
-      footer: 'Descarga inmediata tras el pago',
-      cover: await coverJpeg(p.cover_key),
+      meta: [PRODUCT_TYPE_LABELS[p.type], p.delivery_format || 'Descarga digital'],
+      price: formatMoney(p.price_cents, config.commerce.currency),
+      ...(await coverImages(p.cover_key)),
     }));
   });
 
