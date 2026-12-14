@@ -6,6 +6,7 @@ import { useAdminStats } from '../../features/admin/api';
 import { useLogout } from '../../features/auth/session';
 import { PlayerBar } from '../../features/player/PlayerBar';
 import { usePlayer } from '../../features/player/PlayerProvider';
+import { useSiteName } from '../../features/site/useSiteSettings';
 import { Seo } from '../../lib/seo';
 import s from './AdminLayout.module.css';
 
@@ -28,13 +29,16 @@ export function AdminLayout() {
   const stats = useAdminStats();
   const logout = useLogout();
   const unread = stats.data?.unreadMessages ?? 0;
+  const name = useSiteName();
 
   return (
     <div className={[s.shell, track && s.withPlayer].filter(Boolean).join(' ')}>
       <Seo title="Panel de administración" noindex />
       <aside className={s.sidebar}>
         <span className={s.brand}>
-          <Icon name="settings" size={16} style={{ color: 'var(--c-accent)' }} /> Panel
+          <span className="led led-on" aria-hidden="true" />
+          <span className={s.brandName}>{name}</span>
+          <span className={s.brandTag}>Panel</span>
         </span>
         <nav className={s.nav} aria-label="Administración">
           {NAV.map((n) => (

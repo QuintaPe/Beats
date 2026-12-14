@@ -1,17 +1,43 @@
 import type { ReactNode } from 'react';
-import { pageStyles } from '../../components/Page';
+import { useSiteName } from '../../features/site/useSiteSettings';
+import s from './AuthCard.module.css';
 
+/** Lo que ofrece la cuenta: se repite en todas las pantallas de acceso para recordar para qué sirve. */
+const PERKS = ['Tus beats y productos comprados, listos para descargar', 'Los contratos de licencia en PDF', 'El historial de tus pedidos'];
+
+/**
+ * Marco de las pantallas de acceso (entrar, registro, recuperar contraseña…): el formulario en un panel y, en
+ * escritorio, una franja con la marca y lo que da la cuenta.
+ */
 export function AuthCard({ title, lead, children, footer }: { title: string; lead?: ReactNode; children: ReactNode; footer?: ReactNode }) {
+  const name = useSiteName();
   return (
-    <div className={pageStyles.narrow}>
-      <div className={pageStyles.card} style={{ display: 'grid', gap: 'var(--s-6)' }}>
-        <div style={{ display: 'grid', gap: 'var(--s-2)' }}>
-          <h1 style={{ fontSize: 'var(--fs-2xl)' }}>{title}</h1>
-          {lead && <p style={{ color: 'var(--c-text-muted)', fontSize: 'var(--fs-sm)' }}>{lead}</p>}
+    <div className={s.wrap}>
+      <div className={s.frame}>
+        <div className={s.side} aria-hidden="true">
+          <span className={s.sideHead}>
+            <span className="led led-on" />
+            {name} · Cuenta
+          </span>
+          <p className={s.sideTitle}>Tus licencias y descargas, en un solo sitio.</p>
+          <ul className={s.perks}>
+            {PERKS.map((p, i) => (
+              <li key={p}>
+                <span className={s.perkIndex}>{String(i + 1).padStart(2, '0')}</span>
+                {p}
+              </li>
+            ))}
+          </ul>
         </div>
-        {children}
+        <div className={s.card}>
+          <div className={s.head}>
+            <h1 className={s.title}>{title}</h1>
+            {lead && <p className={s.lead}>{lead}</p>}
+          </div>
+          {children}
+        </div>
       </div>
-      {footer && <p style={{ marginTop: 'var(--s-6)', textAlign: 'center', fontSize: 'var(--fs-sm)', color: 'var(--c-text-muted)' }}>{footer}</p>}
+      {footer && <p className={s.footer}>{footer}</p>}
     </div>
   );
 }

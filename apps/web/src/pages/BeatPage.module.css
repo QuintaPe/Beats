@@ -1,17 +1,18 @@
 .top {
   display: grid;
-  gap: var(--s-8);
-  padding-block: var(--s-10) var(--s-8);
+  gap: var(--s-6);
+  padding-block: var(--s-10) var(--s-6);
 }
 
+/* Carátula contenida: protagonista es el sonido, no la imagen. */
 .art {
   aspect-ratio: 1;
   width: 100%;
-  max-width: 440px;
-  border-radius: var(--r-lg);
+  max-width: 280px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-sm);
   overflow: hidden;
   background: var(--c-surface-2);
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
 }
 
 .art img {
@@ -23,71 +24,97 @@
 .info {
   display: grid;
   gap: var(--s-5);
-  align-content: start;
+  align-content: end;
   min-width: 0;
 }
 
 .crumbs {
   display: flex;
   gap: var(--s-2);
-  font-size: var(--fs-sm);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--c-text-muted);
 }
 
 .crumbs a:hover {
-  color: var(--c-text);
+  color: var(--c-accent);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-accent);
 }
 
 .title {
-  font-size: var(--fs-3xl);
+  font-size: var(--fs-display);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
+  text-transform: uppercase;
+  line-height: 0.9;
+  overflow-wrap: anywhere;
 }
 
+/* Demo de un producto (ProductPage, que comparte estos estilos): botón y rótulo. */
 .playRow {
   display: flex;
   align-items: center;
   gap: var(--s-4);
 }
 
+/* Datos técnicos como el display de un equipo: fondo hundido, cifras en mono, BPM en verde. */
 .specs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 1px;
   background: var(--c-border);
   border: 1px solid var(--c-border);
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   overflow: hidden;
+  max-width: 680px;
 }
 
 .spec {
   display: grid;
   gap: 2px;
   padding: var(--s-3) var(--s-4);
-  background: var(--c-bg-raised);
+  background: var(--c-inset);
 }
 
 .specValue {
   font-family: var(--font-mono);
-  font-size: var(--fs-lg);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xl);
   font-weight: 500;
+}
+
+.spec:first-child .specValue {
+  color: var(--c-accent);
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-2);
+  gap: var(--s-2) var(--s-4);
 }
 
 .tag {
-  padding: var(--s-1) var(--s-3);
-  border-radius: var(--r-full);
-  background: var(--c-surface-2);
+  font-family: var(--font-mono);
   font-size: var(--fs-sm);
   color: var(--c-text-muted);
 }
 
 .tag:hover {
-  color: var(--c-text);
-  background: var(--c-surface-3);
+  color: var(--c-accent);
 }
 
 .description {
@@ -96,10 +123,56 @@
   max-width: 65ch;
 }
 
+/* Pletina con la onda a todo el ancho. */
+.deck {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-5);
+  padding-block: var(--s-5);
+  border-block: 1px solid var(--c-border);
+}
+
+.deckWave {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-4);
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+.times span:nth-child(2) {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--c-text-faint);
+}
+
+.timeNow {
+  color: var(--c-accent);
+}
+
+@media (max-width: 599px) {
+  .times span:nth-child(2) {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .art {
+    max-width: 180px;
+  }
+}
+
 @media (min-width: 900px) {
   .top {
-    grid-template-columns: minmax(280px, 440px) 1fr;
-    gap: var(--s-12);
-    align-items: start;
+    grid-template-columns: 280px 1fr;
+    gap: var(--s-10);
+    align-items: end;
   }
 }

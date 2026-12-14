@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { FILE_TYPE_LABELS, type FileType } from '@beats/shared';
-import { Badge } from '../../components/Feedback';
 import { Icon } from '../../components/Icon';
-import { formatLimit, formatMoney } from '../../lib/format';
+import { formatMoney } from '../../lib/format';
 import s from './LicenseCard.module.css';
 
 interface LicenseLike {
@@ -17,41 +16,57 @@ interface LicenseLike {
   allowsBroadcasting: boolean;
 }
 
-/** Resumen legible de las condiciones de una licencia (las condiciones completas van en el desplegable). */
-function licenseFeatures(l: LicenseLike): string[] {
+const count = (value: number | null, unlimited: string) => (value === null ? unlimited : new Intl.NumberFormat('es-ES').format(value));
+
+/**
+ * Condiciones de una licencia con las mismas claves en todas: así las columnas se comparan fila a fila
+ * (las condiciones completas van en el desplegable).
+ */
+function licenseRows(l: LicenseLike): [string, string][] {
   return [
-    formatLimit(l.maxStreams, 'reproducciones'),
-    formatLimit(l.maxSales, 'ventas o descargas'),
-    l.maxMusicVideos === null ? 'Videoclips ilimitados' : `${l.maxMusicVideos} ${l.maxMusicVideos === 1 ? 'videoclip' : 'videoclips'}`,
-    l.allowsBroadcasting ? 'Radio y televisión permitidas' : 'Sin emisión en radio o TV',
-    ...(l.isExclusive ? ['El beat deja de venderse a otros artistas'] : []),
-  ].map((f) => f.charAt(0).toUpperCase() + f.slice(1));
+    ['Archivos', l.fileTypes.map((f) => FILE_TYPE_LABELS[f].split(' ')[0]).join(' · ')],
+    ['Reproducciones', count(l.maxStreams, 'Ilimitadas')],
+    ['Ventas o descargas', count(l.maxSales, 'Ilimitadas')],
+    ['Videoclips', count(l.maxMusicVideos, 'Ilimitados')],
+    ['Radio y televisión', l.allowsBroadcasting ? 'Sí' : 'No'],
+    ['Exclusividad', l.isExclusive ? 'Sí: el beat deja de venderse a otros artistas' : 'No'],
+  ];
 }
 
+/**
+ * Filas de la rejilla que ocupa cada columna: cabecera + 6 condiciones (licenseRows; `.rows` en el CSS ocupa 6) +
+ * desplegable, y una más si hay acción.
+ */
+const ROWS = 1 + 6 + 1;
+
+/**
+ * Columna de una licencia dentro de la comparativa (`licenseGridClass`). Todas las columnas comparten filas (subgrid),
+ * así que precio, archivos y límites quedan alineados como en una tabla; en móvil se apilan.
+ */
 export function LicenseCard({ license, priceCents, children }: { license: LicenseLike; priceCents: number; children?: ReactNode }) {
   return (
-    <li className={[s.card, license.isExclusive && s.exclusive].filter(Boolean).join(' ')}>
+    <li className={[s.card, license.isExclusive && s.exclusive].filter(Boolean).join(' ')} style={{ gridRow: `span ${ROWS + (children ? 1 : 0)}` }}>
       <div className={s.head}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--s-2)', alignItems: 'center' }}>
+        <div className={s.nameRow}>
           <h3 className={s.name}>{license.name}</h3>
-          {license.isExclusive && <Badge tone="accent">Exclusiva</Badge>}
+          {license.isExclusive && (
+            <span className={s.flag}>
+              <span className="led led-on" aria-hidden="true" />
+              Exclusiva
+            </span>
+          )}
         </div>
         <span className={`${s.price} mono`}>{formatMoney(priceCents)}</span>
         {license.description && <p className={s.desc}>{license.description}</p>}
       </div>
-      <div className={s.files} aria-label="Archivos incluidos">
-        {license.fileTypes.map((f) => (
-          <Badge key={f}>{FILE_TYPE_LABELS[f].split(' ')[0]}</Badge>
+      <dl className={s.rows}>
+        {licenseRows(license).map(([k, v]) => (
+          <div key={k} className={s.row}>
+            <dt className="label">{k}</dt>
+            <dd>{v}</dd>
+          </div>
         ))}
-      </div>
-      <ul className={s.features}>
-        {licenseFeatures(license).map((f) => (
-          <li key={f}>
-            <Icon name="check" size={14} />
-            {f}
-          </li>
-        ))}
-      </ul>
+      </dl>
       <details className={s.terms}>
         <summary>
           Condiciones completas <Icon name="chevronDown" size={14} />

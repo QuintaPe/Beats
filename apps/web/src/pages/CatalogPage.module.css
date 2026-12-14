@@ -1,9 +1,11 @@
+/* Filtros como el frontal de un equipo: buscador arriba y módulos unidos por líneas; un LED marca los que filtran. */
 .toolbar {
   display: grid;
   gap: var(--s-3);
-  padding-block: var(--s-4);
+  padding: var(--s-3);
   margin-bottom: var(--s-6);
-  border-block: 1px solid var(--c-border);
+  background: var(--c-inset);
+  border: 1px solid var(--c-border-strong);
 }
 
 .topRow {
@@ -32,8 +34,56 @@
 .filters {
   display: none;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-3);
-  align-items: end;
+  border-top: 1px solid var(--c-border);
+  border-left: 1px solid var(--c-border);
+}
+
+.cell {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--s-3);
+  border: 0;
+  border-right: 1px solid var(--c-border);
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface);
+}
+
+.cell > :global(.label),
+.cell > legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  float: left; /* el legend de un fieldset se comporta como una etiqueta normal */
+  width: 100%;
+}
+
+.cell > :global(.label)::before,
+.cell > legend::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--c-surface-3);
+}
+
+.cell[data-on='true'] > :global(.label)::before,
+.cell[data-on='true'] > legend::before {
+  background: var(--c-accent);
+  box-shadow: var(--c-accent-glow);
+}
+
+.cell[data-on='true'] > :global(.label),
+.cell[data-on='true'] > legend {
+  color: var(--c-accent);
+}
+
+.cell select,
+.cell input:not([type='checkbox']) {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  background-color: var(--c-inset);
 }
 
 .open {
@@ -79,14 +129,16 @@
   gap: var(--s-1);
   height: 30px;
   padding: 0 var(--s-2) 0 var(--s-3);
-  border-radius: var(--r-full);
+  border: 1px solid var(--c-accent-line);
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
   background: var(--c-accent-soft);
   color: var(--c-accent);
   font-size: var(--fs-xs);
 }
 
 .chip:hover {
-  background: rgb(242 169 59 / 0.2);
+  background: rgb(51 214 58 / 0.18);
 }
 
 .fetching {
@@ -102,6 +154,10 @@
   .filters {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  }
+
+  .full {
+    align-content: center;
   }
 
   .full {

@@ -10,7 +10,7 @@ import { api } from '../../lib/api';
  * - Cuenta una reproducción tras 10 s de escucha real del mismo beat (las demos de productos no cuentan).
  */
 export type Track = Pick<BeatListItem, 'id' | 'slug' | 'title' | 'coverUrl' | 'previewUrl' | 'durationSeconds'> &
-  Partial<Pick<BeatListItem, 'bpm' | 'keyRoot' | 'keyMode'>> & {
+  Partial<Pick<BeatListItem, 'bpm' | 'keyRoot' | 'keyMode' | 'wavePeaks'>> & {
     /** Demo de un producto digital (Fase 9): enlaza a su ficha y muestra `subtitle` en lugar de BPM y tonalidad. */
     kind?: 'beat' | 'product';
     subtitle?: string;

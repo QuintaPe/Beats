@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MPR Beats — Documentación de entrega</title>
+<style>
+  @font-face { font-family: Display; src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: Display; src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-ext-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; unicode-range: U+0100-024F, U+1E00-1EFF; }
+  @font-face { font-family: Text; src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: Text; src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-italic.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; }
+  @font-face { font-family: Display; src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-italic.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; }
+  @font-face { font-family: Mono; src: url('../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: Mono; src: url('../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  /* Identidad de MPR Beats (ADR-0015): Archivo condensada en títulos, IBM Plex Mono en datos y verde de la marca oscurecido para papel. */
+  h1, h2, h3, th, .cover .eyebrow, .cover .title, .toc .n, .steps > li::before { font-stretch: 75%; }
+
+  :root { --ink: #1d1b19; --muted: #5f5a54; --line: #e4dfd8; --soft: #f6f3ef; --accent: #17781f; --accent-soft: #e6f7e7; }
+  @page { size: A4; margin: 22mm 20mm 22mm 20mm; }
+  * { box-sizing: border-box; }
+  html { font-family: Text, sans-serif; font-size: 9.5pt; line-height: 1.5; color: var(--ink); }
+  body { margin: 0; }
+  h1, h2, h3 { font-family: Display, sans-serif; line-height: 1.2; break-after: avoid; }
+  h1 { font-size: 20pt; font-weight: 900; margin: 0 0 6mm; letter-spacing: -0.01em; }
+  h1 .num { color: var(--accent); margin-right: 3mm; }
+  h2 { font-size: 12.5pt; margin: 6mm 0 2mm; }
+  h3 { font-size: 10.5pt; margin: 4mm 0 1.2mm; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+  li { margin-bottom: 1mm; }
+  code, .mono { font-family: Mono, monospace; font-size: 8.8pt; }
+  code { background: var(--soft); padding: 0.2mm 1.2mm; border-radius: 1mm; }
+  pre { font-family: Mono, monospace; font-size: 8.5pt; background: var(--soft); border: 1px solid var(--line); border-radius: 2mm; padding: 3mm 4mm; white-space: pre-wrap; break-inside: avoid; margin: 0 0 3mm; }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 3.5mm; font-size: 8.8pt; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th { text-align: left; font-family: Display, sans-serif; font-weight: 700; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 1.5mm 2mm; }
+  td { border-bottom: 1px solid var(--line); padding: 1.3mm 2mm; vertical-align: top; }
+  td:first-child { font-weight: 500; }
+  .chapter { break-before: page; }
+  .lead { font-size: 10.5pt; color: var(--muted); margin-bottom: 5mm; }
+  .note { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 2.5mm 4mm; margin: 2mm 0 4mm; border-radius: 0 2mm 2mm 0; break-inside: avoid; }
+  .note p:last-child { margin: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-bottom: 4mm; }
+  .card { border: 1px solid var(--line); border-radius: 2.5mm; padding: 3mm 4mm; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2.2mm; break-inside: avoid; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0.2mm; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: var(--accent); color: white; font-family: Display; font-weight: 700; font-size: 8.5pt; text-align: center; line-height: 5.6mm; }
+  .check { list-style: none; padding-left: 0; }
+  .check li { padding-left: 6.5mm; position: relative; }
+  .check li::before { content: ''; position: absolute; left: 0; top: 1.2mm; width: 3.2mm; height: 3.2mm; border: 1.3px solid var(--muted); border-radius: 0.8mm; }
+
+  /* Portada */
+  .cover { height: 253mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .mark { display: flex; gap: 2.4mm; align-items: center; font-family: Display; font-weight: 900; font-style: italic; font-stretch: 75%; text-transform: uppercase; font-size: 20pt; letter-spacing: 0.01em; }
+  .cover .mark .led { width: 3.6mm; height: 3.6mm; background: #33d63a; }
+  .cover .eyebrow { font-family: Display; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); font-size: 10pt; margin-top: 50mm; }
+  .cover .title { font-family: Display; font-weight: 900; font-size: 44pt; line-height: 1.02; margin: 4mm 0 6mm; letter-spacing: 0; word-spacing: 0.06em; }
+  .cover .sub { font-size: 14pt; color: var(--muted); max-width: 135mm; }
+  .cover .meta { border-top: 1.5px solid var(--ink); padding-top: 4mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; font-size: 9pt; }
+  .cover .meta b { display: block; font-family: Display; text-transform: uppercase; letter-spacing: 0.06em; font-size: 7.5pt; color: var(--muted); margin-bottom: 1mm; }
+
+  /* Índice */
+  .toc { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; align-items: baseline; padding: 2.2mm 0; border-bottom: 1px solid var(--line); font-size: 11pt; margin: 0; }
+  .toc .n { font-family: Display; font-weight: 700; color: var(--accent); width: 10mm; }
+  .toc .d { color: var(--muted); font-size: 9pt; margin-left: auto; padding-left: 6mm; text-align: right; max-width: 95mm; }
+
+  /* Diagrama */
+  .diagram { border: 1px solid var(--line); border-radius: 3mm; padding: 5mm; margin: 2mm 0 5mm; background: #fcfbf9; break-inside: avoid; }
+  .row { display: flex; gap: 4mm; align-items: stretch; justify-content: center; }
+  .box { border: 1.3px solid var(--ink); border-radius: 2mm; padding: 2.2mm 3mm; background: white; font-size: 8.5pt; text-align: center; flex: 1; }
+  .box b { display: block; font-family: Display; font-size: 9.5pt; margin-bottom: 0.6mm; }
+  .box.accent { border-color: var(--accent); background: var(--accent-soft); }
+  .arrow { text-align: center; color: var(--muted); font-size: 8pt; margin: 1.6mm 0; }
+</style>
+</head>
+<body>
+
+<!-- ───────────────────────── PORTADA ───────────────────────── -->
+<section class="cover">
+  <div>
+    <div class="mark"><span class="led"></span>MPR Beats</div>
+    <div class="eyebrow">Documentación de entrega</div>
+    <div class="title">MPR Beats<br>Servicios musicales,<br>productos y beats</div>
+    <p class="sub">Qué es la plataforma, cómo se usa el panel de administración, cómo funcionan los servicios, las compras, las licencias y las descargas, y cómo está construida, desplegada y mantenida.</p>
+  </div>
+  <div class="meta">
+    <div><b>Web</b>beats.alejandroquintana.dev</div>
+    <div><b>API</b>api.beats.alejandroquintana.dev</div>
+    <div><b>Versión del documento</b>2.0 · diciembre de 2026</div>
+  </div>
+</section>
+
+<!-- ───────────────────────── ÍNDICE ───────────────────────── -->
+<section class="chapter">
+  <h1>Contenido</h1>
+  <ol class="toc">
+    <li><span class="n">1</span>Resumen del proyecto<span class="d">Qué es, qué incluye y dónde está</span></li>
+    <li><span class="n">2</span>Funcionalidades<span class="d">Servicios, productos, beats, cuentas, compra y correos</span></li>
+    <li><span class="n">3</span>Manual del administrador<span class="d">Servicios, productos, beats, ventas, mensajes y ajustes</span></li>
+    <li><span class="n">4</span>Compras, licencias y descargas<span class="d">Productos y beats, pago, exclusivas, reembolsos y contratos</span></li>
+    <li><span class="n">5</span>Arquitectura técnica<span class="d">Componentes, tecnologías y almacenamiento</span></li>
+    <li><span class="n">6</span>Seguridad<span class="d">Cuentas, pagos, archivos y protección de la web</span></li>
+    <li><span class="n">7</span>Rendimiento, accesibilidad y SEO</li>
+    <li><span class="n">8</span>Infraestructura y servicios<span class="d">Proveedores, dominios y configuración</span></li>
+    <li><span class="n">9</span>Mantenimiento<span class="d">Versiones, seguimiento y copias de seguridad</span></li>
+    <li><span class="n">10</span>Calidad y pruebas</li>
+    <li><span class="n">11</span>Puesta en marcha comercial<span class="d">Lista de comprobación antes de abrir al público</span></li>
+    <li><span class="n">A</span>Glosario</li>
+    <li><span class="n">B</span>Modelo de datos<span class="d">Tablas, convenciones e integridad</span></li>
+    <li><span class="n">C</span>Referencia de la API<span class="d">Convenciones, errores y operaciones</span></li>
+    <li><span class="n">D</span>Preguntas frecuentes técnicas</li>
+  </ol>
+</section>
+
+<!-- ───────────────────────── 1 ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">1</span>Resumen del proyecto</h1>
+  <p class="lead">La web de MPR Beats, estudio de Palma de Mallorca, presenta sus servicios musicales (online y en el estudio), que se contratan por el formulario de contacto, y vende productos digitales (drumkits y plantillas vocales) y beats con un sistema de licencias, incluida la exclusiva. Los cobros son reales (Stripe), los correos son reales y los archivos se entregan mediante descargas protegidas.</p>
+
+  <h2>Qué incluye</h2>
+  <div class="grid2">
+    <div class="card"><h3>Web pública</h3><p>Portada del estudio, Servicios online, Estudio (paquetes de grabación), Productos con su ficha, catálogo de beats con filtros y licencias, «Sobre nosotros» y contacto con elección de servicio. Reproductor que sigue sonando al cambiar de página.</p></div>
+    <div class="card"><h3>Área del cliente</h3><p>Registro e inicio de sesión, carrito con productos y beats, pago con tarjeta, compras con sus descargas (y contrato en PDF de cada licencia de beat), historial de pedidos y perfil.</p></div>
+    <div class="card"><h3>Panel de administración</h3><p>Servicios y sus páginas, productos digitales, beats (con generación automática de previews), licencias y precios, ventas con reembolsos, mensajes de contacto, géneros y etiquetas, usuarios, correos enviados y textos de la web.</p></div>
+    <div class="card"><h3>Automatismos</h3><p>Previews con voice tag y forma de onda, correos transaccionales con reintentos, reserva y liberación de exclusivas, contratos de licencia y sitemap para buscadores.</p></div>
+  </div>
+
+  <h2>Datos del proyecto</h2>
+  <table>
+    <tr><th style="width:38%">Elemento</th><th>Valor</th></tr>
+    <tr><td>Web</td><td><code>https://beats.alejandroquintana.dev</code></td></tr>
+    <tr><td>API (servidor)</td><td><code>https://api.beats.alejandroquintana.dev</code></td></tr>
+    <tr><td>Panel de administración</td><td><code>https://beats.alejandroquintana.dev/admin</code> (requiere cuenta de administrador)</td></tr>
+    <tr><td>Código fuente</td><td>Repositorio GitHub <code>QuintaPe/Beats</code></td></tr>
+    <tr><td>Idioma</td><td>Español</td></tr>
+    <tr><td>Moneda</td><td>Euro (precios con IVA incluido)</td></tr>
+    <tr><td>Modelo de negocio</td><td>Web de un único estudio o marca (MPR Beats)</td></tr>
+  </table>
+
+  <h2>Reglas de negocio acordadas</h2>
+  <table>
+    <tr><th style="width:38%">Tema</th><th>Regla</th></tr>
+    <tr><td>Cuenta para comprar</td><td>Obligatoria. Así el cliente conserva sus licencias y descargas. Verificar el correo no es obligatorio para comprar.</td></tr>
+    <tr><td>Medio de pago</td><td>Stripe Checkout con tarjeta (incluye Apple Pay y Google Pay).</td></tr>
+    <tr><td>Servicios</td><td>Se muestran con su precio o «Consultar» y se contratan por el formulario de contacto; la web no los cobra.</td></tr>
+    <tr><td>Carrito</td><td>Productos y beats juntos en una misma compra (máximo 20 artículos). Cada producto, una unidad.</td></tr>
+    <tr><td>Productos digitales</td><td>Se venden sin límite, sin exclusividad ni reservas. Cada cliente puede comprar cada producto una vez. Se entregan con sus condiciones de uso (sin contrato PDF) y siempre en su versión más reciente.</td></tr>
+    <tr><td>Previews</td><td>Las genera el servidor a partir del audio original, con el voice tag repetido.</td></tr>
+    <tr><td>Exclusiva en proceso de pago</td><td>Mientras alguien paga la exclusiva de un beat, ese beat no se puede comprar con ninguna otra licencia.</td></tr>
+    <tr><td>Tras vender la exclusiva</td><td>El beat se retira de la venta. Las licencias no exclusivas vendidas antes siguen siendo válidas.</td></tr>
+    <tr><td>Descargas</td><td>Ilimitadas desde la cuenta del cliente. Los enlaces enviados por correo caducan a los 7 días.</td></tr>
+    <tr><td>Contrato</td><td>Cada licencia de beat vendida genera un contrato en PDF con sus datos y condiciones.</td></tr>
+    <tr><td>Facturación</td><td>Precios con IVA incluido; el recibo lo emite Stripe.</td></tr>
+    <tr><td>Precio de la exclusiva</td><td>Precio fijo (sin ofertas ni negociación desde la web).</td></tr>
+    <tr><td>Fuera del alcance actual</td><td>Cupones y descuentos, varios productores, varias monedas, otros idiomas. La estructura permite añadirlos.</td></tr>
+  </table>
+</section>
+
+<!-- ───────────────────────── 2 ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">2</span>Funcionalidades</h1>
+
+  <h2>Web pública</h2>
+  <table>
+    <tr><th style="width:30%">Página</th><th>Contenido</th></tr>
+    <tr><td>Inicio</td><td>Presentación del estudio («Servicios musicales y producción»), tres accesos (Servicios online, Estudio, Productos), productos destacados, beats destacados con enlace a beats personalizados y cierre de contacto.</td></tr>
+    <tr><td>Servicios online <code>/servicios-online</code></td><td>Mezcla, master, plantillas vocales a medida, EP o álbum y beats personalizados: precio o «Consultar», contenido desplegable, nota importante y botón «Consultar este servicio».</td></tr>
+    <tr><td>Estudio <code>/estudio</code></td><td>Paquetes de grabación en Palma (con mezcla y mastering incluidos), horas adicionales e información antes de reservar.</td></tr>
+    <tr><td>Productos <code>/productos</code></td><td>Drumkits, plantillas vocales y otros, agrupados por tipo, con demo de escucha. Ficha con qué incluye, formato, requisitos y condiciones de uso.</td></tr>
+    <tr><td>Beats <code>/beats</code></td><td>Sección secundaria con enlaces a Licencias y a beats personalizados. Búsqueda por nombre; filtros por género, BPM, tonalidad y etiquetas; orden por novedad, popularidad o precio; paginación. Los filtros quedan en la dirección, así que una búsqueda se puede compartir.</td></tr>
+    <tr><td>Ficha del beat</td><td>Portada, preview con forma de onda, BPM, tonalidad, género, etiquetas, disponibilidad y todas las licencias a la venta con su precio y condiciones.</td></tr>
+    <tr><td>Licencias</td><td>Cuelga de Beats. Comparativa de las licencias activas: archivos incluidos, límites de uso y precio.</td></tr>
+    <tr><td>Sobre nosotros</td><td>Texto editable desde el panel.</td></tr>
+    <tr><td>Contacto</td><td>Formulario con servicio opcional (llega elegido desde «Consultar este servicio»), Instagram o teléfono opcional y protección antispam. El mensaje se guarda en el panel, se avisa al administrador por correo y el remitente recibe una confirmación.</td></tr>
+  </table>
+  <p>Cada beat muestra su disponibilidad: <b>disponible</b>, <b>reservado</b> (alguien está pagando la exclusiva) o <b>vendido en exclusiva</b>.</p>
+
+  <h2>Reproductor</h2>
+  <ul>
+    <li>Barra fija en la parte inferior que sigue sonando al navegar entre páginas.</li>
+    <li>Reproducir/pausar, avanzar en la pista, tiempo transcurrido y duración, volumen y silencio, anterior y siguiente dentro de la lista que se está viendo.</li>
+    <li>Reproduce las previews de los beats y las demos de los productos: el archivo original nunca llega al navegador.</li>
+    <li>Cuenta las reproducciones reales (tras unos segundos de escucha) para ordenar por popularidad y mostrarlas en el panel.</li>
+    <li>Se maneja con teclado y lector de pantalla.</li>
+  </ul>
+
+  <h2>Cuentas de cliente</h2>
+  <ul>
+    <li>Registro con correo de bienvenida y enlace de verificación.</li>
+    <li>Inicio y cierre de sesión. Recuperación de contraseña por correo con enlace de un solo uso, válido 30 minutos.</li>
+    <li><b>Mi cuenta</b>: compras y descargas (licencias de beats con su contrato, productos con sus condiciones), historial de pedidos y perfil (nombre, contraseña, verificación del correo).</li>
+  </ul>
+
+  <h2>Compra</h2>
+  <ul>
+    <li>Carrito con productos y beats (cada beat con la licencia elegida). Los precios y la disponibilidad siempre los calcula el servidor.</li>
+    <li>Pago en la página segura de Stripe. Al volver, la web espera a que Stripe confirme el cobro y muestra la compra completada.</li>
+    <li>Tras el pago: cada artículo recibe su número propio (<code>LIC-AAAA-XXXXXXXX</code>), las descargas se habilitan y llegan los correos de confirmación y de entrega.</li>
+  </ul>
+
+  <h2>Correos automáticos</h2>
+  <table>
+    <tr><th style="width:38%">Correo</th><th>Cuándo se envía</th></tr>
+    <tr><td>Bienvenida y verificación</td><td>Al registrarse</td></tr>
+    <tr><td>Recuperación de contraseña</td><td>Al pedirla desde «¿Has olvidado tu contraseña?»</td></tr>
+    <tr><td>Confirmación del pedido</td><td>Al confirmarse el pago</td></tr>
+    <tr><td>Entrega de las descargas</td><td>Al confirmarse el pago: enlaces de descarga (7 días), contrato de cada beat y condiciones de cada producto</td></tr>
+    <tr><td>Reembolso</td><td>Al completarse un reembolso</td></tr>
+    <tr><td>Confirmación de contacto</td><td>Al enviar el formulario de contacto (con el servicio consultado)</td></tr>
+    <tr><td>Avisos al administrador</td><td>Nuevo mensaje, nueva venta, pago a revisar, reembolso o disputa</td></tr>
+  </table>
+  <p>Si un correo no se puede enviar, se reintenta automáticamente con esperas crecientes. Un fallo de correo nunca anula una compra.</p>
+</section>
+
+<!-- ───────────────────────── 3 ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">3</span>Manual del administrador</h1>
+  <p class="lead">El panel está en <code>/admin</code>. Con una cuenta de administrador, el botón «Panel» aparece en la cabecera de la web.</p>
+
+  <h2>Acceso</h2>
+  <p>Las cuentas de administrador no se pueden crear desde el registro público. Por seguridad, la sesión de administrador caduca a las 12 horas.</p>
+
+  <h2>Secciones del panel</h2>
+  <table>
+    <tr><th style="width:26%">Sección</th><th>Para qué sirve</th></tr>
+    <tr><td>Resumen</td><td>Actividad de los últimos 30 días: ingresos (por beats y productos), clientes, beats publicados, reproducciones, productos más vendidos y mensajes sin leer.</td></tr>
+    <tr><td>Servicios</td><td>Servicios online y presenciales: crear, editar, ordenar, ocultar y eliminar; textos de las páginas Servicios online y Estudio y del cierre de contacto.</td></tr>
+    <tr><td>Productos</td><td>Crear, editar, publicar, pasar a borrador, archivar o eliminar productos; subir portada, demo y archivo; textos de la página Productos.</td></tr>
+    <tr><td>Beats</td><td>Crear, editar, publicar, pasar a borrador, archivar o eliminar beats; subir archivos; generar la preview; fijar las licencias y precios de cada beat.</td></tr>
+    <tr><td>Ventas</td><td>Pedidos con su estado, cliente, artículos y total. Detalle con reembolso y reenvío del correo de entrega.</td></tr>
+    <tr><td>Licencias</td><td>Plantillas de licencia: nombre, precio por defecto, archivos incluidos, límites, exclusiva sí/no y condiciones completas.</td></tr>
+    <tr><td>Géneros y etiquetas</td><td>Listas que se usan para clasificar los beats y filtrar el catálogo.</td></tr>
+    <tr><td>Mensajes</td><td>Bandeja del formulario de contacto, con el servicio consultado y filtro por servicio.</td></tr>
+    <tr><td>Usuarios</td><td>Clientes y administradores: estado de la cuenta, pedidos y gasto total.</td></tr>
+    <tr><td>Correos enviados</td><td>Registro de todos los correos con su estado e intentos. Se puede reintentar uno fallido.</td></tr>
+    <tr><td>Ajustes</td><td>Nombre de la web, descripción de la portada para buscadores, texto de «Sobre nosotros», enlaces a redes sociales y voice tag.</td></tr>
+  </table>
+
+  <h2>Antes de abrir la web</h2>
+  <ol class="steps">
+    <li><b>Ajustes</b>: revisa el nombre («MPR Beats»: aparece en la cabecera, los títulos de la web, los correos y los contratos), la descripción de la portada para buscadores, el texto de «Sobre nosotros» y las redes sociales.</li>
+    <li><b>Servicios</b>: revisa precios, contenidos y notas de cada servicio y paquete, y los textos de sus páginas.</li>
+    <li><b>Productos</b>: crea cada producto, sube portada, demo (MP3) y archivo (ZIP) y publícalo. Publicar exige portada, archivo y precio mayor que 0.</li>
+    <li><b>Ajustes → Voice tag</b>: sube el audio de tu firma (MP3 o WAV, hasta 10 MB). Es imprescindible para generar previews.</li>
+    <li><b>Licencias</b>: revisa nombres, precios por defecto, archivos incluidos, límites y condiciones. Vienen configuradas cuatro: Basic (MP3), Premium (MP3 + WAV), Unlimited (MP3 + WAV + stems) y Exclusive (todo, venta única).</li>
+    <li><b>Géneros y etiquetas</b>: ajusta las listas a tu catálogo.</li>
+  </ol>
+
+  <h2>Publicar un beat, paso a paso</h2>
+  <ol class="steps">
+    <li><b>Beats → Nuevo</b>: título, género, BPM, tonalidad, etiquetas, descripción y si es destacado (aparece en la página de inicio). La dirección web del beat se genera a partir del título.</li>
+    <li><b>Portada</b>: JPG, PNG, WebP o AVIF, hasta 5 MB. Se recomienda cuadrada, de al menos 1400 × 1400 px.</li>
+    <li><b>Archivos</b>: MP3 y WAV (hasta 300 MB cada uno) y stems en ZIP (hasta 2 GB). Los archivos se suben directamente al almacenamiento privado; no son públicos en ningún momento.</li>
+    <li><b>Preview</b>: elige el segundo de inicio, la duración (o el beat completo) y cada cuántos segundos suena el voice tag; pulsa generar. El servidor crea un MP3 de calidad reducida con el voice tag y la forma de onda. Tarda unos segundos.</li>
+    <li><b>Licencias del beat</b>: por defecto se ofrecen todas las licencias activas a su precio por defecto. Puedes desactivar alguna o cambiar el precio solo para este beat.</li>
+    <li><b>Publicar</b>. Si falta algo, el panel lo indica en «Para publicar falta». Por ejemplo, una licencia que incluye stems exige que el beat tenga stems.</li>
+  </ol>
+  <div class="note"><p>Mientras un beat está publicado, el panel no permite cambios que lo dejarían incompleto, como quitar un archivo que incluye una licencia a la venta.</p></div>
+
+  <h2>Estados de un beat o un producto</h2>
+  <table>
+    <tr><th style="width:26%">Estado</th><th>Significado</th></tr>
+    <tr><td>Borrador</td><td>No se ve en la web. Estado inicial al crearlo.</td></tr>
+    <tr><td>Publicado</td><td>Visible y a la venta.</td></tr>
+    <tr><td>Archivado</td><td>Fuera de la web, pero quien lo compró sigue pudiendo descargarlo. Es la opción para retirar algo que ya tiene ventas.</td></tr>
+    <tr><td>Eliminado</td><td>Borrado definitivo con sus archivos. Solo es posible si nunca se ha vendido.</td></tr>
+  </table>
+
+  <h2>Ventas</h2>
+  <ul>
+    <li><b>Estados del pedido</b>: pendiente de pago, pagado, fallido, caducado, cancelado, en revisión y reembolsado. Por defecto la lista oculta los pagos abandonados.</li>
+    <li><b>Reembolsar</b>: desde el detalle de la venta, indicando el motivo. El reembolso se solicita a Stripe. Cuando Stripe lo confirma, el pedido pasa a reembolsado, sus licencias y productos se anulan, las descargas dejan de funcionar y el cliente recibe un correo. Un reembolso hecho directamente desde Stripe tiene el mismo efecto.</li>
+    <li><b>Reenviar la entrega</b>: vuelve a enviar al cliente el correo de entrega con enlaces de descarga nuevos.</li>
+    <li><b>En revisión</b>: un pago que llega pero ya no se puede entregar (por ejemplo, alguien pagó una pestaña antigua de un beat vendido en exclusiva mientras tanto). Se reembolsa automáticamente y recibes un aviso por correo.</li>
+    <li><b>Disputas</b>: si un cliente abre una disputa con su banco, las compras de ese pedido se anulan y recibes un aviso. La disputa se gestiona en el panel de Stripe.</li>
+  </ul>
+
+  <h2>Exclusivas</h2>
+  <ul>
+    <li>Cuando un cliente empieza a pagar una exclusiva, el beat queda <b>reservado</b> durante 30 minutos. Si no paga, se libera solo.</li>
+    <li>Desde el editor del beat puedes <b>liberar una reserva</b> manualmente; esto cancela el pago pendiente.</li>
+    <li>Pagada la exclusiva, el beat queda <b>vendido en exclusiva</b> y sale de la venta.</li>
+    <li>Si se reembolsa una exclusiva, el beat <b>no</b> vuelve a la venta automáticamente: decides tú con «Volver a poner a la venta».</li>
+  </ul>
+</section>
+
+<!-- ───────────────────────── 4 ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">4</span>Compras, licencias y descargas</h1>
+  <p class="lead">Principio de diseño: la web solo muestra. Los precios, la disponibilidad y la entrega los decide siempre el servidor.</p>
+
+  <h2>Modelo de licencias</h2>
+  <ul>
+    <li><b>Tipo de licencia</b>: nombre, condiciones, precio por defecto, si es exclusiva, archivos que entrega y límites de uso (reproducciones, ventas, videoclips, radio y TV).</li>
+    <li><b>Oferta por beat</b>: qué licencias se venden de cada beat y a qué precio.</li>
+    <li><b>Entrega</b>: los archivos del beat cuyo tipo incluye la licencia comprada.</li>
+  </ul>
+  <table>
+    <tr><th>Licencia</th><th>Archivos</th><th>Exclusiva</th><th>Uso (configuración inicial, editable)</th></tr>
+    <tr><td>Basic</td><td>MP3</td><td>No</td><td>Hasta 50.000 reproducciones, 2.000 ventas, 1 videoclip</td></tr>
+    <tr><td>Premium</td><td>MP3 + WAV</td><td>No</td><td>Hasta 500.000 reproducciones, 10.000 ventas</td></tr>
+    <tr><td>Unlimited</td><td>MP3 + WAV + stems</td><td>No</td><td>Ilimitado</td></tr>
+    <tr><td>Exclusive</td><td>MP3 + WAV + stems</td><td>Sí</td><td>Ilimitado; el beat se retira de la venta</td></tr>
+  </table>
+
+  <h2>Productos digitales</h2>
+  <ul>
+    <li>Un producto tiene precio único, portada, demo pública y un archivo privado (ZIP) que se entrega al pagar.</li>
+    <li>Sin exclusividad ni reservas: se vende sin límite. Un mismo cliente solo puede tener una compra activa de cada producto (la base de datos lo garantiza).</li>
+    <li>Se entrega con sus <b>condiciones de uso</b>, copiadas en el pedido en el momento de la compra; no genera contrato PDF.</li>
+    <li>La descarga entrega siempre el archivo actual del producto: si se reemplaza, los compradores anteriores reciben la versión nueva.</li>
+    <li>Pedidos, pagos, reembolsos, disputas y descargas siguen exactamente el mismo flujo que los beats: un pedido puede mezclar ambos.</li>
+  </ul>
+
+  <h2>Flujo de una compra</h2>
+  <ol class="steps">
+    <li>El cliente añade productos y beats al carrito. El navegador solo guarda qué producto, o qué beat y qué licencia; el precio se pide siempre al servidor.</li>
+    <li>Al pulsar «Pagar», el servidor comprueba de nuevo precio y disponibilidad, crea el pedido y, si hay exclusivas, las reserva. La reserva es atómica: dos clientes nunca pueden reservar la misma exclusiva a la vez.</li>
+    <li>El cliente paga en la página de Stripe. La sesión de pago y la reserva caducan a la vez (30 minutos).</li>
+    <li>Stripe notifica el pago al servidor con un mensaje firmado (webhook). <b>Solo esa notificación concede las compras</b>; volver a la web con «pago completado» no concede nada por sí solo.</li>
+    <li>El servidor verifica importe, moneda y disponibilidad, marca el pedido como pagado, emite una licencia por artículo, retira las exclusivas y envía los correos.</li>
+    <li>Si algo no cuadra, el pedido queda «en revisión», se reembolsa automáticamente y se avisa al administrador. Nunca se entrega algo incorrecto ni se queda un cobro sin entregar.</li>
+  </ol>
+  <p>Cada cliente tiene como máximo un pago abierto: si abre otro, el anterior se cancela y su reserva se libera. Las operaciones están protegidas contra duplicados: pulsar dos veces, recargar o recibir dos veces el mismo aviso de Stripe no genera cobros ni licencias repetidas.</p>
+
+  <h2>Descargas protegidas</h2>
+  <ul>
+    <li>Desde <b>Mi cuenta</b>: descargas ilimitadas mientras la compra esté activa.</li>
+    <li>Desde el <b>correo de entrega</b>: enlaces firmados válidos 7 días que no se pueden modificar para obtener otro archivo.</li>
+    <li>Antes de cada descarga, el servidor comprueba la compra y registra la descarga. Después redirige a un enlace temporal del almacenamiento privado, válido 5 minutos.</li>
+    <li>Una compra anulada (por reembolso o disputa) bloquea al instante todas sus descargas.</li>
+  </ul>
+
+  <h2>Contrato de licencia en PDF</h2>
+  <p>Solo para licencias de beats. Se genera al descargarlo, con los datos fijados en el momento de la compra: licenciante, licenciatario, obra, tipo de licencia, archivos, precio, número de pedido y de licencia, y las condiciones vendidas. Si más adelante cambias las condiciones de una licencia, los contratos ya vendidos no cambian.</p>
+
+  <h2>Reembolsos</h2>
+  <ul>
+    <li>Un reembolso completo anula todas las compras del pedido (licencias y productos).</li>
+    <li>Un reembolso parcial (solo desde Stripe) no anula compras; se trata como un ajuste manual.</li>
+    <li>El reembolso se puede iniciar desde el panel o desde Stripe: en ambos casos el efecto en la web lo produce el aviso de Stripe, así que el resultado es idéntico.</li>
+    <li>Reembolsar una exclusiva no devuelve el beat a la venta automáticamente; el administrador decide.</li>
+  </ul>
+
+  <h2>Estados de un pedido</h2>
+  <table>
+    <tr><th style="width:20%">Estado</th><th style="width:44%">Significado</th><th>Cómo se llega</th></tr>
+    <tr><td>Pendiente</td><td>Pedido creado; el cliente está en la página de pago.</td><td>Al pulsar «Pagar».</td></tr>
+    <tr><td>Pagado</td><td>Cobro confirmado, compras emitidas y correos enviados.</td><td>Webhook <code>checkout.session.completed</code> válido.</td></tr>
+    <tr><td>Caducado</td><td>No se pagó en 30 minutos; reservas liberadas.</td><td>Tarea periódica o webhook de sesión caducada.</td></tr>
+    <tr><td>Cancelado</td><td>Abandonado por el cliente o liberado por el administrador.</td><td>Vuelta sin pagar, nuevo pago del mismo cliente o «Liberar reserva».</td></tr>
+    <tr><td>Fallido</td><td>No se pudo crear la sesión de pago en Stripe.</td><td>Error del proveedor al iniciar el pago.</td></tr>
+    <tr><td>En revisión</td><td>Se cobró, pero no se podía entregar (por ejemplo, la exclusiva ya no estaba disponible, un producto se retiró o el importe no coincidía).</td><td>Verificación del webhook; el reembolso se solicita automáticamente.</td></tr>
+    <tr><td>Reembolsado</td><td>Dinero devuelto y compras anuladas.</td><td>Webhook <code>charge.refunded</code> con reembolso completo.</td></tr>
+  </table>
+
+  <h2>Disponibilidad de un beat</h2>
+  <p>Además de su estado editorial (borrador, publicado, archivado), cada beat tiene una disponibilidad comercial independiente:</p>
+  <table>
+    <tr><th style="width:24%">Disponibilidad</th><th>Significado y transiciones</th></tr>
+    <tr><td>Disponible</td><td>Se pueden comprar todas sus licencias activas.</td></tr>
+    <tr><td>Reservado</td><td>Un pedido pendiente incluye su exclusiva. Mientras dura (máximo 30 minutos) no se vende ninguna licencia del beat, para no vender una licencia normal de un beat que está a punto de ser exclusivo. Vuelve a «Disponible» si el pago no se completa.</td></tr>
+    <tr><td>Vendido en exclusiva</td><td>Se completó el pago de la exclusiva. El beat sigue visible, pero no se vende. Solo el administrador puede devolverlo a la venta, y únicamente si no queda ninguna exclusiva activa (tras un reembolso).</td></tr>
+  </table>
+
+  <h2>Casos límite contemplados</h2>
+  <table>
+    <tr><th style="width:38%">Situación</th><th>Comportamiento</th></tr>
+    <tr><td>Dos clientes pagan la misma exclusiva a la vez</td><td>Solo uno consigue la reserva; el otro recibe un aviso en el carrito antes de pagar.</td></tr>
+    <tr><td>El precio cambia con el cliente en el carrito</td><td>Al pagar, el servidor detecta el cambio, devuelve el presupuesto actualizado y el carrito muestra los nuevos importes antes de cobrar.</td></tr>
+    <tr><td>Doble clic en «Pagar» o recarga</td><td>Cada intento lleva una clave única: se devuelve el mismo pedido y la misma sesión de pago.</td></tr>
+    <tr><td>Stripe envía el mismo aviso dos veces</td><td>Cada evento se registra una sola vez; el segundo se ignora.</td></tr>
+    <tr><td>El aviso de pago llega después de caducar el pedido</td><td>Si lo comprado sigue disponible, se entrega; si no (exclusiva ya vendida), el pedido pasa a revisión y se reembolsa.</td></tr>
+    <tr><td>El cliente cierra el navegador tras pagar</td><td>La entrega no depende del navegador: el webhook completa el pedido y llegan los correos.</td></tr>
+    <tr><td>Fallo temporal del correo</td><td>El correo queda en cola y se reintenta; las descargas ya están disponibles en la cuenta.</td></tr>
+    <tr><td>Disputa del banco</td><td>Las compras del pedido se anulan al instante y se avisa al administrador.</td></tr>
+    <tr><td>Un cliente intenta comprar otra vez un producto que ya tiene</td><td>El carrito lo avisa antes de pagar; si aun así llegara el pago, el pedido pasa a revisión y se reembolsa.</td></tr>
+    <tr><td>Se edita o desactiva una licencia ya vendida</td><td>Los pedidos guardan una copia del nombre, condiciones, archivos y precio: lo vendido no cambia.</td></tr>
+    <tr><td>Se intenta borrar un beat, producto o licencia con ventas</td><td>No se permite; se ofrece archivar o desactivar.</td></tr>
+  </table>
+</section>
+
+<!-- ───────────────────────── 5 ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">5</span>Arquitectura técnica</h1>
+  <p class="lead">Web y servidor son aplicaciones independientes que se despliegan por separado. Las dos comparten un paquete común con las reglas de validación, así que los formularios y la API validan exactamente igual.</p>
+
+  <div class="diagram">
+    <div class="row">
+      <div class="box accent"><b>Navegador</b>Web pública, cuenta y panel</div>
+    </div>
+    <div class="arrow">▼ HTTPS</div>
+    <div class="row">
+      <div class="box"><b>Web · Vercel</b>Aplicación React + capa en el edge (metadatos SEO, cabeceras de seguridad)</div>
+      <div class="box"><b>API · Servidor</b>Node.js + Express con HTTPS</div>
+    </div>
+    <div class="arrow">▼ la API es la única que habla con los servicios</div>
+    <div class="row">
+      <div class="box"><b>Turso</b>Base de datos (solo datos, nunca archivos)</div>
+      <div class="box"><b>Backblaze B2</b>Audio, stems, archivos de productos, portadas, previews y demos (privado)</div>
+      <div class="box"><b>Stripe</b>Cobros, reembolsos y webhooks</div>
+      <div class="box"><b>SMTP</b>Correo transaccional</div>
+    </div>
+  </div>
+
+  <h2>Principios</h2>
+  <ul>
+    <li><b>El servidor es la única fuente de verdad</b> de precios, disponibilidad, permisos y entrega.</li>
+    <li><b>Los pagos se confirman por webhook firmado</b>, nunca por lo que diga el navegador.</li>
+    <li><b>Los archivos no pasan por la base de datos</b>: Turso solo guarda datos y la ubicación de cada archivo.</li>
+    <li><b>Los archivos grandes no pasan por la API</b>: subidas y descargas van directas al almacenamiento con enlaces firmados de corta duración.</li>
+    <li><b>Sin estado en el servidor</b>: datos en Turso y archivos en B2. El servidor de la API se puede sustituir o recrear sin perder nada.</li>
+  </ul>
+
+  <h2>Tecnologías</h2>
+  <table>
+    <tr><th style="width:26%">Capa</th><th>Tecnología</th></tr>
+    <tr><td>Web</td><td>React 19, TypeScript, Vite, React Router, TanStack Query; CSS Modules con un sistema de diseño propio (tokens) y fuentes alojadas en la propia web</td></tr>
+    <tr><td>API</td><td>Node.js 22, Express, TypeScript; organizada en módulos por funcionalidad (rutas → servicio → acceso a datos)</td></tr>
+    <tr><td>Base de datos</td><td>Turso (libSQL, compatible con SQLite), SQL parametrizado y migraciones versionadas que se aplican solas al arrancar</td></tr>
+    <tr><td>Validación</td><td>Zod, con esquemas compartidos entre web y API</td></tr>
+    <tr><td>Audio</td><td>ffmpeg en el servidor: previews MP3 con voice tag, duración y forma de onda</td></tr>
+    <tr><td>Correo</td><td>Nodemailer por SMTP, plantillas HTML propias y cola persistente con reintentos</td></tr>
+    <tr><td>Pagos</td><td>Stripe Checkout y webhooks</td></tr>
+    <tr><td>Contratos</td><td>Generación de PDF en el servidor</td></tr>
+    <tr><td>Pruebas</td><td>Vitest, Testing Library, Supertest y Playwright</td></tr>
+  </table>
+
+  <h2>Estructura del código</h2>
+  <pre>packages/shared   Reglas de validación, constantes y tipos comunes a web y API
+apps/api          API: módulos, migraciones de la base de datos, plantillas de correo, tareas periódicas
+apps/web          Web: páginas públicas, área del cliente, panel y capa del edge
+e2e/              Pruebas de extremo a extremo en navegador
+</pre>
+
+  <h2>Almacenamiento de archivos</h2>
+  <p>Todos los archivos están en un único bucket <b>privado</b> de Backblaze B2. Nada es accesible por dirección directa:</p>
+  <ul>
+    <li><b>Portadas, previews y demos</b>: se sirven a través de <code>api…/media/…</code>. La API solo acepta archivos registrados como públicos y redirige a un enlace firmado de una hora, que el navegador puede guardar en caché.</li>
+    <li><b>Originales (MP3, WAV, stems y archivos de productos)</b>: solo se descargan tras verificar la compra, con enlaces de 5 minutos.</li>
+    <li><b>Subidas del panel</b>: el navegador sube directamente al bucket con un enlace firmado que fija tipo y tamaño máximo. Después la API comprueba el archivo antes de aceptarlo. Los nombres internos los genera el servidor.</li>
+  </ul>
+
+  <h2>Tareas periódicas del servidor</h2>
+  <table>
+    <tr><th style="width:30%">Tarea</th><th style="width:20%">Frecuencia</th><th>Qué hace</th></tr>
+    <tr><td>Cola de correo</td><td>30 s</td><td>Envía los correos pendientes y reintenta los fallidos</td></tr>
+    <tr><td>Caducidad de pedidos</td><td>1 min</td><td>Cierra los pagos no completados y libera sus reservas</td></tr>
+    <tr><td>Limpieza de sesiones</td><td>1 h</td><td>Elimina sesiones y enlaces de un solo uso caducados</td></tr>
+    <tr><td>Limpieza de subidas</td><td>6 h</td><td>Borra subidas que se empezaron y nunca se completaron</td></tr>
+  </table>
+
+  <h2>Procesado de audio</h2>
+  <p>Al subir el audio de un beat, el servidor lo analiza con ffmpeg para obtener su <b>duración</b> y una <b>forma de onda</b> de 200 puntos, que la web dibuja en el reproductor sin descargar el audio. La preview se genera bajo demanda desde el panel:</p>
+  <ol class="steps">
+    <li>Se toma el WAV (o el MP3 si no hay WAV) desde el almacenamiento privado.</li>
+    <li>Se recorta según el inicio y la duración elegidos.</li>
+    <li>Se mezcla el voice tag repetido cada N segundos (10 a 120, por defecto 30), con un pequeño desfase inicial y un limitador que evita saturaciones.</li>
+    <li>Se codifica a MP3 de 128 kbps sin metadatos y se guarda como archivo público nuevo. La preview anterior se elimina.</li>
+  </ol>
+  <p>La generación corre en segundo plano; el panel consulta su estado (<i>generando</i>, <i>lista</i>, <i>error</i>, con el mensaje del error si falla). Si el servidor se reinicia durante una generación, se marca como fallida y se puede repetir.</p>
+
+  <h2>Correo transaccional</h2>
+  <p>Los correos no se envían en el momento de la acción, sino que se guardan en una <b>cola persistente</b> en la base de datos. Así, un fallo temporal del proveedor de correo nunca interrumpe un registro ni una compra. Una tarea los envía cada 30 segundos. Si un envío falla, se reintenta a los 1, 5, 15 y 60 minutos; tras 5 intentos queda como fallido y se puede reintentar desde el panel.</p>
+  <table>
+    <tr><th style="width:30%">Plantilla</th><th style="width:22%">Destinatario</th><th>Se envía cuando…</th></tr>
+    <tr><td>Bienvenida</td><td>Cliente</td><td>Crea su cuenta (incluye el enlace de verificación, 48 h).</td></tr>
+    <tr><td>Verificación de correo</td><td>Cliente</td><td>Pide reenviar la verificación.</td></tr>
+    <tr><td>Restablecer contraseña</td><td>Cliente</td><td>Pide recuperar la contraseña (enlace de un solo uso, 30 min).</td></tr>
+    <tr><td>Contraseña cambiada</td><td>Cliente</td><td>Cambia o restablece su contraseña.</td></tr>
+    <tr><td>Confirmación de pedido</td><td>Cliente</td><td>Se confirma el pago.</td></tr>
+    <tr><td>Entrega de las descargas</td><td>Cliente</td><td>Se confirma el pago o el administrador reenvía la entrega (enlaces firmados, 7 días; condiciones de uso de cada producto).</td></tr>
+    <tr><td>Reembolso / pedido no completado</td><td>Cliente</td><td>Se completa un reembolso, o no se pudo entregar lo comprado.</td></tr>
+    <tr><td>Mensaje recibido</td><td>Remitente</td><td>Envía el formulario de contacto (con el servicio consultado).</td></tr>
+    <tr><td>Nuevo mensaje de contacto</td><td>Administrador</td><td>Llega un mensaje: servicio, Instagram o teléfono si lo dejó, y enlace al panel. El asunto lleva el servicio.</td></tr>
+    <tr><td>Nueva venta</td><td>Administrador</td><td>Se confirma un pago (marca las exclusivas).</td></tr>
+    <tr><td>Alerta de pedido</td><td>Administrador</td><td>Un pedido pasa a revisión, se reembolsa o recibe una disputa.</td></tr>
+  </table>
+  <p>Todas las plantillas tienen versión HTML y de texto plano, usan el nombre configurado («MPR Beats») y escapan cualquier dato introducido por usuarios.</p>
+
+  <h2>Política de caché</h2>
+  <table>
+    <tr><th style="width:36%">Recurso</th><th>Caché</th></tr>
+    <tr><td>Código y estilos de la web</td><td>Permanente: el nombre de cada archivo cambia con cada versión.</td></tr>
+    <tr><td>Páginas HTML</td><td>Siempre se revalidan, para que cada versión nueva se vea al instante.</td></tr>
+    <tr><td>Listados del catálogo</td><td>15–30 segundos, con revalidación en segundo plano.</td></tr>
+    <tr><td>Ajustes, servicios, productos, licencias, géneros, etiquetas</td><td>Revalidación en cada visita (respuesta 304 si nada cambió): lo editado en el panel se ve al momento.</td></tr>
+    <tr><td>Portadas, previews y demos</td><td>Hasta el final de la hora en curso (el enlace firmado es estable durante esa hora).</td></tr>
+    <tr><td>Sitemap</td><td>1 hora.</td></tr>
+    <tr><td>Cuenta, carrito, panel y descargas</td><td>Nunca se guardan en caché.</td></tr>
+  </table>
+</section>
+
+<!-- ───────────────────────── 6 ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">6</span>Seguridad</h1>
+
+  <h2>Cuentas y sesiones</h2>
+  <ul>
+    <li>Sesiones en el servidor con una cookie inaccesible para el código de la página (<code>httpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code>). Se pueden revocar al instante. Caducan a los 30 días para clientes y a las 12 horas para administradores.</li>
+    <li>Contraseñas guardadas con <code>scrypt</code> y sal aleatoria, nunca en claro. Mínimo 10 caracteres; se rechazan las más comunes.</li>
+    <li>Recuperación de contraseña con enlace de un solo uso (30 minutos). Al usarlo se cierran todas las sesiones. La respuesta no revela si un correo está registrado.</li>
+    <li>Límite de intentos de inicio de sesión por IP y por correo.</li>
+    <li>Todas las rutas del panel exigen sesión de administrador. Cada cliente solo puede ver sus propios pedidos y compras.</li>
+  </ul>
+
+  <h2>Protección de la web y la API</h2>
+  <ul>
+    <li>HTTPS obligatorio (HSTS) en web y API.</li>
+    <li>Política de seguridad de contenidos (CSP) estricta en la web: solo se ejecuta el código propio, y las imágenes, el audio y las conexiones se limitan a los orígenes de la plataforma. La web no se puede incrustar en otras páginas.</li>
+    <li>CORS con lista blanca: la API solo acepta peticiones con sesión desde la web oficial.</li>
+    <li>Protección contra peticiones falsificadas (CSRF): comprobación de origen y cabecera obligatoria.</li>
+    <li>Toda entrada se valida (tipos, longitudes, campos permitidos). Las consultas a la base de datos están siempre parametrizadas.</li>
+    <li>Límites de peticiones por IP: general, inicio de sesión, registro, recuperación, contacto, descargas y panel.</li>
+    <li>La API no es accesible directamente: solo se llega a ella a través de un proxy con HTTPS.</li>
+  </ul>
+
+
+  <h2>Límites de peticiones</h2>
+  <p>Cada límite se cuenta por dirección IP (el de inicio de sesión también por correo). Al superarlo, la API responde con el código <code>RATE_LIMITED</code> y la web muestra un aviso para esperar.</p>
+  <table>
+    <tr><th style="width:34%">Ámbito</th><th style="width:26%">Límite</th><th>Objetivo</th></tr>
+    <tr><td>General (toda la API)</td><td>300 / 5 min</td><td>Frenar abusos y rastreos masivos.</td></tr>
+    <tr><td>Inicio de sesión por IP</td><td>10 / 15 min</td><td>Ataques de fuerza bruta.</td></tr>
+    <tr><td>Inicio de sesión por correo</td><td>5 fallos / 15 min</td><td>Proteger una cuenta concreta.</td></tr>
+    <tr><td>Registro</td><td>5 / hora</td><td>Creación masiva de cuentas.</td></tr>
+    <tr><td>Recuperación de contraseña</td><td>5 / hora</td><td>Envío masivo de correos.</td></tr>
+    <tr><td>Formulario de contacto</td><td>3 / hora</td><td>Spam (junto con un campo trampa oculto).</td></tr>
+    <tr><td>Reproducciones</td><td>1 por beat / 10 min</td><td>Que la popularidad refleje escuchas reales.</td></tr>
+    <tr><td>Descargas</td><td>30 / hora</td><td>Descargas automatizadas.</td></tr>
+    <tr><td>Panel</td><td>600 / 5 min</td><td>Margen amplio para el trabajo normal.</td></tr>
+    <tr><td>Portadas y previews</td><td>1500 / 5 min</td><td>Navegación intensa del catálogo.</td></tr>
+  </table>
+
+  <h2>Pagos</h2>
+  <ul>
+    <li>Las claves de Stripe solo están en el servidor. La web no maneja datos de tarjeta: el pago se hace en la página de Stripe.</li>
+    <li>Cada notificación de Stripe se verifica por su firma. Si no es válida, se rechaza.</li>
+    <li>Los importes se calculan en el servidor y se vuelven a comprobar al recibir el pago.</li>
+  </ul>
+
+  <h2>Archivos</h2>
+  <ul>
+    <li>Originales y archivos de productos siempre privados, entregados solo con una compra válida y enlaces de 5 minutos.</li>
+    <li>Las previews son archivos distintos, de calidad reducida y con voice tag: no permiten reconstruir el original. Las demos de productos son archivos aparte que sube el administrador.</li>
+  </ul>
+
+  <h2>Datos y registros</h2>
+  <ul>
+    <li>Las IP de descarga se guardan cifradas con una clave del servidor (HMAC), nunca en claro.</li>
+    <li>Los registros del servidor no incluyen contraseñas, cookies, tokens ni cuerpos de petición.</li>
+    <li>Las acciones del panel quedan en un registro de auditoría.</li>
+    <li>Las credenciales viven solo en la configuración privada del servidor, fuera del código. La API no arranca si falta alguna o es inválida.</li>
+  </ul>
+
+  <h2>Revisión realizada</h2>
+  <p>Antes de la entrega se revisó todo lo anterior contra el código: autorización del panel, consultas SQL, mensajes de error (nunca exponen detalles internos), cookies, ausencia de secretos en la web publicada, dependencias (0 vulnerabilidades conocidas), redirecciones tras el inicio de sesión y cabeceras de seguridad. Los puntos detectados se corrigieron y se cubrieron con pruebas automáticas.</p>
+</section>
+
+<!-- ───────────────────────── 7 ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">7</span>Rendimiento, accesibilidad y SEO</h1>
+
+  <h2>Rendimiento</h2>
+  <ul>
+    <li>Cada página se descarga por separado: el código del panel nunca llega a los visitantes.</li>
+    <li>Catálogo paginado, imágenes con carga diferida y audio que solo se descarga al reproducirlo.</li>
+    <li>Recursos estáticos con caché permanente (sus nombres cambian en cada versión). Portadas y previews cacheadas por el navegador.</li>
+    <li>Fuentes alojadas en la propia web, sin peticiones a terceros.</li>
+  </ul>
+
+  <h2>Accesibilidad (objetivo WCAG 2.1 AA)</h2>
+  <ul>
+    <li>Contraste suficiente en textos y controles. Foco visible, también en modo de alto contraste.</li>
+    <li>Enlace «Saltar al contenido», un título principal por página y formularios con etiquetas y errores anunciados.</li>
+    <li>Reproductor y panel utilizables con teclado y lector de pantalla.</li>
+    <li>Diseño adaptado a móvil, con un reproductor compacto.</li>
+  </ul>
+
+  <h2>Posicionamiento (SEO) y redes sociales</h2>
+  <ul>
+    <li>Cada página se entrega con su título, descripción, URL canónica y metadatos Open Graph, que se generan en el edge de Vercel antes de llegar al navegador. Así los buscadores y las redes sociales (WhatsApp, Instagram, X…) muestran el título y la portada correctos al compartir un enlace.</li>
+    <li>Título de la portada «Servicios musicales y producción · MPR Beats», con la descripción de Ajustes o, si está vacía, una de los servicios.</li>
+    <li>Datos estructurados de producto (precio, disponibilidad) en la ficha de cada beat y de cada producto.</li>
+    <li><code>sitemap.xml</code> generado automáticamente con las páginas de servicios, los productos y los beats publicados, y <code>robots.txt</code>.</li>
+    <li>Las páginas inexistentes responden con un 404 real. Las páginas privadas (cuenta, carrito, panel) no se indexan.</li>
+  </ul>
+</section>
+
+<!-- ───────────────────────── 8 ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">8</span>Infraestructura y servicios</h1>
+
+  <table>
+    <tr><th style="width:22%">Servicio</th><th style="width:30%">Uso</th><th>Detalle</th></tr>
+    <tr><td>Vercel</td><td>Alojamiento de la web</td><td>Proyecto con directorio raíz <code>apps/web</code>. Se despliega solo al subir cambios a la rama <code>main</code>.</td></tr>
+    <tr><td>Servidor de la API</td><td>Ejecución de la API</td><td>Servidor Linux gestionado por el desarrollador, con Node.js 22, ffmpeg y certificado HTTPS de Let's Encrypt.</td></tr>
+    <tr><td>Turso</td><td>Base de datos</td><td>Base de datos <code>beats-quintape</code> (región UE, Irlanda).</td></tr>
+    <tr><td>Backblaze B2</td><td>Archivos</td><td>Bucket privado <code>beats-app-prod</code> (<code>s3.us-east-005.backblazeb2.com</code>), con CORS permitido solo para la web oficial.</td></tr>
+    <tr><td>Stripe</td><td>Pagos</td><td>Checkout con tarjeta. Webhook en <code>https://api.beats.alejandroquintana.dev/api/v1/payments/webhook/stripe</code> con seis eventos de pago, reembolso y disputa.</td></tr>
+    <tr><td>Correo</td><td>Envío SMTP</td><td>Remitente <code>no-reply@alejandroquintana.dev</code>. Avisos de administración al buzón configurado.</td></tr>
+    <tr><td>Cloudflare</td><td>DNS del dominio</td><td>Registros de <code>beats.</code> (Vercel) y <code>api.beats.</code> (servidor de la API) y reenvío de correo del dominio.</td></tr>
+    <tr><td>GitHub</td><td>Código fuente</td><td>Repositorio desde el que se despliegan la web y la API.</td></tr>
+  </table>
+
+  <div class="note"><p>Web y API deben compartir el dominio raíz (<code>alejandroquintana.dev</code>): la cookie de sesión solo funciona entre sitios del mismo dominio.</p></div>
+
+  <h2>Configuración del servidor</h2>
+  <p>La API se configura con un archivo <code>.env</code> privado en el servidor. La plantilla comentada es <code>apps/api/.env.production.example</code>. Este documento no incluye valores secretos.</p>
+  <table>
+    <tr><th style="width:42%">Variables</th><th>Para qué</th></tr>
+    <tr><td><code>APP_URL</code>, <code>API_URL</code></td><td>Direcciones públicas de la web y la API</td></tr>
+    <tr><td><code>HOST</code>, <code>PORT</code>, <code>TRUST_PROXY</code></td><td>Interfaz y puerto internos, y proxy HTTPS por delante</td></tr>
+    <tr><td><code>APP_SECRET</code></td><td>Clave maestra para firmar enlaces de descarga y cifrar IP</td></tr>
+    <tr><td><code>TURSO_DATABASE_URL</code>, <code>TURSO_AUTH_TOKEN</code></td><td>Acceso a la base de datos</td></tr>
+    <tr><td><code>S3_*</code>, <code>PUBLIC_ASSETS_URL</code></td><td>Acceso al bucket y dirección pública de portadas y previews</td></tr>
+    <tr><td><code>SMTP_*</code>, <code>MAIL_FROM</code>, <code>ADMIN_NOTIFICATION_EMAIL</code></td><td>Envío de correo, remitente y buzón de avisos</td></tr>
+    <tr><td><code>STRIPE_SECRET_KEY</code>, <code>STRIPE_WEBHOOK_SECRET</code></td><td>Cobros y verificación de webhooks</td></tr>
+    <tr><td><code>RESERVATION_MINUTES</code>, <code>CURRENCY</code></td><td>Duración de la reserva de exclusivas (30) y moneda (eur)</td></tr>
+  </table>
+
+  <h2>Configuración de la web (Vercel)</h2>
+  <p>Solo variables públicas: la web no contiene ninguna clave secreta.</p>
+  <table>
+    <tr><th style="width:42%">Variable</th><th>Valor</th></tr>
+    <tr><td><code>VITE_API_URL</code></td><td><code>https://api.beats.alejandroquintana.dev/api/v1</code></td></tr>
+    <tr><td><code>VITE_SITE_URL</code></td><td><code>https://beats.alejandroquintana.dev</code></td></tr>
+    <tr><td><code>VITE_ASSETS_URL</code></td><td><code>https://api.beats.alejandroquintana.dev/media</code></td></tr>
+    <tr><td><code>VITE_UPLOAD_ORIGINS</code></td><td><code>https://s3.us-east-005.backblazeb2.com</code></td></tr>
+  </table>
+  <p>Estas variables se leen al compilar la web: después de cambiarlas hay que volver a desplegarla (Vercel → Deployments → Redeploy).</p>
+</section>
+
+<!-- ───────────────────────── 9 ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">9</span>Mantenimiento</h1>
+  <p class="lead">El servidor de la API y la publicación de nuevas versiones los gestiona el desarrollador. Este capítulo recoge cómo se publican las versiones y qué se puede vigilar desde el panel y desde los servicios contratados.</p>
+
+  <h2>Nuevas versiones</h2>
+  <ul>
+    <li>Antes de cada publicación se ejecuta la batería completa de pruebas (<code>npm run ci</code>): comprobación de tipos, pruebas automáticas, compilación y pruebas en navegador.</li>
+    <li>La web se publica automáticamente en Vercel al subir los cambios a la rama <code>main</code>.</li>
+    <li>Al arrancar una nueva versión, la API aplica sola los cambios pendientes de la base de datos. Estos cambios son siempre aditivos, así que volver a la versión anterior es seguro.</li>
+    <li>Estado del servicio: <code>https://api.beats.alejandroquintana.dev/health</code> responde <code>{"status":"ok"}</code>. Conviene vigilarlo con un monitor externo con aviso por correo (UptimeRobot, Better Stack…).</li>
+  </ul>
+
+  <h2>Seguimiento desde el panel y los servicios</h2>
+  <table>
+    <tr><th style="width:30%">Qué</th><th>Dónde</th></tr>
+    <tr><td>Correos fallidos</td><td>Panel → Correos enviados (reintento automático y manual)</td></tr>
+    <tr><td>Pagos a revisar</td><td>Panel → Ventas, estado «En revisión». También llega un aviso por correo.</td></tr>
+    <tr><td>Pagos y reembolsos</td><td>Panel de Stripe → Pagos</td></tr>
+    <tr><td>Webhooks</td><td>Stripe → Desarrolladores → Webhooks: las entregas deben responder 200. Stripe reintenta los fallidos durante 3 días.</td></tr>
+    <tr><td>Errores</td><td>Cada mensaje de error de la web incluye un identificador de petición. Con él, el desarrollador localiza el problema en los registros del servidor.</td></tr>
+    <tr><td>Dependencias</td><td>Revisión periódica de actualizaciones y vulnerabilidades (<code>npm outdated</code>, <code>npm audit</code>).</td></tr>
+  </table>
+
+  <h2>Copias de seguridad</h2>
+  <ul>
+    <li><b>Base de datos</b>: Turso guarda un historial para restaurar a un momento anterior (la ventana depende del plan). Se recomienda además una copia diaria propia con el CLI de Turso, conservando 30 días:
+      <pre>turso db shell beats-quintape .dump | gzip > beats-$(date +%F).sql.gz</pre>
+      Restaurar: crear una base nueva, cargar la copia con <code>gunzip -c copia.sql.gz | turso db shell &lt;nueva&gt;</code> y apuntar la API a ella. Conviene probar la restauración una vez antes de necesitarla.</li>
+    <li><b>Archivos</b>: activar en B2 la conservación de versiones anteriores (por ejemplo, 30 días) para poder recuperar archivos borrados o sustituidos.</li>
+    <li><b>Configuración</b>: guardar una copia cifrada del <code>.env</code> de producción fuera del servidor, por ejemplo en un gestor de contraseñas. Con ella y el código, la API se puede levantar en cualquier servidor.</li>
+  </ul>
+
+  <h2>Cambiar credenciales</h2>
+  <p>Las claves de SMTP, B2, Stripe y Turso se cambian en la configuración de la API y se aplican al reiniciarla. Cambiar <code>APP_SECRET</code> cierra todas las sesiones e invalida los enlaces de descarga ya enviados por correo; las descargas desde la cuenta siguen funcionando.</p>
+
+  <h2>Desarrollo en local</h2>
+  <pre>npm install
+cp apps/api/.env.example apps/api/.env      # configuración de desarrollo
+npm run db:migrate
+npm run dev:api                             # API → http://localhost:4000
+npm run dev:web                             # Web → http://localhost:5173
+stripe listen --forward-to localhost:4000/api/v1/payments/webhook/stripe</pre>
+  <p>Requisitos: Node.js 22 o superior, ffmpeg y la CLI de Stripe. Para no enviar correos reales en desarrollo, se recomienda un servidor SMTP de pruebas (Mailpit).</p>
+</section>
+
+<!-- ───────────────────────── 10 ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">10</span>Calidad y pruebas</h1>
+  <p class="lead">La plataforma se entrega con una batería de pruebas automáticas que se ejecuta completa antes de cada publicación (<code>npm run ci</code>).</p>
+  <table>
+    <tr><th style="width:26%">Nivel</th><th style="width:12%">Pruebas</th><th>Qué cubren</th></tr>
+    <tr><td>API</td><td>113</td><td>Todos los endpoints contra una base de datos real con las migraciones reales: cuentas, servicios, productos, catálogo, panel, subidas, previews, compra mixta, webhooks, reembolsos, descargas, correos y media. Las reservas simultáneas de una exclusiva y las migraciones con ventas existentes están probadas.</td></tr>
+    <tr><td>Web</td><td>59</td><td>Carrito mixto, formularios, formatos, metadatos SEO, capa del edge, cabeceras de seguridad y redirecciones seguras.</td></tr>
+    <tr><td>Extremo a extremo</td><td>24</td><td>Flujos completos en un navegador real contra la web y la API compiladas, con las mismas cabeceras de seguridad que en producción.</td></tr>
+  </table>
+
+  <h2>Flujos probados en navegador</h2>
+  <ul>
+    <li><b>Público</b>: portada (orden de secciones y accesos), servicios online y estudio, consulta de un servicio, productos y su ficha, catálogo con filtros, licencias, ficha de beat (también en móvil), reproductor persistente, contacto y página 404.</li>
+    <li><b>Cuentas</b>: registro, perfil, cierre e inicio de sesión, credenciales incorrectas, cliente sin acceso al panel.</li>
+    <li><b>Compra</b>: carrito sin sesión → registro → pago → confirmación por webhook → descargas y contrato PDF; compra de un producto con su descarga y condiciones; recompra bloqueada; beat reservado; enlace caducado.</li>
+    <li><b>Panel</b>: servicios y sus textos, productos (alta, publicación y textos), ventas, reembolso confirmado por Stripe con licencia anulada, y liberación de una reserva.</li>
+    <li><b>Accesibilidad</b>: salto al contenido, foco visible, campos etiquetados, textos alternativos y estructura de títulos.</li>
+  </ul>
+  <p>Cualquier error en la consola del navegador o violación de la política de seguridad hace fallar las pruebas.</p>
+
+  <h2>Pago real en modo de prueba</h2>
+  <p>La página de pago de Stripe se prueba a mano en modo test con estas tarjetas, con cualquier fecha futura y cualquier CVC:</p>
+  <table>
+    <tr><th style="width:40%">Tarjeta</th><th>Resultado</th></tr>
+    <tr><td><code>4242 4242 4242 4242</code></td><td>Pago correcto</td></tr>
+    <tr><td><code>4000 0025 0000 3155</code></td><td>Pide verificación 3D Secure</td></tr>
+    <tr><td><code>4000 0000 0000 9995</code></td><td>Rechazada por fondos insuficientes</td></tr>
+    <tr><td><code>4000 0000 0000 0002</code></td><td>Rechazada (genérica)</td></tr>
+  </table>
+</section>
+
+<!-- ───────────────────────── 11 ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">11</span>Puesta en marcha comercial</h1>
+  <p class="lead">Estado en la entrega: la plataforma funciona en producción con Stripe en <b>modo de prueba</b>, los nueve servicios cargados, cinco beats de demostración y ningún producto todavía. Antes de abrir al público hay que completar esta lista.</p>
+
+  <h2>Contenido</h2>
+  <ul class="check">
+    <li>Revisar en Panel → Ajustes el nombre, la descripción de la portada, «Sobre nosotros» y las redes sociales.</li>
+    <li>Revisar en Panel → Servicios precios, contenidos y notas de los servicios online y de los paquetes del estudio, y los textos de sus páginas.</li>
+    <li>Crear y publicar los productos reales (drumkits y plantillas vocales) con su portada, demo, archivo y condiciones de uso, y revisar los textos de la página Productos.</li>
+    <li>Subir el voice tag definitivo en Panel → Ajustes (sustituye al de prueba) y regenerar las previews.</li>
+    <li>Revisar las licencias: precios, límites y condiciones legales (las iniciales citan «[Productor]» como crédito: sustituirlo por el nombre real).</li>
+    <li>Eliminar los cinco beats de demostración (títulos «Demo · …») y publicar los beats reales.</li>
+    <li>Preparar los textos legales (aviso legal, política de privacidad y de cookies, condiciones de venta y de los productos digitales) y publicarlos en la web.</li>
+  </ul>
+
+  <h2>Pagos</h2>
+  <ul class="check">
+    <li>Activar la cuenta de Stripe para cobros reales (datos fiscales y bancarios, nombre que verá el cliente en su extracto).</li>
+    <li>Crear una clave restringida <i>live</i> con escritura en Checkout Sessions y Refunds, y ponerla en <code>STRIPE_SECRET_KEY</code>.</li>
+    <li>Crear el webhook en modo <i>live</i> con los mismos seis eventos y poner su secreto en <code>STRIPE_WEBHOOK_SECRET</code>. Reiniciar la API.</li>
+    <li>Activar en Stripe los recibos por correo de pagos y reembolsos.</li>
+    <li>Hacer una compra real de importe bajo y reembolsarla desde el panel.</li>
+  </ul>
+
+  <h2>Infraestructura</h2>
+  <ul class="check">
+    <li>Plan de Vercel que permita uso comercial (el plan gratuito, Hobby, es solo para uso personal).</li>
+    <li>Cambiar todas las credenciales que se usaron durante la puesta en marcha (Turso, Backblaze, SMTP y Stripe) y guardar la configuración en un lugar seguro.</li>
+    <li>Configurar el correo para que no llegue a spam: un proveedor transaccional con SPF, DKIM y DMARC para el dominio del remitente.</li>
+    <li>Programar la copia diaria de la base de datos y activar la conservación de versiones en B2.</li>
+    <li>Dar de alta un monitor externo de <code>/health</code>.</li>
+  </ul>
+
+  <h2>Prueba final de punta a punta</h2>
+  <ul class="check">
+    <li>Registro → llega el correo de verificación → el enlace funciona. Recuperación de contraseña completa.</li>
+    <li>Crear y publicar un beat y un producto desde el panel; la preview se genera; al compartir sus fichas se ven título y portada.</li>
+    <li>Compra de un beat y un producto juntos → correos de confirmación y entrega → descargas, contrato PDF y condiciones del producto.</li>
+    <li>Reembolso desde el panel → correo al cliente, licencia anulada y descargas bloqueadas.</li>
+    <li>Exclusiva: comprarla retira el beat; un pago abandonado libera la reserva.</li>
+    <li>«Consultar este servicio» → el mensaje llega al buzón del administrador con el servicio, y al panel.</li>
+  </ul>
+</section>
+
+<!-- ───────────────────────── GLOSARIO ───────────────────────── -->
+<section class="chapter">
+  <h1><span class="num">A</span>Glosario</h1>
+  <table>
+    <tr><th style="width:26%">Término</th><th>Significado</th></tr>
+    <tr><td>Beat / instrumental</td><td>Pista musical sin voz que se vende con licencia.</td></tr>
+    <tr><td>Preview</td><td>Versión de escucha del beat: calidad reducida y voice tag. Es lo único que se reproduce en la web.</td></tr>
+    <tr><td>Voice tag</td><td>Firma sonora del estudio que se repite en la preview para evitar su uso sin licencia.</td></tr>
+    <tr><td>Stems</td><td>Pistas separadas del beat (batería, bajo, melodías…) en un ZIP, para mezclar a medida.</td></tr>
+    <tr><td>Licencia exclusiva</td><td>Se vende una sola vez; después el beat sale de la venta.</td></tr>
+    <tr><td>Reserva</td><td>Bloqueo temporal (30 minutos) de una exclusiva mientras un cliente paga.</td></tr>
+    <tr><td>Webhook</td><td>Aviso firmado que Stripe envía al servidor cuando ocurre algo (pago, reembolso, disputa).</td></tr>
+    <tr><td>Bucket</td><td>Contenedor de archivos en el servicio de almacenamiento (Backblaze B2).</td></tr>
+    <tr><td>Enlace firmado</td><td>Dirección temporal a un archivo privado que caduca y no se puede modificar.</td></tr>
+    <tr><td>Edge</td><td>Servidores de Vercel repartidos por el mundo que preparan cada página antes de entregarla.</td></tr>
+    <tr><td>CSP</td><td>Política de seguridad de contenidos: indica al navegador qué recursos puede cargar la web.</td></tr>
+    <tr><td>BPM</td><td>Pulsaciones por minuto: el tempo del beat.</td></tr>
+    <tr><td>Servicio</td><td>Trabajo del estudio (mezcla, grabación, beat a medida…) que se contrata por el formulario de contacto.</td></tr>
+    <tr><td>Producto digital</td><td>Archivo que se vende tal cual (drumkit, plantilla vocal…), con demo de escucha y condiciones de uso.</td></tr>
+    <tr><td>Drumkit</td><td>Colección de sonidos de batería y percusión para producir.</td></tr>
+    <tr><td>Plantilla vocal</td><td>Proyecto de FL Studio con la cadena de procesado de voz preparada.</td></tr>
+    <tr><td>API</td><td>El servidor al que la web pide los datos y que ejecuta todas las operaciones.</td></tr>
+    <tr><td>Migración</td><td>Cambio versionado de la estructura de la base de datos, aplicado automáticamente y una sola vez.</td></tr>
+    <tr><td>Idempotencia</td><td>Propiedad de una operación que, repetida, produce el mismo resultado (sin cobros ni licencias duplicadas).</td></tr>
+    <tr><td>Sesión</td><td>Registro en el servidor que identifica a un usuario conectado; el navegador solo guarda una cookie opaca.</td></tr>
+    <tr><td>CORS</td><td>Regla del navegador que decide qué webs pueden llamar a la API.</td></tr>
+    <tr><td>CSRF</td><td>Ataque que intenta usar la sesión de un usuario desde otra web; la API lo bloquea.</td></tr>
+    <tr><td>HMAC</td><td>Firma criptográfica con una clave secreta; protege los enlaces de descarga y las IP guardadas.</td></tr>
+    <tr><td>Snapshot</td><td>Copia de los datos de lo vendido (título, licencia o tipo, condiciones y precio) guardada con cada pedido, para que no cambie.</td></tr>
+    <tr><td>Disputa (chargeback)</td><td>Reclamación de un pago abierta por el titular de la tarjeta ante su banco.</td></tr>
+    <tr><td>Sitemap</td><td>Lista de páginas públicas que se ofrece a los buscadores.</td></tr>
+    <tr><td>Open Graph</td><td>Metadatos que usan las redes sociales para la vista previa de un enlace.</td></tr>
+    <tr><td>UUID v7</td><td>Identificador único, ordenable por fecha e imposible de adivinar.</td></tr>
+  </table>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">B</span>Modelo de datos</h1>
+  <p class="lead">La base de datos (Turso, compatible con SQLite) guarda los datos de la web y la ubicación de cada archivo, nunca los archivos. La estructura se define en migraciones versionadas que la API aplica sola al arrancar.</p>
+
+  <h2>Convenciones</h2>
+  <table>
+    <tr><th style="width:28%">Aspecto</th><th>Convención</th></tr>
+    <tr><td>Identificadores</td><td>UUID v7 generados por la aplicación: ordenables por fecha y no enumerables. Los números visibles (<code>B-2026-…</code> para pedidos, <code>LIC-2026-…</code> para licencias) son aparte.</td></tr>
+    <tr><td>Dinero</td><td>Céntimos enteros más código de moneda ISO 4217. Nunca decimales en coma flotante.</td></tr>
+    <tr><td>Fechas</td><td>Texto ISO 8601 en UTC.</td></tr>
+    <tr><td>Enumerados y booleanos</td><td>Restringidos con <code>CHECK</code> en la propia base de datos.</td></tr>
+    <tr><td>Claves foráneas</td><td>Activas. Todo lo vendido usa <code>ON DELETE RESTRICT</code>: no se puede borrar historial.</td></tr>
+    <tr><td>Consultas</td><td>Siempre parametrizadas; nunca se concatena texto del usuario en SQL.</td></tr>
+    <tr><td>Migraciones</td><td>Inmutables una vez aplicadas y verificadas por checksum. Cada una se aplica dentro de una transacción. Para revertir algo se crea una migración nueva.</td></tr>
+  </table>
+
+  <h2>Relaciones principales</h2>
+  <pre>users ─┬─&lt; sessions
+       ├─&lt; auth_tokens            (recuperación y verificación)
+       └─&lt; orders ─┬─&lt; order_items ──1:1── license_grants ─&lt; downloads
+                   └─&lt; payments        (cada línea: un beat + licencia, o un producto)
+
+genres ─&lt; beats ─┬─&lt; beat_tags &gt;─ tags
+                 ├─&lt; beat_files &gt;─ media_assets
+                 ├─&lt; beat_licenses &gt;─ licenses ─&lt; license_file_types
+                 └─&lt; beat_play_stats
+
+products ─── media_assets (portada, demo y archivo)        services ─&lt; contact_messages
+
+payment_events · contact_messages · email_log · audit_log · site_settings · schema_migrations</pre>
+
+  <h2>Tablas</h2>
+  <h3>Usuarios y autenticación</h3>
+  <table>
+    <tr><th style="width:26%">Tabla</th><th>Contenido</th></tr>
+    <tr><td><code>users</code></td><td>Cuentas: correo único, hash de contraseña (scrypt), nombre, rol (<code>customer</code> o <code>admin</code>), fecha de verificación y bloqueo.</td></tr>
+    <tr><td><code>sessions</code></td><td>Sesiones activas. Solo se guarda el hash del token de la cookie, con caducidad y último uso.</td></tr>
+    <tr><td><code>auth_tokens</code></td><td>Enlaces de un solo uso (recuperación de contraseña y verificación de correo), guardados como hash.</td></tr>
+  </table>
+  <h3>Catálogo</h3>
+  <table>
+    <tr><th style="width:26%">Tabla</th><th>Contenido</th></tr>
+    <tr><td><code>beats</code></td><td>Título, slug, descripción, género, BPM, tonalidad, duración, forma de onda, portada, preview y su estado, estado editorial, disponibilidad, destacado, reproducciones y fecha de publicación.</td></tr>
+    <tr><td><code>genres</code> · <code>tags</code> · <code>beat_tags</code></td><td>Clasificación. Nombres únicos sin distinguir mayúsculas.</td></tr>
+    <tr><td><code>media_assets</code></td><td>Cada archivo del almacenamiento: tipo (portada, preview o demo, audio, stems, voice tag, documento), clave interna, tipo MIME, tamaño, nombre original y estado (pendiente, listo, eliminado).</td></tr>
+    <tr><td><code>beat_files</code></td><td>Los archivos entregables de cada beat (MP3, WAV, stems).</td></tr>
+    <tr><td><code>beat_play_stats</code></td><td>Reproducciones agregadas por beat y día, para las gráficas y la popularidad.</td></tr>
+  </table>
+  <h3>Servicios y productos</h3>
+  <table>
+    <tr><th style="width:26%">Tabla</th><th>Contenido</th></tr>
+    <tr><td><code>services</code></td><td>Servicios online y presenciales: categoría, título, subtítulo, slug, precio o texto del precio, resumen, contenido, nota, «ideal para», orden, destacado y activo.</td></tr>
+    <tr><td><code>products</code></td><td>Productos digitales: tipo (drumkit, plantilla vocal u otro), título, slug, resumen, descripción, qué incluye, formato, requisitos, condiciones, precio, portada, demo, archivo, estado, destacado y ventas.</td></tr>
+  </table>
+  <h3>Licencias</h3>
+  <table>
+    <tr><th style="width:26%">Tabla</th><th>Contenido</th></tr>
+    <tr><td><code>licenses</code></td><td>Tipos de licencia: nombre, condiciones, precio por defecto, exclusiva, límites de uso, orden y si está activa.</td></tr>
+    <tr><td><code>license_file_types</code></td><td>Qué tipos de archivo entrega cada licencia.</td></tr>
+    <tr><td><code>beat_licenses</code></td><td>Licencias ofrecidas en cada beat, con su precio y si están habilitadas.</td></tr>
+  </table>
+  <h3>Pedidos, pagos y licencias emitidas</h3>
+  <table>
+    <tr><th style="width:26%">Tabla</th><th>Contenido</th></tr>
+    <tr><td><code>orders</code></td><td>Pedido: número, cliente, estado, importes, moneda, clave de idempotencia (única) y caducidad.</td></tr>
+    <tr><td><code>order_items</code></td><td>Líneas de tipo <code>beat</code> (beat + licencia) o <code>product</code>, con la copia del título, licencia o tipo, condiciones, archivos y precio en el momento de la compra.</td></tr>
+    <tr><td><code>payments</code></td><td>Sesión y pago en Stripe, estado e importe.</td></tr>
+    <tr><td><code>payment_events</code></td><td>Cada aviso de Stripe recibido, único por identificador: garantiza procesar cada uno una sola vez.</td></tr>
+    <tr><td><code>license_grants</code></td><td>Compras emitidas (una por línea pagada): número, cliente, beat o producto, línea del pedido (única) y estado (activa o anulada).</td></tr>
+    <tr><td><code>downloads</code></td><td>Registro de cada descarga: compra, archivo, origen (cuenta o correo), fecha e IP cifrada.</td></tr>
+  </table>
+  <h3>Comunicación, auditoría y ajustes</h3>
+  <table>
+    <tr><th style="width:26%">Tabla</th><th>Contenido</th></tr>
+    <tr><td><code>contact_messages</code></td><td>Mensajes del formulario con su estado (sin leer, leído, archivado), el servicio consultado (y su nombre, que se conserva si el servicio se borra) y el contacto preferido.</td></tr>
+    <tr><td><code>email_log</code></td><td>Cola y registro de correos: plantilla, destinatario, estado, intentos, próximo intento y último error.</td></tr>
+    <tr><td><code>audit_log</code></td><td>Acciones sensibles del panel: quién, qué, sobre qué y cuándo.</td></tr>
+    <tr><td><code>site_settings</code></td><td>Ajustes editables: nombre, descripción de la portada, «Sobre nosotros», textos de las páginas de servicios y productos, redes y voice tag.</td></tr>
+    <tr><td><code>schema_migrations</code></td><td>Migraciones aplicadas, con su checksum.</td></tr>
+  </table>
+
+  <h2>Integridad y protección frente a duplicados</h2>
+  <table>
+    <tr><th style="width:34%">Riesgo</th><th>Protección en la base de datos</th></tr>
+    <tr><td>Dos exclusivas del mismo beat</td><td>Reserva atómica (solo se reserva si el beat sigue disponible) más un índice único sobre las exclusivas activas.</td></tr>
+    <tr><td>Doble clic en «Pagar»</td><td>Clave de idempotencia única por pedido.</td></tr>
+    <tr><td>Aviso de Stripe repetido</td><td>Identificador de evento único y procesamiento en una transacción.</td></tr>
+    <tr><td>Licencia emitida dos veces</td><td>Una sola compra emitida por línea de pedido.</td></tr>
+    <tr><td>Un producto comprado dos veces</td><td>Índice único: una compra activa por cliente y producto.</td></tr>
+    <tr><td>Línea incoherente</td><td><code>CHECK</code>: una línea es un beat con licencia o un producto, nunca una mezcla; un producto nunca es exclusivo.</td></tr>
+    <tr><td>Beat o producto repetido en un pedido</td><td>Único por pedido y beat, y por pedido y producto.</td></tr>
+    <tr><td>Borrar historial vendido</td><td>Borrado restringido; los beats y productos vendidos solo se archivan.</td></tr>
+    <tr><td>Cambios de precio retroactivos</td><td>Copias en las líneas del pedido.</td></tr>
+  </table>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">C</span>Referencia de la API</h1>
+  <p class="lead">Resumen de la API REST que usa la web. Es útil para un desarrollador que tenga que ampliar la web o integrar otra herramienta. Base: <code>https://api.beats.alejandroquintana.dev/api/v1</code>.</p>
+
+  <h2>Convenciones</h2>
+  <ul>
+    <li>JSON en peticiones y respuestas. La autenticación se hace con la cookie de sesión.</li>
+    <li>Las peticiones que modifican datos (<code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>) exigen la cabecera <code>X-Requested-With</code> y un origen permitido (protección CSRF). El cuerpo admite hasta 100 kB.</li>
+    <li>Paginación con <code>?page=1&amp;pageSize=24</code> (máximo 100). Respuesta: <code>{ items, page, pageSize, total }</code>.</li>
+    <li>Cada respuesta incluye la cabecera <code>X-Request-Id</code>, que también figura en los registros del servidor y en los errores.</li>
+    <li>Los esquemas de entrada y salida son los mismos que usa la web (paquete compartido de validación).</li>
+  </ul>
+
+  <h2>Formato de error</h2>
+  <pre>{ "error": { "code": "BEAT_NOT_AVAILABLE", "message": "Texto para el usuario",
+             "details": [], "requestId": "…" } }</pre>
+  <table>
+    <tr><th style="width:9%">HTTP</th><th style="width:24%">Cuándo</th><th>Códigos habituales</th></tr>
+    <tr><td>400</td><td>Datos no válidos</td><td><code>VALIDATION_ERROR</code> (con cada campo en <code>details</code>), <code>INVALID_JSON</code>, <code>WEAK_PASSWORD</code>, <code>INVALID_TOKEN</code></td></tr>
+    <tr><td>401</td><td>Sin sesión</td><td><code>UNAUTHENTICATED</code>, <code>INVALID_CREDENTIALS</code></td></tr>
+    <tr><td>403</td><td>Sin permiso</td><td><code>FORBIDDEN</code>, <code>ACCOUNT_DISABLED</code>, <code>CSRF_HEADER</code>, <code>CSRF_ORIGIN</code>, <code>LICENSE_REVOKED</code></td></tr>
+    <tr><td>404</td><td>No existe</td><td><code>NOT_FOUND</code>, <code>ROUTE_NOT_FOUND</code></td></tr>
+    <tr><td>409</td><td>Conflicto de estado</td><td><code>EMAIL_IN_USE</code>, <code>CART_CHANGED</code>, <code>EXCLUSIVE_UNAVAILABLE</code>, <code>BEAT_HAS_SALES</code>, <code>PRODUCT_HAS_ORDERS</code>, <code>ASSET_IN_USE</code>, <code>LICENSE_IN_USE</code>, <code>BREAKS_PUBLISHED</code>, <code>PREVIEW_IN_PROGRESS</code></td></tr>
+    <tr><td>413</td><td>Cuerpo demasiado grande</td><td><code>PAYLOAD_TOO_LARGE</code></td></tr>
+    <tr><td>422</td><td>Regla de negocio</td><td><code>NOT_PUBLISHABLE</code> (con la lista de requisitos), <code>INVALID_ASSET</code>, <code>UPLOAD_INVALID</code>, <code>NO_VOICE_TAG</code>, <code>EXCLUSIVE_ACTIVE</code></td></tr>
+    <tr><td>429</td><td>Límite de peticiones</td><td><code>RATE_LIMITED</code></td></tr>
+    <tr><td>500</td><td>Error inesperado</td><td><code>INTERNAL_ERROR</code>, sin detalles internos; se localiza en los registros con el <code>requestId</code></td></tr>
+    <tr><td>502</td><td>Fallo de un proveedor</td><td><code>PAYMENT_PROVIDER_ERROR</code></td></tr>
+  </table>
+
+  <h2>Operaciones públicas y de cliente</h2>
+  <table>
+    <tr><th style="width:44%">Operación</th><th>Descripción</th></tr>
+    <tr><td><code>POST /auth/register · /auth/login · /auth/logout</code></td><td>Registro (inicia sesión y envía la bienvenida), inicio y cierre de sesión.</td></tr>
+    <tr><td><code>GET /auth/me</code></td><td>Usuario actual o <code>null</code>.</td></tr>
+    <tr><td><code>POST /auth/forgot-password · /auth/reset-password</code></td><td>Recuperación de contraseña; la primera responde siempre igual.</td></tr>
+    <tr><td><code>POST /auth/verify-email · /auth/resend-verification</code></td><td>Verificación del correo.</td></tr>
+    <tr><td><code>PATCH /account/profile · POST /account/password</code></td><td>Nombre y contraseña del cliente.</td></tr>
+    <tr><td><code>GET /catalog/beats</code></td><td>Catálogo con búsqueda (<code>q</code>), género, etiqueta, rango de BPM, tonalidad, solo disponibles y orden (novedades, populares, precio).</td></tr>
+    <tr><td><code>GET /catalog/beats/featured · /:slug</code></td><td>Destacados y ficha completa (licencias con su precio y si se pueden comprar).</td></tr>
+    <tr><td><code>POST /catalog/beats/:id/play</code></td><td>Cuenta una reproducción.</td></tr>
+    <tr><td><code>GET /catalog/genres · /tags · /keys</code></td><td>Valores de filtro con beats publicados.</td></tr>
+    <tr><td><code>GET /services · /services/:slug</code></td><td>Servicios activos (filtro por categoría) y ficha de uno.</td></tr>
+    <tr><td><code>GET /products · /products/:slug</code></td><td>Productos publicados (filtro por tipo) y ficha de uno.</td></tr>
+    <tr><td><code>GET /licenses · /site/settings</code></td><td>Licencias activas y ajustes públicos (incluidos los textos de servicios y productos).</td></tr>
+    <tr><td><code>POST /contact</code></td><td>Formulario de contacto, con servicio y contacto preferido opcionales.</td></tr>
+    <tr><td><code>POST /checkout/quote</code></td><td>Presupuesto real del carrito (productos y beats), con el problema de cada línea si lo hay.</td></tr>
+    <tr><td><code>POST /checkout/session</code></td><td>Crea el pedido y la sesión de pago de Stripe; devuelve la URL de pago.</td></tr>
+    <tr><td><code>GET /checkout/orders/:id · POST …/cancel</code></td><td>Estado de un pedido propio; cancelación al volver sin pagar.</td></tr>
+    <tr><td><code>GET /account/orders · /account/licenses</code></td><td>Historial y compras con sus archivos y condiciones.</td></tr>
+    <tr><td><code>GET /downloads/:compra/:archivo</code></td><td>Descarga (MP3, WAV, stems o contrato PDF de un beat; archivo de un producto) tras verificar la compra.</td></tr>
+    <tr><td><code>GET /downloads/link/:token</code></td><td>Descarga desde el enlace firmado del correo (7 días).</td></tr>
+    <tr><td><code>POST /payments/webhook/stripe</code></td><td>Avisos firmados de Stripe.</td></tr>
+  </table>
+  <p>Fuera de <code>/api/v1</code>: <code>/health</code> (estado del servidor y la base de datos), <code>/media/…</code> (portadas, previews y demos) y <code>/sitemap.xml</code>.</p>
+
+  <h2>Operaciones del panel (solo administradores, prefijo <code>/admin</code>)</h2>
+  <table>
+    <tr><th style="width:44%">Operación</th><th>Descripción</th></tr>
+    <tr><td><code>GET/POST /services · GET/PATCH/DELETE /services/:id</code></td><td>Servicios: listado (incluye ocultos), alta, edición y borrado.</td></tr>
+    <tr><td><code>PUT /services/order</code></td><td>Nuevo orden de los servicios de una categoría.</td></tr>
+    <tr><td><code>GET/POST /products · GET/PATCH/DELETE /products/:id</code></td><td>Productos: listado, alta como borrador, detalle con requisitos de publicación, edición y borrado (solo sin ventas).</td></tr>
+    <tr><td><code>PUT/DELETE /products/:id/assets/:slot</code></td><td>Portada, demo o archivo del producto.</td></tr>
+    <tr><td><code>POST /products/:id/publish · /unpublish · /archive</code></td><td>Cambios de estado del producto.</td></tr>
+    <tr><td><code>GET/POST /beats · GET/PATCH/DELETE /beats/:id</code></td><td>Listado, alta como borrador, detalle con requisitos de publicación, edición y borrado (solo sin ventas).</td></tr>
+    <tr><td><code>PUT /beats/:id/licenses · /cover · /files/:tipo</code></td><td>Licencias y precios, portada y archivos del beat.</td></tr>
+    <tr><td><code>POST /beats/:id/preview</code></td><td>Genera la preview en segundo plano.</td></tr>
+    <tr><td><code>POST /beats/:id/publish · /unpublish · /archive</code></td><td>Cambios de estado.</td></tr>
+    <tr><td><code>POST /beats/:id/release-reservation · /restore-availability</code></td><td>Liberar una reserva; volver a vender tras reembolsar una exclusiva.</td></tr>
+    <tr><td><code>POST /uploads · /uploads/:id/complete</code></td><td>Enlace firmado de subida (15 min) y verificación del archivo subido.</td></tr>
+    <tr><td><code>/licenses · /genres · /tags</code></td><td>Altas, ediciones y bajas.</td></tr>
+    <tr><td><code>GET /orders · /orders/:id</code></td><td>Ventas y detalle (pagos, licencias, descargas, correos).</td></tr>
+    <tr><td><code>POST /orders/:id/refund · /resend-delivery</code></td><td>Reembolso completo; reenvío de la entrega.</td></tr>
+    <tr><td><code>GET/PATCH /messages · GET /users · GET /emails · POST /emails/:id/retry</code></td><td>Mensajes (filtro por servicio), usuarios y correos.</td></tr>
+    <tr><td><code>GET/PUT /settings · PUT /settings/voice-tag</code></td><td>Ajustes de la web (también los textos de servicios y productos) y voice tag.</td></tr>
+    <tr><td><code>GET /stats</code></td><td>Datos del resumen del panel.</td></tr>
+  </table>
+
+  <h2>Límites de subida</h2>
+  <table>
+    <tr><th style="width:30%">Tipo</th><th style="width:30%">Formatos</th><th>Tamaño máximo</th></tr>
+    <tr><td>Portada</td><td>JPEG, PNG, WebP, AVIF</td><td>5 MB</td></tr>
+    <tr><td>Audio (MP3 o WAV)</td><td>MP3, WAV</td><td>300 MB</td></tr>
+    <tr><td>Stems</td><td>ZIP</td><td>2 GB</td></tr>
+    <tr><td>Voice tag</td><td>MP3, WAV</td><td>10 MB</td></tr>
+    <tr><td>Demo de producto</td><td>MP3</td><td>30 MB</td></tr>
+    <tr><td>Archivo de producto</td><td>ZIP</td><td>2 GB</td></tr>
+  </table>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">D</span>Preguntas frecuentes técnicas</h1>
+  <div class="keep"><h3>¿Qué pasa si el servidor de la API se cae durante una compra?</h3><p>Stripe reintenta el aviso de pago durante días hasta recibir respuesta. Cuando el servidor vuelve, procesa el pago y entrega las compras. El cobro nunca se pierde ni se duplica.</p></div>
+  <div class="keep"><h3>¿Se puede cambiar de proveedor de almacenamiento?</h3><p>Sí. El acceso a archivos usa el protocolo S3 estándar, compatible con Backblaze B2, Amazon S3, Cloudflare R2 y otros. Habría que copiar el bucket y cambiar la configuración.</p></div>
+  <div class="keep"><h3>¿Y de base de datos?</h3><p>Turso es compatible con SQLite. Los datos se pueden exportar a un archivo SQLite estándar y la API puede funcionar contra un archivo local cambiando la URL de conexión.</p></div>
+  <div class="keep"><h3>¿Cómo se añade un nuevo tipo de producto?</h3><p>Los tipos son una lista cerrada (drumkit, plantilla vocal, otro) en el paquete compartido y en la base de datos. Un tipo nuevo necesita una migración que amplíe esa lista, el texto de su grupo en la página Productos y su etiqueta en la web.</p></div>
+  <div class="keep"><h3>¿Cómo se añade un nuevo campo a los beats?</h3><p>Con una migración nueva en <code>apps/api/migrations</code>, el esquema compartido de validación, la API y el formulario del panel. Las pruebas automáticas verifican que todo sigue funcionando.</p></div>
+  <div class="keep"><h3>¿Cómo se añade otro idioma o moneda?</h3><p>Los textos de la web están en español en los componentes. La moneda se guarda con cada importe, así que el modelo de datos ya admite otras monedas; habría que ajustar la configuración de Stripe y los formatos de la web.</p></div>
+  <div class="keep"><h3>¿Dónde se ven los errores del servidor?</h3><p>En los registros de la API, en formato JSON. Cada petición lleva un identificador (cabecera <code>X-Request-Id</code>, también incluido en el cuerpo de los errores) que permite localizarla exactamente en los registros.</p></div>
+  <div class="keep"><h3>¿Se puede pasar de modo de prueba a producción en Stripe sin tocar código?</h3><p>Sí. Basta con cambiar la clave secreta y el secreto del webhook por los de producción y crear el webhook en modo live con los mismos eventos (capítulo 11).</p></div>
+  <div class="keep"><h3>¿Qué ocurre con los archivos al borrar un beat?</h3><p>Solo se pueden borrar beats sin ventas. Sus archivos se marcan como eliminados y se borran del almacenamiento. Los beats con ventas se archivan y conservan sus archivos para los compradores.</p></div>
+</section>
+
+</body>
+</html>

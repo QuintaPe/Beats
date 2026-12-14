@@ -156,6 +156,9 @@ describe.skipIf(!hasFfmpeg)('flujo completo: subir, generar preview, publicar y 
     expect(item).toMatchObject({ slug, priceFromCents: 2999, availability: 'available', isFeatured: true });
     expect(item.tags).toEqual([{ name: 'Melódico', slug: 'melodico' }]);
     expect(item.coverUrl).toMatch(/^http:\/\/cdn\.test\/cover\//);
+    // La lista lleva la forma de onda reducida (máximos por tramo) de la preview real.
+    expect(item.wavePeaks).toHaveLength(48);
+    expect(Math.max(...item.wavePeaks)).toBeLessThanOrEqual(1);
     // Nunca se exponen las claves del bucket privado
     expect(JSON.stringify(list.body)).not.toContain('audio/');
 
@@ -170,6 +173,30 @@ describe.skipIf(!hasFfmpeg)('flujo completo: subir, generar preview, publicar y 
       expect.objectContaining({ slug: 'trap', beatCount: 1 }),
     ]);
     expect((await request(t.app).get('/api/v1/catalog/keys')).body.items).toEqual([{ keyRoot: 'A', keyMode: 'minor' }]);
+  });
+
+  it('genera la imagen para compartir en redes (Open Graph) del beat publicado', async () => {
+    const detail = await request(t.app).get(`/api/v1/catalog/beats/${slug}`);
+    const shareUrl: string = detail.body.beat.shareImageUrl;
+    expect(shareUrl).toMatch(new RegExp(`/api/v1/og/beats/${slug}\\.png\\?v=[0-9a-f]{10}$`));
+
+    const path = new URL(shareUrl).pathname + new URL(shareUrl).search;
+    const res = await request(t.app).get(path).buffer(true);
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toBe('image/png');
+    expect(res.headers['cache-control']).toContain('max-age=86400');
+    // PNG de 1200×630 (cabecera IHDR).
+    const png = res.body as Buffer;
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+
+    // Al editar el beat cambia la versión de la URL (los rastreadores piden la nueva).
+    await admin.patch(`/api/v1/admin/beats/${beatId}`).send({ description: 'Nueva descripción' });
+    const again = await request(t.app).get(`/api/v1/catalog/beats/${slug}`);
+    expect(again.body.beat.shareImageUrl).not.toBe(shareUrl);
+
+    expect((await request(t.app).get('/api/v1/og/beats/no-existe.png')).status).toBe(404);
+    expect((await request(t.app).get('/api/v1/og/beats/..%2Fetc.png')).status).toBe(404);
   });
 
   it('filtra y ordena el catálogo', async () => {
@@ -197,6 +224,7 @@ describe.skipIf(!hasFfmpeg)('flujo completo: subir, generar preview, publicar y 
   it('los borradores no son visibles públicamente', async () => {
     const draft = await createBeat('Borrador secreto');
     expect((await request(t.app).get(`/api/v1/catalog/beats/${draft.slug}`)).status).toBe(404);
+    expect((await request(t.app).get(`/api/v1/og/beats/${draft.slug}.png`)).status).toBe(404);
   });
 
   it('cuenta reproducciones', async () => {

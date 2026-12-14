@@ -17,12 +17,31 @@ function robotsTxt(siteUrl: string): Plugin {
   };
 }
 
+/**
+ * Precarga de las fuentes de la primera pantalla (texto latino y cursiva de los titulares): sin esperar a que el CSS
+ * las descubra, el titular de la portada no salta de la fuente de reserva a Archivo.
+ */
+function preloadFonts(): Plugin {
+  const wanted = /^assets\/(archivo-latin-wdth-normal|archivo-display-black-italic)-[\w-]+\.woff2$/;
+  return {
+    name: 'beats-preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (_html, ctx) =>
+        Object.keys(ctx.bundle ?? {})
+          .filter((f) => wanted.test(f))
+          .map((f) => ({ tag: 'link', injectTo: 'head' as const, attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f}`, crossorigin: '' } })),
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const siteUrl = env.VITE_SITE_URL || 'http://localhost:5173';
   const apiTarget = env.VITE_DEV_API_TARGET || 'http://localhost:4000';
   return {
-    plugins: [react(), robotsTxt(siteUrl)],
+    plugins: [react(), robotsTxt(siteUrl), preloadFonts()],
     server: {
       port: 5173,
       // En desarrollo la API se sirve bajo el mismo origen: cookies y CORS sin configuración extra.

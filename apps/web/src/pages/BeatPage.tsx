@@ -10,10 +10,25 @@ import { AddToCart } from '../features/cart/AddToCart';
 import { useBeat } from '../features/catalog/api';
 import { AvailabilityBadge } from '../features/catalog/Availability';
 import { PlayButton } from '../features/player/PlayButton';
+import { usePlayer, usePlayerTime, type Track } from '../features/player/PlayerProvider';
 import { Waveform } from '../features/player/Waveform';
 import { useSiteName } from '../features/site/useSiteSettings';
 import NotFoundPage from './NotFoundPage';
 import s from './BeatPage.module.css';
+
+/** Tiempo transcurrido y total bajo la onda; solo avanza si este beat es el que suena. */
+function DeckTimes({ track }: { track: Track }) {
+  const player = usePlayer();
+  const { currentTime, duration } = usePlayerTime();
+  const isCurrent = player.track?.id === track.id;
+  return (
+    <div className={`${s.times} mono`} aria-hidden="true">
+      <span className={isCurrent ? s.timeNow : undefined}>{formatDuration(isCurrent ? currentTime : 0)}</span>
+      <span>Preview · clic o ← → para saltar</span>
+      <span>{formatDuration((isCurrent && duration) || track.durationSeconds)}</span>
+    </div>
+  );
+}
 
 export default function BeatPage() {
   const { slug = '' } = useParams();
@@ -23,7 +38,7 @@ export default function BeatPage() {
   if (isPending) {
     return (
       <div className={`container ${s.top}`}>
-        <Skeleton height={400} radius="var(--r-lg)" />
+        <Skeleton height={280} width={280} radius="var(--r-sm)" />
         <div className={s.info}>
           <Skeleton height={48} width="70%" />
           <Skeleton height={72} />
@@ -48,7 +63,7 @@ export default function BeatPage() {
       <Seo {...beatMeta(beat, siteName, SITE_URL)} siteName={siteName} />
 
       <div className={`container ${s.top}`}>
-        <div className={s.art}>{beat.coverUrl && <img src={beat.coverUrl} alt={`Portada de ${beat.title}`} width={440} height={440} />}</div>
+        <div className={s.art}>{beat.coverUrl && <img src={beat.coverUrl} alt={`Portada de ${beat.title}`} width={440} height={440} fetchPriority="high" decoding="async" />}</div>
 
         <div className={s.info}>
           <nav className={s.crumbs} aria-label="Ruta">
@@ -60,16 +75,18 @@ export default function BeatPage() {
               </>
             )}
           </nav>
-          <div style={{ display: 'grid', gap: 'var(--s-2)' }}>
+          <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
+            {beat.availability === 'available' ? (
+              <span className={s.status}>
+                <span className="led led-on" aria-hidden="true" />
+                Disponible
+              </span>
+            ) : (
+              <div>
+                <AvailabilityBadge availability={beat.availability} />
+              </div>
+            )}
             <h1 className={s.title}>{beat.title}</h1>
-            <div>
-              <AvailabilityBadge availability={beat.availability} />
-            </div>
-          </div>
-
-          <div className={s.playRow}>
-            <PlayButton track={beat} size={60} />
-            {beat.waveform ? <Waveform track={beat} peaks={beat.waveform} /> : <span className="label">Preview</span>}
           </div>
 
           <dl className={s.specs}>
@@ -103,6 +120,19 @@ export default function BeatPage() {
 
           {beat.description && <p className={s.description}>{beat.description}</p>}
         </div>
+      </div>
+
+      {/* Pletina: la forma de onda real a todo el ancho, con su cabezal y los tiempos. */}
+      <div className={`container ${s.deck}`}>
+        <PlayButton track={beat} size={64} />
+        {beat.waveform ? (
+          <div className={s.deckWave}>
+            <Waveform track={beat} peaks={beat.waveform} height={112} />
+            <DeckTimes track={beat} />
+          </div>
+        ) : (
+          <span className="label">Preview</span>
+        )}
       </div>
 
       <Section title="Licencias" id="licencias">

@@ -24,6 +24,7 @@ import { createAccountOrdersRouter, createAdminOrdersRouter } from './modules/or
 import { createPaymentsService } from './modules/payments/payments.service.js';
 import { createStripeWebhookRouter } from './modules/payments/webhook.routes.js';
 import { createSitemapRouter } from './modules/seo/sitemap.js';
+import { createShareImageRouter } from './modules/seo/shareImage.js';
 import { createMediaRouter } from './modules/media/media.js';
 import { createAdminProductsRouter, createPublicProductsRouter } from './modules/products/products.js';
 import { createAdminServicesRouter, createPublicServicesRouter } from './modules/services/services.js';
@@ -92,6 +93,8 @@ export function createApp(ctx: AppContext) {
   app.use(createSitemapRouter(ctx));
   // Portadas y previews servidas por redirección firmada (sin bucket público): sin sesión ni CSRF, límite propio.
   app.use(createMediaRouter(ctx, limits));
+  // Imágenes para compartir en redes: las piden rastreadores, sin sesión ni CSRF (ADR-0016).
+  app.use('/api/v1/og', createShareImageRouter(ctx, limits));
 
   const api = Router();
   api.use(limits.global);

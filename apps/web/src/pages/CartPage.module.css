@@ -16,7 +16,7 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: var(--s-3);
+  border-top: 1px solid var(--c-border-strong);
 }
 
 .line {
@@ -24,15 +24,14 @@
   grid-template-columns: 64px minmax(0, 1fr) auto auto;
   gap: var(--s-4);
   align-items: center;
-  padding: var(--s-3);
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-md);
+  padding: var(--s-3) var(--s-2);
+  border-bottom: 1px solid var(--c-border);
 }
 
+/* Artículo que ya no se puede comprar: filo rojo (REC) a la izquierda, como un canal en fallo. */
 .problem {
-  border-color: var(--c-danger);
   background: var(--c-danger-soft);
+  box-shadow: inset 3px 0 0 var(--c-danger);
 }
 
 .cover {
@@ -59,6 +58,8 @@
 }
 
 .title {
+  font-weight: 700;
+  text-transform: uppercase;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -91,7 +92,9 @@
 }
 
 .price {
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .summary {
@@ -99,12 +102,14 @@
   gap: var(--s-4);
   padding: var(--s-6);
   background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-lg);
+  border: 1px solid var(--c-border-strong);
+  border-top: 2px solid var(--c-accent);
+  border-radius: var(--r-sm);
 }
 
 .summaryTitle {
   font-size: var(--fs-xl);
+  text-transform: uppercase;
 }
 
 .totals {
@@ -112,7 +117,7 @@
   justify-content: space-between;
   align-items: baseline;
   padding-block: var(--s-3);
-  border-block: 1px solid var(--c-border);
+  border-block: 1px dashed var(--c-border-strong);
 }
 
 .totals dt {
@@ -120,8 +125,10 @@
 }
 
 .totals dd {
+  font-family: var(--font-mono);
   font-size: var(--fs-2xl);
-  font-weight: 700;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .note {

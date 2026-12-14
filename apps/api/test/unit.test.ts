@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseRichText } from '@beats/shared';
+import { parseRichText, summarizePeaks } from '@beats/shared';
 import { createDb } from '../src/db/client.js';
 import { runMigrations } from '../src/db/migrator.js';
 import { renderEmail } from '../src/emails/templates.js';
@@ -157,3 +157,16 @@ describe('formato de texto de los servicios (parseRichText)', () => {
   });
 });
 
+describe('summarizePeaks', () => {
+  it('reduce a N puntos tomando el máximo de cada tramo', () => {
+    const peaks = Array.from({ length: 200 }, (_, i) => (i === 7 ? 1 : 0.1));
+    const out = summarizePeaks(peaks, 20);
+    expect(out).toHaveLength(20);
+    expect(out[0]).toBe(1); // el golpe del índice 7 cae en el primer tramo (0–9) y no se pierde
+    expect(out.slice(1).every((v) => v === 0.1)).toBe(true);
+  });
+
+  it('deja igual una lista corta (redondeada)', () => {
+    expect(summarizePeaks([0.123, 0.456], 48)).toEqual([0.12, 0.46]);
+  });
+});

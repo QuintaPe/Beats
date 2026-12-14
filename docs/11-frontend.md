@@ -49,7 +49,7 @@ apps/web/src/
 ├── features/
 │   ├── auth/session.tsx     # sesión actual, guards de ruta, logout
 │   ├── site/                # ajustes públicos del sitio (nombre, textos, redes)
-│   ├── player/              # reproductor persistente (PlayerProvider, PlayerBar, PlayButton, Waveform, EqBars)
+│   ├── player/              # reproductor persistente (PlayerProvider, PlayerBar, PlayButton, Waveform, MiniWave)
 │   ├── catalog/             # consultas del catálogo, BeatRow/BeatList, BeatCard/BeatGrid, disponibilidad
 │   ├── beat/                # LicenseCard (oferta y condiciones de una licencia)
 │   ├── cart/                # carrito (localStorage, beats y productos), AddToCart/AddProductToCart, presupuesto, pedidos y compras
@@ -147,10 +147,86 @@ separados (estado y acciones / tiempo actual) para que el avance del tiempo no v
 
 ## 7. Diseño
 
-CSS Modules + tokens (ADR-0004). Tema oscuro cálido, un único acento ámbar para estado activo y llamadas a la
-acción, Space Grotesk para la interfaz y JetBrains Mono para datos técnicos (BPM, tonalidad, tiempos, precios).
-Fuentes autoalojadas con `@fontsource-variable` (sin peticiones a terceros). Diseño responsive desde 360 px: en
+CSS Modules + tokens (ADR-0004). Identidad de MPR Beats (ADR-0015): lenguaje de panel de estudio (líneas de 1 px en
+lugar de tarjetas flotantes, radios de 2–4 px, rótulos de sección tipo canal y cifras tabulares) sobre negro con matiz
+verde, con un único acento, el **verde de la marca** (`--c-accent`), que funciona como un LED: reproducción, selección,
+foco, disponible y la acción principal. El rojo REC queda para errores y el estudio presencial. **Archivo** (variable,
+condensada en titulares y rótulos) para la interfaz e **IBM Plex Mono** solo para datos (BPM, tonalidad, tiempos,
+precios). Fuentes autoalojadas con `@fontsource` (sin peticiones a terceros). Diseño responsive desde 360 px: en
 móvil los filtros del catálogo se pliegan y la navegación pasa a un menú.
+
+Piezas base del rediseño (fase a):
+- **Tokens** (`styles/tokens.css`): `--c-inset` para displays y campos, `--c-accent-dim` (decorativo), `--c-rec`,
+  `--font-display` y `--stretch-display` / `--stretch-heading` / `--stretch-label` para los anchos de Archivo.
+- **Utilidades globales**: `.label` (rótulo mono), `.mono` y `.tnum` (cifras tabulares), `.led` / `.led-on` /
+  `.led-rec` (indicadores).
+- **Componentes**: botones rectos en mayúsculas condensadas; `Badge` con LED cuadrado; `PageHeader` con titular
+  condensado en mayúsculas; `Section` con rótulo de canal opcional (`index="CH 01"`, oculto a lectores de pantalla) y
+  línea hasta el enlace.
+
+Reproductor, catálogo y ficha (fase b):
+- **Formas de onda reales**: `Waveform` (interactiva, 200 picos de la ficha, con cabezal) y `MiniWave` (decorativa,
+  `aria-hidden`, con los 48 `wavePeaks` del listado). Lo pendiente del beat en curso va en `--c-accent-dim` y lo
+  reproducido en verde. Se quitaron las barras «ecualizador» animadas (`EqBars`): no reflejaban el audio; la fila que
+  suena muestra un LED.
+- **PlayButton**: tecla cuadrada con contorno, encendida en verde si es el beat en curso; al cargar parpadea el borde.
+- **PlayerBar**: panel opaco (sin `backdrop-filter`), transporte de teclas unidas, contador de tiempo como display y la
+  onda del beat bajo un `<input type="range">` transparente (sigue siendo el control accesible).
+- **Catálogo** (`BeatRow`/`BeatList`): lista de pistas con columnas (nº/LED, ▶, título + género y etiquetas, BPM,
+  tono, duración, onda desde 1080 px, precio) y cabecera de columnas decorativa; cada dato lleva texto oculto para
+  lectores de pantalla. En móvil, BPM · tono · duración van en una línea bajo el título.
+- **Ficha de beat**: carátula contenida, titular en cursiva negra condensada, specs como display (BPM en verde) y una
+  «pletina» con la onda a todo el ancho y los tiempos.
+- **Licencias** (`LicenseCard`): comparativa en columnas unidas con las mismas seis condiciones en todas (archivos,
+  reproducciones, ventas, videoclips, radio/TV, exclusividad), alineadas fila a fila con CSS subgrid. Sigue siendo una
+  lista (`<ul>`/`<li>`), así que en móvil cada licencia se apila con sus etiquetas.
+
+Portada, cabecera y logo (fase c):
+- **Portada**: titular en cursiva negra condensada (sin palabra resaltada ni espectro decorativo) y, a la derecha, una
+  «hoja de sesión» con datos que ya da la web (ubicación, modalidad, paquetes, productos); ahí irá la foto del estudio
+  cuando la haya (D-56). Los tres apartados son filas numeradas como canales («CH 01»…) con toda la fila como enlace;
+  los beats destacados usan la misma lista de pistas que el catálogo.
+- **Cabecera**: opaca (sin desenfoque), navegación en mayúsculas condensadas y marca de página activa a ras del borde.
+  **Logotipo** de texto con la rotulación de la marca y un LED verde (sustituye a las cuatro barras); el **favicon** es
+  una «M» en cursiva con el LED.
+- **Bloque de contacto**: panel con filo verde a la izquierda en lugar del degradado.
+
+Servicios, estudio y productos (fase d):
+- **Servicios** (`ServiceCard`): tarifa en paneles unidos por líneas (sin huecos ni degradados), títulos en mayúsculas
+  condensadas y precio en mono. El servicio destacado lleva un filo verde arriba y el rótulo «Recomendado» con LED (ya no
+  es una insignia de tabla de precios). Avisos e «Información importante» como paneles hundidos.
+- **Productos**: las tarjetas (estilos compartidos con `BeatCard`) tienen borde de panel que se enciende en verde al pasar
+  o al sonar, sin zoom; el botón de demo siempre visible. La ficha comparte estilos con la de beat (titular, datos como
+  display, demo).
+
+Sobre nosotros: la historia de Ajustes (primer párrafo como entradilla) junto a una ficha del estudio con las redes
+configuradas (`socialLinks()` de `features/site/useSiteSettings.ts`, compartida con el pie) y, debajo, los tres apartados
+como canales enlazados. Los PDF de entrega (`docs/entrega/`) usan la misma tipografía (Archivo e IBM Plex Mono, desde
+`node_modules`) y el verde de la marca oscurecido a `#17781f` para que contraste en papel.
+
+Segunda pasada (2026-12-14):
+- **Cuenta, acceso y compra:** las pantallas de acceso son un panel con filo verde y, en escritorio, una franja de marca
+  con lo que da la cuenta (`pages/auth/AuthCard`). Carrito, biblioteca y pedidos son listas unidas por líneas; el
+  resumen y la compra completada son recibos (líneas discontinuas, total en mono, LED «Pago confirmado»); un artículo no
+  disponible lleva el filo rojo.
+- **Panel:** logotipo con LED y rótulo «Panel», enlace activo con filo verde, títulos en mayúsculas condensadas,
+  indicadores del resumen unidos como medidores y barras del gráfico segmentadas como un vúmetro.
+- **404 y estados vacíos:** «Sin señal · Error 404» con una onda plana y salidas a inicio, beats y contacto; los estados
+  vacíos son paneles hundidos (sin borde discontinuo).
+- **Portada:** «Escucha ahora» encima de la hoja de sesión: el primer beat destacado, con su onda, suena sin bajar.
+- **Filtros del catálogo:** frontal de equipo: módulos unidos por líneas, valores en mono y un LED que se enciende en
+  los filtros activos (`data-on`).
+- **Redes:** `og:image` es la imagen de 1200×630 que genera la API (ADR-0016), con tamaño y texto alternativo.
+- **Rendimiento:** la cursiva de los titulares es una instancia estática recortada (11 KB en vez de ~100 KB de la
+  variable; `src/assets/fonts`, generada con fonttools); el build precarga esa fuente y la Archivo latina
+  (`preloadFonts` en `vite.config.ts`); el contenido reserva la altura de la pantalla mientras llega el código de la
+  ruta (CLS de la portada: 0,22 → 0,003); productos y servicios esperan a los ajustes antes de pintar; la portada de la
+  ficha se pide con prioridad alta y las miniaturas del panel en diferido. Medido en `vite preview`: LCP 0,2–0,4 s.
+
+Plan del rediseño: (a) tokens, tipografía y componentes base ✅; (b) reproductor, catálogo y ficha de beat ✅;
+(c) portada, cabecera y logo ✅; (d) servicios, estudio y productos ✅. Pendiente de material del cliente: foto del
+estudio (D-56) y logo original (D-57). Nada se dibuja como «audio» si no sale de datos
+reales.
 
 Accesibilidad: enlace "Saltar al contenido", foco visible, etiquetas asociadas a cada campo, errores con
 `aria-describedby`/`role=alert`, diálogos nativos `<dialog>` (foco atrapado y Escape), avisos con `aria-live`.

@@ -69,6 +69,8 @@ new Intl.DateTimeFormat("es-ES", {
 	timeStyle: "short"
 });
 // src/lib/routeMeta.ts
+/** Tamaño de las imágenes para compartir que genera la API (ADR-0016). */
+var SHARE_IMAGE_SIZE = [1200, 630];
 var fullTitle = (title, siteName) => siteName && title !== siteName ? `${title} · ${siteName}` : title;
 /** Portada (Fase 10). El «eslogan» de Ajustes es su descripción para buscadores y redes. */
 var homeMeta = (s) => ({
@@ -196,7 +198,9 @@ function productMeta(p, siteName, siteUrl) {
 		title: p.title,
 		path: `/productos/${p.slug}`,
 		description,
-		image: p.coverUrl,
+		image: p.shareImageUrl,
+		imageSize: SHARE_IMAGE_SIZE,
+		imageAlt: `${p.title} · ${PRODUCT_TYPE_LABELS[p.type]}`,
 		jsonLd: {
 			"@context": "https://schema.org",
 			"@type": "Product",
@@ -221,7 +225,9 @@ function beatMeta(beat, siteName, siteUrl) {
 		title: `${beat.title} · ${beat.bpm} BPM`,
 		path: `/beats/${beat.slug}`,
 		description,
-		image: beat.coverUrl,
+		image: beat.shareImageUrl,
+		imageSize: SHARE_IMAGE_SIZE,
+		imageAlt: `${beat.title} · ${beat.bpm} BPM`,
 		jsonLd: prices.length > 0 ? {
 			"@context": "https://schema.org",
 			"@type": "Product",
@@ -298,6 +304,29 @@ function headTags(meta, siteName, siteUrl) {
 		attrs: {
 			property: "og:image",
 			content: meta.image
+		}
+	});
+	if (meta.image && meta.imageSize) {
+		tags.push({
+			tag: "meta",
+			attrs: {
+				property: "og:image:width",
+				content: String(meta.imageSize[0])
+			}
+		});
+		tags.push({
+			tag: "meta",
+			attrs: {
+				property: "og:image:height",
+				content: String(meta.imageSize[1])
+			}
+		});
+	}
+	if (meta.image && meta.imageAlt) tags.push({
+		tag: "meta",
+		attrs: {
+			property: "og:image:alt",
+			content: meta.imageAlt
 		}
 	});
 	if (siteName) tags.push({

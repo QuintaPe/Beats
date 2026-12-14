@@ -19,10 +19,12 @@ const GROUPS: Record<ProductType, { title: string; anchor: string; text?: 'produ
 
 /** `/productos` (Fase 9): productos digitales agrupados por tipo, con compra directa y descarga inmediata. */
 export default function ProductsPage() {
-  const { data: settings } = useSiteSettings();
+  const { data: settings, isPending: settingsPending } = useSiteSettings();
   const products = useProducts();
   const items = products.data ?? [];
-  const groups = PRODUCT_TYPES.map((type) => ({ type, items: items.filter((p) => p.type === type) })).filter((g) => g.items.length > 0);
+  // Se espera también a los ajustes (introducción y textos de cada grupo): si llegan después, empujarían la lista.
+  const loading = products.isPending || settingsPending;
+  const groups = loading ? [] : PRODUCT_TYPES.map((type) => ({ type, items: items.filter((p) => p.type === type) })).filter((g) => g.items.length > 0);
 
   return (
     <>
@@ -30,7 +32,7 @@ export default function ProductsPage() {
       <PageHeader eyebrow="Descarga digital" title="Productos" />
       <div className="container">
         {settings?.productsIntro.trim() && <RichText text={settings.productsIntro} className={sections.intro} />}
-        {products.isPending ? (
+        {loading ? (
           <Skeleton height={360} radius="var(--r-lg)" />
         ) : products.isError ? (
           <ErrorState error={products.error} onRetry={() => void products.refetch()} />

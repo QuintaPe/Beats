@@ -136,6 +136,11 @@ describe('productos: catálogo', () => {
     const detail = await client(t.app).get(`/api/v1/products/${slug}`);
     expect(detail.body.product).toMatchObject({ title: 'Plantilla Vocal Pro', priceCents: 1999, currency: 'eur', fileSizeBytes: 4000 });
     expect(JSON.stringify(detail.body)).not.toContain(file.key);
+    // Imagen para compartir en redes: PNG generado por la API (si la portada no se puede leer, sale sin ella).
+    const share = new URL(detail.body.product.shareImageUrl);
+    expect(share.pathname).toBe(`/api/v1/og/products/${slug}.png`);
+    const png = await request(t.app).get(share.pathname + share.search).buffer(true);
+    expect([png.status, png.headers['content-type']]).toEqual([200, 'image/png']);
     expect((await client(t.app).get('/api/v1/sitemap.xml')).status).toBe(404); // el sitemap vive fuera de /api/v1
     expect((await request(t.app).get('/sitemap.xml')).text).toContain(`/productos/${slug}</loc>`);
   });

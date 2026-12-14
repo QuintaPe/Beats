@@ -5,8 +5,15 @@
   gap: 2px;
   height: var(--h, 72px);
   width: 100%;
+  min-width: 0;
   cursor: pointer;
   touch-action: none;
+}
+
+@media (max-width: 699px) {
+  .wave {
+    gap: 1px;
+  }
 }
 
 .wave[aria-disabled='true'] {
@@ -15,16 +22,30 @@
 
 .bar {
   flex: 1;
-  min-width: 1px;
-  border-radius: 1px;
-  background: var(--c-surface-3);
+  min-width: 0; /* 200 picos deben caber en una pantalla de 360 px */
+  background: var(--c-border-strong);
   transition: background-color var(--t-fast) linear;
 }
 
-.played {
+.current .bar {
+  background: var(--c-accent-dim);
+}
+
+.wave .played {
   background: var(--c-accent);
 }
 
 .wave:hover .bar:not(.played) {
-  background: var(--c-border-strong);
+  background: var(--c-border-control);
+}
+
+/* Cabezal de reproducción, como en un DAW. */
+.head {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--c-text);
+  pointer-events: none;
 }

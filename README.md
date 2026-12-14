@@ -5,7 +5,9 @@ productos digitales (drumkits y plantillas vocales) y beats con licencias (inclu
 descargas protegidas y panel de administración.
 
 > **Estado actual:** fases 1–10 completadas: tienda de beats, servicios online y de estudio, productos digitales
-> con pago y descarga, y portada de MPR Beats. Queda la Fase 11 (documentación de entrega y puesta en producción). Para ponerla en producción: [docs/12-despliegue.md](docs/12-despliegue.md).
+> con pago y descarga, y portada de MPR Beats, desplegadas en producción (2026-12-08). PDF de entrega para el cliente
+> en [docs/entrega/](docs/entrega/README.md) (`npm run docs:pdf`). Falta la puesta en marcha comercial
+> ([docs/14 §Fase 11](docs/14-plan-servicios-y-productos.md)). Para ponerla en producción: [docs/12-despliegue.md](docs/12-despliegue.md).
 > Plan y progreso en [docs/09-plan-de-fases.md](docs/09-plan-de-fases.md).
 
 ## Inicio rápido
@@ -34,7 +36,7 @@ apps/api          API REST (Express + Turso)
 apps/web          Frontend (React + Vite): web pública, área del cliente y panel
 e2e/              Pruebas E2E (Playwright)
 deploy/           Producción: configuración de Nginx de la API (PM2: ecosystem.config.cjs en la raíz)
-docs/             Documentación y decisiones de arquitectura
+docs/             Documentación y decisiones de arquitectura (docs/entrega/: PDF para el cliente)
 ```
 
 ## Stack

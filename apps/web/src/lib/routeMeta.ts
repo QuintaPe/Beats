@@ -12,9 +12,15 @@ export interface RouteMeta {
   /** Ruta canónica (sin dominio). */
   path?: string;
   image?: string | null;
+  /** Ancho y alto de `image` (las imágenes para redes de la API miden 1200×630). */
+  imageSize?: readonly [number, number];
+  imageAlt?: string;
   noindex?: boolean;
   jsonLd?: object;
 }
+
+/** Tamaño de las imágenes para compartir que genera la API (ADR-0016). */
+const SHARE_IMAGE_SIZE = [1200, 630] as const;
 
 type Brand = Pick<SiteSettings, 'producerName' | 'heroTagline' | 'aboutBody'>;
 
@@ -169,7 +175,9 @@ export function productMeta(p: ProductDTO, siteName: string, siteUrl: string): R
     title: p.title,
     path: `/productos/${p.slug}`,
     description,
-    image: p.coverUrl,
+    image: p.shareImageUrl,
+    imageSize: SHARE_IMAGE_SIZE,
+    imageAlt: `${p.title} · ${PRODUCT_TYPE_LABELS[p.type]}`,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Product',
@@ -194,7 +202,9 @@ export function beatMeta(beat: BeatDetail, siteName: string, siteUrl: string): R
     title: `${beat.title} · ${beat.bpm} BPM`,
     path: `/beats/${beat.slug}`,
     description,
-    image: beat.coverUrl,
+    image: beat.shareImageUrl,
+    imageSize: SHARE_IMAGE_SIZE,
+    imageAlt: `${beat.title} · ${beat.bpm} BPM`,
     jsonLd:
       prices.length > 0
         ? {
@@ -236,6 +246,11 @@ export function headTags(meta: RouteMeta, siteName: string | undefined, siteUrl:
   if (meta.description) tags.push({ tag: 'meta', attrs: { property: 'og:description', content: meta.description } });
   if (url) tags.push({ tag: 'meta', attrs: { property: 'og:url', content: url } });
   if (meta.image) tags.push({ tag: 'meta', attrs: { property: 'og:image', content: meta.image } });
+  if (meta.image && meta.imageSize) {
+    tags.push({ tag: 'meta', attrs: { property: 'og:image:width', content: String(meta.imageSize[0]) } });
+    tags.push({ tag: 'meta', attrs: { property: 'og:image:height', content: String(meta.imageSize[1]) } });
+  }
+  if (meta.image && meta.imageAlt) tags.push({ tag: 'meta', attrs: { property: 'og:image:alt', content: meta.imageAlt } });
   if (siteName) tags.push({ tag: 'meta', attrs: { property: 'og:site_name', content: siteName } });
   tags.push({ tag: 'meta', attrs: { name: 'twitter:card', content: meta.image ? 'summary_large_image' : 'summary' } });
   if (meta.noindex) tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' } });

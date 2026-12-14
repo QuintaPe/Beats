@@ -42,6 +42,8 @@ export function createLimiters(enabled: boolean) {
     admin: make({ windowMs: 5 * MIN, limit: 600 }),
     /** Portadas y previews (/media): muchas por página, pero cada una es una redirección barata. */
     media: make({ windowMs: 5 * MIN, limit: 1500 }),
+    /** Imágenes para redes (/api/v1/og): las piden los rastreadores al compartir un enlace; cada render cuesta CPU. */
+    shareImage: make({ windowMs: 5 * MIN, limit: 120 }),
   };
 }
 

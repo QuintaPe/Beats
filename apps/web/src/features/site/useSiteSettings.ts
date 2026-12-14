@@ -13,3 +13,15 @@ export function useSiteSettings() {
 export function useSiteName() {
   return useSiteSettings().data?.producerName ?? DEFAULT_SITE_NAME;
 }
+
+/** Redes configuradas en Ajustes, en orden fijo, solo las que tienen URL. */
+export function socialLinks(settings: SiteSettings | undefined): [label: string, url: string][] {
+  const all: [string, string | undefined][] = [
+    ['Instagram', settings?.instagramUrl],
+    ['YouTube', settings?.youtubeUrl],
+    ['Spotify', settings?.spotifyUrl],
+    ['SoundCloud', settings?.soundcloudUrl],
+    ['TikTok', settings?.tiktokUrl],
+  ];
+  return all.filter((x): x is [string, string] => !!x[1]);
+}

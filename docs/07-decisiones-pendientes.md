@@ -101,4 +101,20 @@ Plan en [14](14-plan-servicios-y-productos.md). Todas cerradas el 2026-12-07.
 | D-47 | ¿Hay ventas reales en producción antes de aplicar esa migración? | Comprobarlo antes de desplegar | ✅ **Solo pedidos de prueba** (Stripe en modo test), según el responsable (2026-12-07). Aun así, la migración copia todas las filas y se prueba con datos |
 | D-48 | Logo y colores de MPR Beats (D-17) | Mientras el cliente no los facilite: logotipo de texto «MPR Beats» con el diseño actual (tema oscuro, acento ámbar) y favicon con el mismo símbolo; se cambian en los tokens cuando lleguen | ✅ **Logotipo de texto** (2026-12-08) · Fase 10 |
 | D-49 | Textos de la portada (presentación del estudio y tres apartados): ¿editables o fijos? | Editables en Ajustes | ✅ **Fijos en el código** (2026-12-08) · Fase 10. El antiguo «eslogan» de Ajustes pasa a ser la descripción de la portada para buscadores y redes |
+| D-51 | Fuentes de los PDF de entrega (manual y documentación) | Antes eran temporales y se perdieron | ✅ **En el repo**, `docs/entrega/`, con `npm run docs:pdf` (2026-12-08) · Fase 11 |
+| D-52 | Nombre de los PDF de entrega | — | ✅ **«MPR Beats - Manual de usuario.pdf»** y **«MPR Beats - Documentación de entrega.pdf»** (2026-12-08) |
+| D-53 | ¿Quién despliega en producción? | — | El responsable despliega la web (Vercel, automático al hacer push). La API de las fases 7–10 la desplegó Claude a petición expresa el 2026-12-08, con copia previa de la BD |
 | D-50 | «Licencias pasa a colgar de Beats»: ¿cambia la dirección? | Mantener `/licencias` (ya la enlazan correos, contratos y buscadores) con la ruta «Beats / Licencias» y enlace desde el catálogo | ✅ **Mantener `/licencias`** (2026-12-08) · Fase 10 |
+
+## Rediseño visual (2026-12-14)
+
+Propuesta revisada en un lienzo (fuentes, paleta y bocetos). Detalle en [ADR-0015](adr/0015-identidad-visual-mpr.md).
+
+| # | Pregunta | Propuesta por defecto | Respuesta |
+|---|---|---|---|
+| D-54 | Colores de la marca (cierra D-48 en lo que toca al color) | Tomarlos del Instagram @mpr.beats | ✅ **Verde MPR `#33d63a`** sobre negro con matiz verde; sustituye al ámbar (2026-12-14) |
+| D-55 | Tipografía | Opción A: Archivo + IBM Plex Mono | ✅ **Opción A** (2026-12-14) |
+| D-56 | Foto del estudio en la portada | Campo nuevo en Ajustes (migración + panel) o imagen fija en el código | ⏳ Pendiente: falta la foto en alta resolución y elegir opción |
+| D-57 | Logo gráfico de MPR Beats | Seguir con el logotipo de texto hasta tener el original | ⏳ Pendiente: falta el archivo original (SVG o PNG transparente). Mientras, logotipo de texto en cursiva negra condensada con LED verde y favicon «M» (fase c, 2026-12-14) |
+| D-58 | Títulos genéricos de la portada («¿Qué necesitas?», «¿Tienes un proyecto en mente?») | Proponer alternativas sin cambiarlos (D-49) | ⏳ Pendiente |
+| D-59 | Vista previa al compartir un beat o producto en redes | Imagen 1200×630 generada por la API con la marca, el título, los datos y la onda (ADR-0016) | ✅ Implementada (2026-12-14) |

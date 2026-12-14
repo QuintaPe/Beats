@@ -1,0 +1,65 @@
+/* Pedido pagado como un recibo: estado con LED, líneas discontinuas y total en mono. */
+.receipt {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.thanks {
+  color: var(--c-text-muted);
+}
+
+.items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px dashed var(--c-border-strong);
+}
+
+.items li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-4);
+  padding-block: var(--s-3);
+  border-bottom: 1px dashed var(--c-border);
+}
+
+.item {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.item strong {
+  text-transform: uppercase;
+}
+
+.license {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.total .mono {
+  font-size: var(--fs-2xl);
+  font-weight: 500;
+}

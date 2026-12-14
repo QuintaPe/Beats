@@ -237,7 +237,7 @@ export const templates: { [K in TemplateName]: Renderer<EmailTemplates[K]> } = {
         ]) +
         table(
           d.items.map((i) => [
-            `${esc(i.title)}<br><span style="font-size:12px;">${esc(i.licenseName)}${i.isExclusive ? ' · <strong style="color:#f2a93b;">EXCLUSIVA</strong>' : ''}</span>`,
+            `${esc(i.title)}<br><span style="font-size:12px;">${esc(i.licenseName)}${i.isExclusive ? ' · <strong style="color:#33d63a;">EXCLUSIVA</strong>' : ''}</span>`,
             formatMoney(i.priceCents, d.currency),
           ]),
           ['Total', formatMoney(d.totalCents, d.currency)],

@@ -1,0 +1,1021 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>MPR Beats — Manual de usuario</title>
+<style>
+  @font-face { font-family: Display; src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: Display; src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-ext-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; unicode-range: U+0100-024F, U+1E00-1EFF; }
+  @font-face { font-family: Text; src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: Text; src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-italic.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; }
+  @font-face { font-family: Display; src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-italic.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; }
+  @font-face { font-family: Mono; src: url('../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: Mono; src: url('../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  /* Identidad de MPR Beats (ADR-0015): Archivo condensada en títulos, IBM Plex Mono en datos y verde de la marca oscurecido para papel. */
+  h1, h2, h3, th, .cover .eyebrow, .cover .title, .toc .n, .steps > li::before { font-stretch: 75%; }
+
+  :root { --ink: #1d1b19; --muted: #5f5a54; --line: #e4dfd8; --soft: #f6f3ef; --accent: #17781f; --accent-soft: #e6f7e7; }
+  @page { size: A4; margin: 22mm 20mm 22mm 20mm; }
+  * { box-sizing: border-box; }
+  html { font-family: Text, sans-serif; font-size: 9.5pt; line-height: 1.5; color: var(--ink); }
+  body { margin: 0; }
+  h1, h2, h3 { font-family: Display, sans-serif; line-height: 1.2; break-after: avoid; }
+  h1 { font-size: 20pt; font-weight: 900; margin: 0 0 6mm; letter-spacing: -0.01em; }
+  h1 .num { color: var(--accent); margin-right: 3mm; }
+  h2 { font-size: 12.5pt; margin: 6mm 0 2mm; }
+  h3 { font-size: 10.5pt; margin: 4mm 0 1.2mm; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+  li { margin-bottom: 1mm; }
+  code, .mono { font-family: Mono, monospace; font-size: 8.8pt; }
+  code { background: var(--soft); padding: 0.2mm 1.2mm; border-radius: 1mm; }
+  pre { font-family: Mono, monospace; font-size: 8.5pt; background: var(--soft); border: 1px solid var(--line); border-radius: 2mm; padding: 3mm 4mm; white-space: pre-wrap; break-inside: avoid; margin: 0 0 3mm; }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 3.5mm; font-size: 8.8pt; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th { text-align: left; font-family: Display, sans-serif; font-weight: 700; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 1.5mm 2mm; }
+  td { border-bottom: 1px solid var(--line); padding: 1.3mm 2mm; vertical-align: top; }
+  td:first-child { font-weight: 500; }
+  .chapter { break-before: page; }
+  .lead { font-size: 10.5pt; color: var(--muted); margin-bottom: 5mm; }
+  .note { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 2.5mm 4mm; margin: 2mm 0 4mm; border-radius: 0 2mm 2mm 0; break-inside: avoid; }
+  .note p:last-child { margin: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-bottom: 4mm; }
+  .card { border: 1px solid var(--line); border-radius: 2.5mm; padding: 3mm 4mm; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2.2mm; break-inside: avoid; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0.2mm; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: var(--accent); color: white; font-family: Display; font-weight: 700; font-size: 8.5pt; text-align: center; line-height: 5.6mm; }
+  .check { list-style: none; padding-left: 0; }
+  .check li { padding-left: 6.5mm; position: relative; }
+  .check li::before { content: ''; position: absolute; left: 0; top: 1.2mm; width: 3.2mm; height: 3.2mm; border: 1.3px solid var(--muted); border-radius: 0.8mm; }
+
+  /* Portada */
+  .cover { height: 253mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .mark { display: flex; gap: 2.4mm; align-items: center; font-family: Display; font-weight: 900; font-style: italic; font-stretch: 75%; text-transform: uppercase; font-size: 20pt; letter-spacing: 0.01em; }
+  .cover .mark .led { width: 3.6mm; height: 3.6mm; background: #33d63a; }
+  .cover .eyebrow { font-family: Display; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); font-size: 10pt; margin-top: 50mm; }
+  .cover .title { font-family: Display; font-weight: 900; font-size: 44pt; line-height: 1.02; margin: 4mm 0 6mm; letter-spacing: 0; word-spacing: 0.06em; }
+  .cover .sub { font-size: 14pt; color: var(--muted); max-width: 135mm; }
+  .cover .meta { border-top: 1.5px solid var(--ink); padding-top: 4mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; font-size: 9pt; }
+  .cover .meta b { display: block; font-family: Display; text-transform: uppercase; letter-spacing: 0.06em; font-size: 7.5pt; color: var(--muted); margin-bottom: 1mm; }
+
+  /* Índice */
+  .toc { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; align-items: baseline; padding: 2.2mm 0; border-bottom: 1px solid var(--line); font-size: 11pt; margin: 0; }
+  .toc .n { font-family: Display; font-weight: 700; color: var(--accent); width: 10mm; }
+  .toc .d { color: var(--muted); font-size: 9pt; margin-left: auto; padding-left: 6mm; text-align: right; max-width: 95mm; }
+
+  /* Diagrama */
+  .diagram { border: 1px solid var(--line); border-radius: 3mm; padding: 5mm; margin: 2mm 0 5mm; background: #fcfbf9; break-inside: avoid; }
+  .row { display: flex; gap: 4mm; align-items: stretch; justify-content: center; }
+  .box { border: 1.3px solid var(--ink); border-radius: 2mm; padding: 2.2mm 3mm; background: white; font-size: 8.5pt; text-align: center; flex: 1; }
+  .box b { display: block; font-family: Display; font-size: 9.5pt; margin-bottom: 0.6mm; }
+  .box.accent { border-color: var(--accent); background: var(--accent-soft); }
+  .arrow { text-align: center; color: var(--muted); font-size: 8pt; margin: 1.6mm 0; }
+</style><style>
+  figure { margin: 2mm 0 5mm; break-inside: avoid; }
+  figure img { width: auto; max-width: 100%; max-height: 80mm; margin: 0 auto; display: block; border-radius: 2mm; border: 1px solid #d9d3cb; }
+  figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 1.6mm; text-align: center; }
+  .phones { display: flex; gap: 6mm; justify-content: center; }
+  .phones figure { width: 44mm; }
+  .phones figure img { max-height: 98mm; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+  .duo figure img { max-height: 92mm; }
+  .tip { background: var(--soft); border-radius: 2mm; padding: 2.5mm 4mm; margin: 1mm 0 4mm; break-inside: avoid; }
+  .tip b:first-child { color: var(--accent); }
+  .warn { background: #fdeceb; border-left: 3px solid #c0392b; border-radius: 0 2mm 2mm 0; padding: 2.5mm 4mm; margin: 1mm 0 4mm; break-inside: avoid; }
+  .warn b:first-child { color: #a5281b; }
+  .part { break-before: page; height: 240mm; display: flex; flex-direction: column; justify-content: center; }
+  .part .eyebrow { font-family: Display; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); font-size: 10pt; }
+  .part h1 { font-size: 34pt; margin: 3mm 0 4mm; }
+  .part p { font-size: 12pt; color: var(--muted); max-width: 130mm; }
+  .part ul { color: var(--muted); font-size: 10.5pt; margin-top: 4mm; }
+  .toc li { padding: 0.9mm 0; font-size: 9.6pt; }
+  .kbd { font-family: Mono; font-size: 8.5pt; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 1mm; padding: 0 1.2mm; background: white; }
+</style>
+
+<section class="cover">
+  <div>
+    <div class="mark"><span class="led"></span>MPR Beats</div>
+    <div class="eyebrow">Manual de usuario</div>
+    <div class="title">MPR Beats<br>Cómo usar la web<br>y el panel</div>
+    <p class="sub">Guía ilustrada, paso a paso, para los clientes y para el administrador: consultar servicios y reservar el estudio, comprar productos digitales y beats y descargarlos; y, desde el panel, gestionar servicios, productos, beats, ventas y mensajes.</p>
+  </div>
+  <div class="meta">
+    <div><b>Web</b>beats.alejandroquintana.dev</div>
+    <div><b>Panel</b>beats.alejandroquintana.dev/admin</div>
+    <div><b>Versión del manual</b>2.0 · diciembre de 2026</div>
+  </div>
+</section>
+
+<section class="chapter">
+  <h1>Contenido</h1>
+  <ol class="toc">
+    <li><span class="n">0</span>Antes de empezar<span class="d">Qué ofrece la web y conceptos básicos</span></li>
+    <li><span class="n"></span><b>Parte 1 · La web</b><span class="d">Para los clientes</span></li>
+    <li><span class="n">1</span>Recorrido por la web<span class="d">Inicio, servicios, estudio, productos, beats y contacto</span></li>
+    <li><span class="n">2</span>La cuenta de cliente<span class="d">Registro, verificación, acceso y contraseña</span></li>
+    <li><span class="n">3</span>Comprar productos y beats<span class="d">Carrito, licencias, pago y confirmación</span></li>
+    <li><span class="n">4</span>Mi cuenta<span class="d">Compras, descargas, contratos, pedidos y perfil</span></li>
+    <li><span class="n">5</span>Correos que recibe el cliente</li>
+    <li><span class="n">6</span>Preguntas frecuentes de clientes</li>
+    <li><span class="n"></span><b>Parte 2 · El panel de administración</b><span class="d">Para el estudio</span></li>
+    <li><span class="n">7</span>Acceso, menú y resumen</li>
+    <li><span class="n">8</span>Primeros pasos<span class="d">Configurar la web antes de vender</span></li>
+    <li><span class="n">9</span>Servicios<span class="d">Servicios online, paquetes de estudio y textos de sus páginas</span></li>
+    <li><span class="n">10</span>Productos<span class="d">Drumkits y plantillas: crear, archivos, publicar</span></li>
+    <li><span class="n">11</span>Beats<span class="d">Crear, archivos, preview, precios, publicar y retirar</span></li>
+    <li><span class="n">12</span>Ventas<span class="d">Pedidos, reembolsos, reenvíos y disputas</span></li>
+    <li><span class="n">13</span>Licencias</li>
+    <li><span class="n">14</span>Géneros y etiquetas</li>
+    <li><span class="n">15</span>Mensajes</li>
+    <li><span class="n">16</span>Usuarios</li>
+    <li><span class="n">17</span>Correos enviados</li>
+    <li><span class="n">18</span>Ajustes de la web</li>
+    <li><span class="n">19</span>Tareas habituales, paso a paso</li>
+    <li><span class="n">20</span>Solución de problemas</li>
+    <li><span class="n">A</span>Glosario</li>
+  </ol>
+  <div class="note" style="margin-top:5mm"><p>Las capturas de este manual usan contenido de ejemplo: beats, productos, clientes, pedidos y mensajes ficticios. La web mostrará tus propios datos y textos.</p></div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">0</span>Antes de empezar</h1>
+  <p class="lead">La web de MPR Beats presenta los servicios del estudio y vende productos digitales y beats. Los servicios (online y en el estudio de Palma) se consultan y se contratan por el formulario de contacto; los productos y los beats se pagan en la web y se descargan al instante. Tú lo gestionas todo desde un panel privado.</p>
+  <table>
+    <tr><th style="width:24%">Apartado</th><th style="width:38%">Qué es</th><th>Cómo se contrata</th></tr>
+    <tr><td>Servicios online</td><td>Mezcla, master, plantillas vocales a medida, EP o álbum y beats personalizados, a distancia.</td><td>Botón «Consultar este servicio» → formulario de contacto. Precio y plazos se acuerdan antes de empezar.</td></tr>
+    <tr><td>Estudio en Palma</td><td>Paquetes de grabación con mezcla y mastering incluidos, y horas adicionales.</td><td>Igual: se reserva por el formulario de contacto.</td></tr>
+    <tr><td>Productos digitales</td><td>Drumkits, plantillas vocales y otros archivos listos para descargar.</td><td>Carrito y pago con tarjeta; descarga inmediata.</td></tr>
+    <tr><td>Beats</td><td>Instrumentales con licencias de uso, incluida la exclusiva.</td><td>Carrito y pago; descarga inmediata con contrato en PDF.</td></tr>
+  </table>
+
+  <h2>Quién usa qué</h2>
+  <table>
+    <tr><th style="width:24%">Persona</th><th style="width:30%">Dónde</th><th>Qué puede hacer</th></tr>
+    <tr><td>Visitante</td><td>La web pública</td><td>Ver los servicios, escuchar demos y previews, filtrar el catálogo, añadir al carrito y escribir por el formulario de contacto.</td></tr>
+    <tr><td>Cliente</td><td>La web + «Mi cuenta»</td><td>Lo anterior, y además comprar productos y beats, descargarlos, ver sus contratos y consultar sus pedidos.</td></tr>
+    <tr><td>Administrador</td><td>El panel (<code>/admin</code>)</td><td>Todo: editar servicios, publicar productos y beats, fijar precios y licencias, atender ventas, reembolsos y mensajes, y personalizar los textos.</td></tr>
+  </table>
+
+  <h2>Conceptos que conviene tener claros</h2>
+  <table>
+    <tr><th style="width:24%">Concepto</th><th>Qué significa en la web</th></tr>
+    <tr><td>Servicio</td><td>Un trabajo que hace el estudio (mezcla, grabación, beat a medida…). Se muestra con su precio o «Consultar» y se contrata hablando con vosotros; la web no lo cobra.</td></tr>
+    <tr><td>Producto digital</td><td>Un archivo que se vende tal cual (drumkit, plantilla vocal…). Tiene una demo que se escucha en la web y un archivo ZIP que se entrega al pagar, con sus condiciones de uso.</td></tr>
+    <tr><td>Beat</td><td>Una instrumental. Tiene título, portada, género, BPM (tempo), tonalidad, etiquetas y sus archivos.</td></tr>
+    <tr><td>Preview</td><td>La versión que suena en la web: MP3 de calidad reducida con tu voice tag mezclado cada pocos segundos. Sirve para escuchar, no para usar.</td></tr>
+    <tr><td>Voice tag</td><td>Tu firma sonora (por ejemplo, tu nombre dicho en voz). Protege las previews contra su uso sin pagar.</td></tr>
+    <tr><td>Archivos originales</td><td>Lo que se entrega al comprar: MP3 de alta calidad, WAV sin compresión y stems (pistas separadas en un ZIP). Nunca son públicos.</td></tr>
+    <tr><td>Licencia</td><td>El permiso de uso que se compra. Cada licencia define qué archivos se entregan, los límites de uso y su precio.</td></tr>
+    <tr><td>Exclusiva</td><td>Una licencia especial que se vende una sola vez. Al venderse, el beat deja de venderse.</td></tr>
+    <tr><td>Contrato</td><td>PDF que se genera para cada licencia vendida, con las partes, la obra, el precio y las condiciones.</td></tr>
+  </table>
+
+  <h2>Licencias configuradas inicialmente</h2>
+  <p>Se pueden cambiar en el panel (capítulo 13). La configuración inicial es:</p>
+  <table>
+    <tr><th>Licencia</th><th>Precio</th><th>Archivos</th><th>Uso permitido</th></tr>
+    <tr><td>Basic</td><td>29,99 €</td><td>MP3</td><td>Hasta 50.000 reproducciones, 2.000 ventas o descargas, 1 videoclip</td></tr>
+    <tr><td>Premium</td><td>49,99 €</td><td>MP3 + WAV</td><td>Hasta 500.000 reproducciones, 10.000 ventas, 3 videoclips, radio y TV</td></tr>
+    <tr><td>Unlimited</td><td>99,99 €</td><td>MP3 + WAV + stems</td><td>Sin límites de reproducciones, ventas ni videoclips</td></tr>
+    <tr><td>Exclusive</td><td>499,00 €</td><td>MP3 + WAV + stems</td><td>Sin límites; el beat deja de venderse a otros artistas</td></tr>
+  </table>
+
+  <h2>Qué se necesita</h2>
+  <ul>
+    <li>Un navegador actualizado (Chrome, Safari, Firefox o Edge) en ordenador, tableta o móvil. No hay que instalar nada.</li>
+    <li>Para comprar: una cuenta en la web y una tarjeta (o Apple Pay / Google Pay).</li>
+    <li>Para administrar: una cuenta con permisos de administrador. Se recomienda usar el panel desde un ordenador, sobre todo para subir archivos grandes.</li>
+  </ul>
+</section>
+
+<!-- ═════════════ PARTE 1 ═════════════ -->
+<section class="part">
+  <div class="eyebrow">Parte 1</div>
+  <h1>La web</h1>
+  <p>Lo que ven y hacen tus clientes. Conviene conocerlo bien: te ayudará a resolver sus dudas y a entender lo que verán cuando compartas un enlace.</p>
+  <ul><li>Recorrido por la web</li><li>La cuenta de cliente</li><li>Comprar productos y beats</li><li>Mi cuenta</li><li>Correos que recibe el cliente</li><li>Preguntas frecuentes</li></ul>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">1</span>Recorrido por la web</h1>
+
+  <h2>La cabecera</h2>
+  <p>Está siempre visible en la parte superior y se mantiene fija al bajar por la página.</p>
+  <table>
+    <tr><th style="width:28%">Elemento</th><th>Para qué sirve</th></tr>
+    <tr><td>Logo «MPR Beats»</td><td>Lleva a la página de inicio.</td></tr>
+    <tr><td>Servicios online · Estudio · Productos · Beats · Sobre nosotros · Contacto</td><td>Las secciones de la web. La sección en la que estás se marca con una línea de color (Licencias cuelga de Beats).</td></tr>
+    <tr><td>Lupa</td><td>Abre el catálogo de beats para buscar.</td></tr>
+    <tr><td>Carrito</td><td>Lleva al carrito. Un número indica cuántos artículos (productos y beats) contiene.</td></tr>
+    <tr><td>Entrar / Mi cuenta / Panel</td><td>«Entrar» sin sesión; «Mi cuenta» para clientes; «Panel» para administradores.</td></tr>
+  </table>
+
+  <h2>Inicio</h2>
+  <p>La portada presenta el estudio: «Servicios musicales y producción», en Palma de Mallorca y online, con dos botones: <b>Servicios online</b> y <b>Grabar en el estudio</b>. A la derecha, una ficha con los datos del estudio (ubicación, modalidad, paquetes y productos). Debajo, en este orden:</p>
+  <ol class="steps">
+    <li><b>¿Qué necesitas?</b>: tres filas numeradas (CH 01, CH 02, CH 03) que llevan a Servicios online, Estudio en Palma y Productos digitales.</li>
+    <li><b>Productos digitales</b>: hasta cuatro productos, primero los destacados.</li>
+    <li><b>Beats destacados</b>, en la misma lista que el catálogo, con el enlace «Encarga un beat personalizado» para quien busque algo a medida.</li>
+    <li><b>¿Tienes un proyecto en mente?</b>: el cierre con el botón de contacto.</li>
+  </ol>
+  <figure><img src="img/01-inicio.png"><figcaption>Cabecera de la página de inicio.</figcaption></figure>
+  <figure><img src="img/01b-inicio-destacados.png"><figcaption>Los tres apartados y los productos digitales.</figcaption></figure>
+  <figure><img src="img/01c-inicio-beats.png"><figcaption>Beats destacados y cierre de la portada.</figcaption></figure>
+  <div class="tip"><b>Bueno saberlo.</b> Los textos de la portada son fijos. Lo que sí cambia solo es su contenido: los productos y beats que marques como destacados, y el texto del cierre (Servicios → Textos de las páginas).</div>
+</section>
+
+<section class="chapter">
+  <h2>Servicios online</h2>
+  <p>Los servicios que se hacen a distancia: el cliente envía sus archivos y explica qué busca. Arriba aparece una introducción; después, una tarjeta por servicio con:</p>
+  <ul>
+    <li>título, precio («50,00 € por canción») o texto sin precio («Consultar», «Presupuesto personalizado»);</li>
+    <li>un resumen, y «Ver qué incluye» para desplegar el contenido completo;</li>
+    <li>una nota importante, si la tiene, y el botón <b>Consultar este servicio</b>, que abre el formulario de contacto con el servicio ya elegido.</li>
+  </ul>
+  <p>Los servicios destacados llevan una línea verde arriba y la marca «Recomendado». Al final, la información importante antes de contratar y el cierre de contacto.</p>
+  <figure><img src="img/40-servicios-online.png"><figcaption>Servicios online.</figcaption></figure>
+  <figure><img src="img/40b-servicios-online-lista.png"><figcaption>Más servicios, con «Ver qué incluye» y la nota importante.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>Estudio</h2>
+  <p>Los paquetes de grabación en el estudio de Palma, de una a tres canciones, con lo que incluye cada uno y para quién es ideal. Todos incluyen grabación, mezcla y mastering. Debajo, las horas adicionales y la información importante antes de reservar. El botón de cada paquete lleva al formulario de contacto con ese paquete ya elegido.</p>
+  <figure><img src="img/41-estudio.png"><figcaption>Paquetes del estudio.</figcaption></figure>
+  <figure><img src="img/41b-estudio-paquetes.png"><figcaption>Detalle de los paquetes, horas adicionales e información importante.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>Productos</h2>
+  <p>Los productos digitales a la venta, agrupados en <b>Drumkits</b>, <b>Plantillas vocales</b> y otros, cada grupo con su texto. Cada tarjeta muestra portada, título, resumen, tipo y precio; el botón de la portada reproduce la demo.</p>
+  <figure><img src="img/42-productos.png"><figcaption>Página de productos.</figcaption></figure>
+  <h3>Ficha de un producto</h3>
+  <p>Portada, botón para escuchar la demo, precio, tipo, formato y tamaño del archivo, y el botón <b>Añadir al carrito</b>. Más abajo: descripción, qué incluye, requisitos (por ejemplo, la versión de FL Studio) y las condiciones de uso, que se envían también con la compra.</p>
+  <figure><img src="img/43-producto.png"><figcaption>Ficha de un producto.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>Beats</h2>
+  <p>El catálogo de instrumentales es una sección más de la web. Desde su cabecera se llega a <b>Licencias</b> y a «Encarga un beat personalizado» (Servicios online).</p>
+  <h3>Catálogo</h3>
+  <p>En <b>Beats</b> están todos los beats publicados, en forma de lista de pistas. Cada fila muestra:</p>
+  <ul>
+    <li>número de pista y botón de reproducir (una luz verde marca el beat que suena);</li>
+    <li>título, género y etiquetas;</li>
+    <li>BPM, tonalidad y duración, en columnas;</li>
+    <li>precio «desde» (la licencia más barata disponible);</li>
+    <li>en pantallas anchas, la forma de onda del beat, que avanza mientras suena.</li>
+  </ul>
+  <p>Al pulsar el título se abre la ficha del beat.</p>
+  <figure><img src="img/02-catalogo.png"><figcaption>Catálogo completo.</figcaption></figure>
+
+  <h3>Buscar, filtrar y ordenar</h3>
+  <table>
+    <tr><th style="width:28%">Control</th><th>Cómo funciona</th></tr>
+    <tr><td>Buscador</td><td>Busca por título del beat o por etiqueta (por ejemplo, «chill»).</td></tr>
+    <tr><td>Género</td><td>Muestra solo un género. Solo aparecen los géneros que tienen beats publicados.</td></tr>
+    <tr><td>Tonalidad</td><td>Filtra por nota y modo (por ejemplo, «La menor»).</td></tr>
+    <tr><td>BPM</td><td>Rango de tempo: mínimo y máximo (por ejemplo, de 85 a 110).</td></tr>
+    <tr><td>Ordenar por</td><td><b>Novedades</b> (lo último primero), <b>Más populares</b> (reproducciones y ventas), <b>Precio</b> ascendente o descendente.</td></tr>
+    <tr><td>Solo disponibles</td><td>Oculta los beats vendidos en exclusiva o reservados en ese momento.</td></tr>
+  </table>
+  <p>Los filtros se guardan en la dirección de la página, así que una búsqueda se puede compartir o guardar en favoritos. Un botón permite quitar todos los filtros de una vez.</p>
+  <figure><img src="img/02b-catalogo-filtros.png"><figcaption>Catálogo filtrado entre 85 y 110 BPM y ordenado por popularidad.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>Ficha de un beat</h2>
+  <p>Es la página de cada beat y la que se comparte en redes sociales. Al pegar el enlace en WhatsApp, Instagram o X, aparecen el título y la portada. Contiene:</p>
+  <ul>
+    <li><b>Portada</b>, título y <b>datos técnicos</b> (BPM, tonalidad, género y duración), como la pantalla de un equipo.</li>
+    <li><b>Reproductor</b> a todo el ancho con la forma de onda y los tiempos: se puede pulsar en cualquier punto de la onda para saltar a esa parte.</li>
+    <li><b>Etiquetas</b> y <b>descripción</b>.</li>
+    <li>La <b>disponibilidad</b>, si el beat está reservado o vendido en exclusiva.</li>
+  </ul>
+  <figure><img src="img/03-ficha.png"><figcaption>Ficha del beat.</figcaption></figure>
+  <p>Más abajo, las <b>licencias</b> a la venta para ese beat, en columnas para compararlas fila a fila:</p>
+  <ul>
+    <li>el precio de ese beat (puede ser distinto del de otros beats);</li>
+    <li>una descripción breve;</li>
+    <li>los archivos incluidos (MP3, WAV, stems);</li>
+    <li>los límites de uso (reproducciones, ventas, videoclips, radio y televisión) y si es exclusiva.</li>
+  </ul>
+  <p>La exclusiva aparece destacada.</p>
+  <figure><img src="img/04-ficha-licencias.png"><figcaption>Licencias del beat.</figcaption></figure>
+  <p>«Condiciones completas» despliega el texto legal de la licencia, el mismo que figurará en el contrato.</p>
+  <figure><img src="img/04b-ficha-condiciones.png"><figcaption>Condiciones completas de la licencia Basic desplegadas.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>Reproductor</h2>
+  <p>Al reproducir cualquier beat aparece una barra fija en la parte inferior. La música sigue sonando mientras navegas por la web, y el beat que suena se marca en las listas.</p>
+  <figure><img src="img/05-reproductor.png"><figcaption>Barra del reproductor.</figcaption></figure>
+  <table>
+    <tr><th style="width:28%">Control</th><th>Función</th></tr>
+    <tr><td>Portada y título</td><td>Beat en reproducción; el título lleva a su ficha.</td></tr>
+    <tr><td>⏮ / ⏭</td><td>Beat anterior o siguiente de la lista que estabas viendo.</td></tr>
+    <tr><td>▶ / ⏸</td><td>Reproducir o pausar. Con el teclado: <span class="kbd">Espacio</span>.</td></tr>
+    <tr><td>Barra de progreso</td><td>Tiempo transcurrido y duración, sobre la forma de onda del beat. Se puede arrastrar para avanzar o retroceder.</td></tr>
+    <tr><td>Volumen</td><td>Silenciar con el altavoz y ajustar con la barra. La web recuerda el volumen para la próxima visita.</td></tr>
+  </table>
+  <figure><img src="img/05b-catalogo-sonando.png"><figcaption>Un beat sonando mientras se navega por el catálogo.</figcaption></figure>
+  <div class="tip"><b>Bueno saberlo.</b> En la web solo suenan las previews. Una escucha cuenta como reproducción cuando dura unos segundos, y se cuenta como máximo una vez cada 10 minutos por persona: así el ranking de popularidad refleja escuchas reales.</div>
+
+  <h2>Licencias</h2>
+  <p>Compara todas las licencias activas una junto a otra, para que el cliente sepa cuál necesita antes de elegir un beat. Está dentro de Beats (su cabecera muestra «Beats / Licencias»). Los precios de esta página son los de referencia; cada beat puede tener el suyo.</p>
+  <figure><img src="img/06-licencias.png"><figcaption>Comparativa de licencias.</figcaption></figure>
+
+  <h2>Sobre nosotros</h2>
+  <p>La presentación del estudio. El título y el texto se editan en el panel (Ajustes); el primer párrafo se muestra destacado. Al lado aparece una ficha con los datos del estudio y los enlaces a las redes configuradas en Ajustes, y debajo, accesos a Servicios online, Estudio y Productos.</p>
+  <figure><img src="img/06b-sobre-nosotros.png"><figcaption>Página «Sobre nosotros».</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>Contacto</h2>
+  <p>Es la puerta de entrada de los servicios. El formulario pide nombre, correo, asunto y mensaje, y opcionalmente:</p>
+  <ul>
+    <li><b>Servicio</b>: llega ya elegido desde «Consultar este servicio» (y el asunto se propone solo), pero se puede cambiar o dejar en blanco.</li>
+    <li><b>Instagram o teléfono</b>: por si el cliente prefiere que le contestéis por ahí.</li>
+  </ul>
+  <p>Al enviarlo:</p>
+  <ol class="steps">
+    <li>El mensaje se guarda en la bandeja del panel (Mensajes), con el servicio indicado.</li>
+    <li>Recibes un aviso en tu correo de administración con el mensaje, el servicio y un enlace al panel.</li>
+    <li>El remitente recibe una confirmación de que su mensaje ha llegado.</li>
+  </ol>
+  <figure><img src="img/44-contacto-servicio.png"><figcaption>Formulario abierto desde «Consultar este servicio» del paquete Emergente.</figcaption></figure>
+    <div class="tip"><b>Contra el spam.</b> El formulario tiene una trampa invisible para robots, y cada persona puede enviar hasta 3 mensajes por hora.</div>
+
+  <h2>En el móvil</h2>
+  <p>La web se adapta a cualquier pantalla. En el móvil:</p>
+  <ul>
+    <li>las secciones se abren con el botón de menú (☰) de la esquina;</li>
+    <li>las tarjetas de servicios, paquetes y productos se colocan una debajo de otra;</li>
+    <li>los filtros del catálogo se despliegan con el botón «Filtros»;</li>
+    <li>el reproductor ocupa menos espacio.</li>
+  </ul>
+  <div class="phones">
+    <figure><img src="img/16-movil-inicio.png"><figcaption>Inicio.</figcaption></figure>
+    <figure><img src="img/18-movil-menu.png"><figcaption>Menú abierto.</figcaption></figure>
+    <figure><img src="img/19-movil-catalogo.png"><figcaption>Catálogo.</figcaption></figure>
+    <figure><img src="img/19b-movil-estudio.png"><figcaption>Estudio.</figcaption></figure>
+  </div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">2</span>La cuenta de cliente</h1>
+  <p class="lead">Para comprar hace falta una cuenta: en ella se guardan las compras, las descargas y los contratos para siempre. Para consultar un servicio no hace falta. Se puede navegar y llenar el carrito sin cuenta; la web la pide en el momento de pagar.</p>
+
+  <h2>Crear una cuenta</h2>
+  <ol class="steps">
+    <li>Pulsa <b>Entrar</b> en la cabecera y después <b>Regístrate</b>. Si estabas en el carrito, después del registro volverás a él.</li>
+    <li>Escribe tu nombre o nombre artístico (aparecerá en los contratos de licencia como licenciatario), tu correo y una contraseña.</li>
+    <li>Pulsa <b>Crear cuenta</b>. Entras directamente, sin esperar a ningún correo.</li>
+  </ol>
+  <figure><img src="img/09-registro.png"><figcaption>Formulario de registro.</figcaption></figure>
+  <table>
+    <tr><th style="width:34%">Requisito de la contraseña</th><th>Motivo</th></tr>
+    <tr><td>Al menos 10 caracteres</td><td>Las contraseñas largas son mucho más difíciles de adivinar.</td></tr>
+    <tr><td>No puede ser una de las más comunes</td><td>Se rechazan contraseñas como «1234567890» o «contraseña».</td></tr>
+    <tr><td>No puede ser un mismo carácter repetido</td><td>Por ejemplo, «aaaaaaaaaa».</td></tr>
+  </table>
+
+  <h2>Verificar el correo</h2>
+  <p>Al registrarse llega un correo de bienvenida con el botón <b>Confirmar mi correo</b>; el enlace caduca en 48 horas. Verificar no es obligatorio para comprar, pero asegura que los correos de compra y descarga llegan a una dirección correcta. Mientras no esté verificado, «Mi cuenta» muestra un aviso con el botón para reenviar el correo.</p>
+  <figure><img src="img/50-correo-bienvenida.png" style="max-height:72mm"><figcaption>Correo de bienvenida con el enlace de verificación.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>Iniciar sesión</h2>
+  <p>Con correo y contraseña. La sesión se mantiene abierta en ese navegador durante 30 días de uso. Para cerrarla: <b>Mi cuenta → Cerrar sesión</b>.</p>
+  <figure><img src="img/08-entrar.png"><figcaption>Inicio de sesión.</figcaption></figure>
+  <div class="tip"><b>Seguridad.</b> Tras varios intentos fallidos seguidos, la web obliga a esperar unos minutos antes de volver a intentarlo. Así se protege la cuenta frente a quien intente adivinar la contraseña.</div>
+
+  <h2>¿Has olvidado tu contraseña?</h2>
+  <ol class="steps">
+    <li>En la pantalla de inicio de sesión, pulsa <b>¿Has olvidado tu contraseña?</b></li>
+    <li>Escribe tu correo y pulsa <b>Enviar enlace</b>. Por privacidad, la web responde lo mismo exista o no una cuenta con ese correo.</li>
+    <li>Abre el correo <b>Restablece tu contraseña</b> y pulsa <b>Elegir nueva contraseña</b>. El enlace sirve una sola vez y caduca a los 30 minutos.</li>
+    <li>Escribe la nueva contraseña. Por seguridad, se cierran las sesiones abiertas en otros dispositivos y llega un correo avisando del cambio.</li>
+  </ol>
+  <div class="duo">
+    <figure><img src="img/08b-recuperar.png"><figcaption>Pedir el enlace de recuperación.</figcaption></figure>
+    <figure><img src="img/53-correo-recuperar.png"><figcaption>Correo con el enlace.</figcaption></figure>
+  </div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">3</span>Comprar productos y beats</h1>
+  <p class="lead">Productos y beats se compran juntos en el mismo carrito y con un solo pago. Un producto se añade tal cual; un beat, con la licencia elegida.</p>
+
+  <h2>1. Elegir la licencia adecuada (beats)</h2>
+  <p>Los productos no tienen licencias: se compran con sus condiciones de uso, que se ven en su ficha. En los beats, la licencia depende del uso que se le vaya a dar al tema. Una guía orientativa con la configuración inicial:</p>
+  <table>
+    <tr><th style="width:36%">Si el artista quiere…</th><th>Licencia recomendada</th></tr>
+    <tr><td>Publicar una maqueta o su primer single</td><td>Basic (MP3)</td></tr>
+    <tr><td>Un lanzamiento serio con mezcla profesional</td><td>Premium (MP3 + WAV)</td></tr>
+    <tr><td>Mezclar el beat a su gusto o un uso comercial amplio</td><td>Unlimited (incluye stems)</td></tr>
+    <tr><td>Que nadie más pueda usar ese beat en el futuro</td><td>Exclusive</td></tr>
+  </table>
+
+  <h2>2. Añadir al carrito</h2>
+  <p>En la ficha de un producto, pulsa <b>Añadir al carrito</b>; cada producto se compra una vez (no hay cantidades). En la ficha de un beat, pulsa <b>Añadir al carrito</b> en la licencia elegida. Aparece un aviso de confirmación y el botón cambia a «En el carrito · Ver carrito». Si luego prefieres otra licencia para el mismo beat, pulsa «Cambiar a esta licencia» en ella: un beat solo puede estar una vez en el carrito.</p>
+  <figure><img src="img/10b-anadido.png"><figcaption>Beat añadido con la licencia Premium; el resto ofrece «Cambiar a esta licencia».</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>3. Revisar el carrito</h2>
+  <p>El carrito muestra cada artículo con su precio: los beats con su licencia y sus archivos, los productos con su tipo. Debajo, el total con IVA incluido. Con la papelera se quita una línea. Se pueden comprar hasta 20 artículos a la vez.</p>
+  <figure><img src="img/10-carrito.png"><figcaption>Carrito con un beat y un producto.</figcaption></figure>
+  <ul>
+    <li>El carrito se guarda en el navegador: si cierras la web y vuelves desde el mismo dispositivo, sigue ahí.</li>
+    <li>Los precios y la disponibilidad se comprueban cada vez que se abre el carrito y otra vez al pagar. Si algo cambia (un precio, un producto retirado o un beat vendido en exclusiva mientras tanto), el carrito lo indica en la línea afectada antes de cobrar nada.</li>
+    <li>No se puede volver a comprar un producto que ya tienes ni una licencia que ya tienes para ese mismo beat: el carrito lo avisa.</li>
+  </ul>
+  <figure><img src="img/10a-carrito-vacio.png" style="max-height:60mm"><figcaption>Carrito vacío.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>4. Pagar</h2>
+  <ol class="steps">
+    <li>Pulsa <b>Pagar</b>. Si no has iniciado sesión, la web te lo pide y te devuelve al carrito.</li>
+    <li>Se abre la página de pago de <b>Stripe</b>, la plataforma de pagos que usa la web. Allí aparecen los artículos y el total.</li>
+    <li>Paga con tarjeta, Apple Pay o Google Pay. Si tu banco lo pide, confirma el pago en su app (verificación 3D Secure).</li>
+    <li>Al terminar, Stripe te devuelve automáticamente a la web.</li>
+  </ol>
+  <div class="tip"><b>Seguridad del pago.</b> La web nunca ve ni guarda los datos de la tarjeta: los gestiona Stripe. Stripe envía además su propio recibo del pago por correo.</div>
+  <p><b>Si cierras la página de pago sin pagar</b>, vuelves a la web con el carrito intacto y no se cobra nada. Si en el carrito había una exclusiva, queda libre para otros clientes.</p>
+  <p><b>Exclusivas durante el pago:</b> al empezar a pagar una exclusiva, el beat queda reservado a tu nombre durante 30 minutos para que nadie más pueda comprarlo mientras tanto. Si no completas el pago en ese tiempo, la reserva se libera.</p>
+
+  <h2>5. Compra completada</h2>
+  <p>Al volver, la web muestra el número de pedido y espera unos segundos a que el pago quede registrado; normalmente es inmediato. Después aparece «¡Gracias por tu compra!» con el botón para ir a tus descargas, y lo comprado sale del carrito.</p>
+  <figure><img src="img/11-compra-completada.png"><figcaption>Confirmación de la compra.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>Cuando un beat se vende en exclusiva</h2>
+  <p>Cuando alguien compra la licencia exclusiva de un beat, el beat deja de venderse. Su ficha sigue visible con la etiqueta «Vendido en exclusiva» y ya no ofrece licencias. Los artistas que compraron antes una licencia no exclusiva conservan sus derechos y sus descargas.</p>
+  <figure><img src="img/15-vendido-exclusiva.png"><figcaption>Ficha de un beat vendido en exclusiva.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">4</span>Mi cuenta</h1>
+  <p class="lead">Todo lo comprado está en <b>Mi cuenta</b> (botón de la cabecera), en tres pestañas: Compras y descargas, Pedidos y Perfil.</p>
+
+  <h2>Compras y descargas</h2>
+  <p>Cada compra aparece con su portada, título y número (<code>LIC-2026-…</code>), fecha y pedido, y un botón por archivo con su tamaño:</p>
+  <ul>
+    <li><b>Beats</b>: la licencia comprada, un botón por archivo incluido (MP3, WAV, stems) y <b>Contrato (PDF)</b>.</li>
+    <li><b>Productos</b>: el tipo, el botón <b>Archivo del producto (ZIP)</b> y «Condiciones de uso» para desplegar las condiciones con las que se compró.</li>
+  </ul>
+  <p>Las descargas desde aquí no tienen límite mientras la compra esté activa. Un producto se descarga siempre en su versión más reciente: si actualizas el archivo, los compradores reciben la nueva.</p>
+  <figure><img src="img/12-cuenta-licencias.png"><figcaption>Compras y descargas.</figcaption></figure>
+  <figure><img src="img/12b-cuenta-producto.png" style="max-height:110mm"><figcaption>Un producto con sus condiciones de uso desplegadas, junto a las licencias de beats.</figcaption></figure>
+  <table>
+    <tr><th style="width:24%">Archivo</th><th>Qué es</th></tr>
+    <tr><td>MP3</td><td>Audio comprimido de alta calidad (320 kbps). Para escuchar y para lanzamientos sencillos.</td></tr>
+    <tr><td>WAV</td><td>Audio sin compresión, con la máxima calidad para mezclar y masterizar.</td></tr>
+    <tr><td>Stems (ZIP)</td><td>Las pistas por separado (batería, bajo, melodías…) para que el ingeniero mezcle a medida.</td></tr>
+    <tr><td>Contrato (PDF)</td><td>El documento legal de la licencia (solo beats).</td></tr>
+    <tr><td>Archivo del producto (ZIP)</td><td>El contenido del drumkit, la plantilla o el producto comprado.</td></tr>
+  </table>
+</section>
+
+<section class="chapter">
+  <h2>El contrato de licencia</h2>
+  <p>Cada licencia de beat tiene su contrato en PDF, generado con los datos del momento de la compra:</p>
+  <ul>
+    <li>número de licencia y fecha;</li>
+    <li>licenciante (tú) y licenciatario (el comprador);</li>
+    <li>la obra, la licencia y los archivos entregados;</li>
+    <li>el precio pagado, el número de pedido y las condiciones completas.</li>
+  </ul>
+  <p>Si más adelante cambias las condiciones de una licencia, los contratos ya vendidos no cambian.</p>
+  <figure><img src="img/56-contrato.png" style="max-height:95mm"><figcaption>Contrato de licencia en PDF.</figcaption></figure>
+
+  <h2>Pedidos</h2>
+  <p>El historial de compras, con número de pedido, fecha, estado, artículos y total. Los estados que puede ver el cliente son: <b>pagado</b>, <b>reembolsado</b>, <b>en revisión</b> (el pago llegó cuando algo ya no estaba disponible; se devuelve automáticamente) y el pago en curso, si lo hay.</p>
+  <figure><img src="img/13-cuenta-pedidos.png"><figcaption>Historial de pedidos.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>Perfil y contraseña</h2>
+  <p>En <b>Perfil</b> se cambia el nombre o nombre artístico. El correo no se puede cambiar desde la web. Más abajo, <b>Contraseña</b> permite cambiarla escribiendo la actual y la nueva; al hacerlo se cierran las sesiones abiertas en otros dispositivos.</p>
+  <div class="duo">
+    <figure><img src="img/14-cuenta-perfil.png"><figcaption>Perfil.</figcaption></figure>
+    <figure><img src="img/14b-cuenta-contrasena.png"><figcaption>Cambio de contraseña.</figcaption></figure>
+  </div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">5</span>Correos que recibe el cliente</h1>
+  <p class="lead">Todos los correos llevan el nombre MPR Beats, siguen el estilo de la web y se envían automáticamente.</p>
+  <table>
+    <tr><th style="width:30%">Correo</th><th style="width:28%">Cuándo</th><th>Contenido</th></tr>
+    <tr><td>Bienvenida</td><td>Al crear la cuenta</td><td>Saludo y botón para verificar el correo (48 h)</td></tr>
+    <tr><td>Confirma tu correo</td><td>Al pedir un nuevo enlace de verificación</td><td>Botón para verificar</td></tr>
+    <tr><td>Restablece tu contraseña</td><td>Al pedir la recuperación</td><td>Enlace de un solo uso (30 min)</td></tr>
+    <tr><td>Tu contraseña se ha cambiado</td><td>Tras cambiarla</td><td>Aviso de seguridad</td></tr>
+    <tr><td>Confirmación de tu pedido</td><td>Al confirmarse el pago</td><td>Artículos, licencias, total y enlace a la cuenta</td></tr>
+    <tr><td>Tus descargas están listas</td><td>Al confirmarse el pago</td><td>Número de cada compra y enlaces de descarga (7 días): archivos y contrato de cada beat; archivo y condiciones de uso de cada producto</td></tr>
+    <tr><td>Reembolso del pedido</td><td>Al completarse un reembolso</td><td>Importe devuelto y aviso de que las compras quedan anuladas</td></tr>
+    <tr><td>Hemos recibido tu mensaje</td><td>Al usar el formulario de contacto</td><td>Copia del mensaje enviado, con el servicio consultado</td></tr>
+  </table>
+  <div class="duo">
+    <figure><img src="img/51-correo-confirmacion.png"><figcaption>Confirmación del pedido.</figcaption></figure>
+    <figure><img src="img/52-correo-entrega.png"><figcaption>Entrega de un beat y un producto.</figcaption></figure>
+  </div>
+  <div class="tip"><b>Si no llega un correo:</b> que el cliente revise la carpeta de spam o promociones. Las descargas están siempre en Mi cuenta, y desde el panel puedes reenviar la entrega.</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">6</span>Preguntas frecuentes de clientes</h1>
+  <div class="keep"><h3>¿Cómo contrato una mezcla o una sesión de estudio?</h3><p>Con el botón «Consultar este servicio» del servicio o paquete, o desde Contacto. El estudio responde por correo (o por Instagram o teléfono, si se indican) para acordar precio, fechas y cómo enviar los archivos. Los servicios no se pagan en la web.</p></div>
+  <div class="keep"><h3>¿Qué necesito para usar una plantilla vocal?</h3><p>Lo indica su ficha en «Requisitos» (normalmente la versión de FL Studio y sus plugins). Conviene leerlo antes de comprar.</p></div>
+  <div class="keep"><h3>¿Puedo revender los sonidos de un drumkit?</h3><p>No. Se pueden usar en tus producciones según sus condiciones de uso, pero no redistribuir ni revender los archivos.</p></div>
+  <div class="keep"><h3>¿Puedo escuchar el beat completo antes de comprarlo?</h3><p>Sí, la preview suele ser el beat completo (lo decide el estudio), con el voice tag sonando cada pocos segundos.</p></div>
+  <div class="keep"><h3>¿Puedo usar la preview en mi canción?</h3><p>No. La preview lleva la firma de MPR Beats y no incluye ningún derecho de uso. Para usar el beat hay que comprar una licencia.</p></div>
+  <div class="keep"><h3>Compré una licencia Basic y ahora quiero la Premium.</h3><p>Se compra la Premium del mismo beat como una compra nueva. Escribe por el formulario de contacto si quieres consultar condiciones.</p></div>
+  <div class="keep"><h3>¿Cuántas veces puedo descargar mis archivos?</h3><p>Las que quieras, desde Mi cuenta. Los enlaces del correo caducan a los 7 días por seguridad, pero la cuenta no caduca.</p></div>
+  <div class="keep"><h3>He pagado y no veo la compra.</h3><p>La confirmación suele ser inmediata. Si pasados unos minutos no aparece en Mi cuenta → Pedidos, escribe por el formulario de contacto indicando el correo con el que pagaste.</p></div>
+  <div class="keep"><h3>¿Por qué no puedo comprar un beat?</h3><p>Si es un beat, puede estar vendido en exclusiva, o reservado porque otra persona está pagando su exclusiva (se libera en un máximo de 30 minutos). También puede que ya tengas esa misma licencia.</p></div>
+  <div class="keep"><h3>¿Necesito factura?</h3><p>Stripe envía un recibo del pago. Para una factura con datos fiscales, escribe por el formulario de contacto.</p></div>
+  <div class="keep"><h3>Mi compra aparece como anulada.</h3><p>Ocurre cuando el pedido se ha reembolsado o el banco ha abierto una disputa sobre el pago. Las descargas de esa compra dejan de funcionar.</p></div>
+</section>
+
+<!-- ═════════════ PARTE 2 ═════════════ -->
+<section class="part">
+  <div class="eyebrow">Parte 2</div>
+  <h1>El panel de administración</h1>
+  <p>Todo lo necesario para llevar la web: servicios, productos y beats, ventas, mensajes y textos.</p>
+  <ul><li>Acceso, menú y resumen</li><li>Primeros pasos</li><li>Servicios y productos</li><li>Beats, ventas y licencias</li><li>Géneros, mensajes, usuarios y correos</li><li>Ajustes</li><li>Tareas habituales y solución de problemas</li></ul>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">7</span>Acceso, menú y resumen</h1>
+
+  <h2>Entrar al panel</h2>
+  <p>Inicia sesión en la web con tu cuenta de administrador: en la cabecera aparecerá el botón <b>Panel</b>. También puedes ir directamente a <code>/admin</code>. Por seguridad, la sesión de administrador se cierra a las 12 horas; basta con volver a entrar. Si alguien sin permisos intenta abrir el panel, la web no lo muestra.</p>
+
+  <h2>El menú lateral</h2>
+  <table>
+    <tr><th style="width:28%">Sección</th><th>Qué encontrarás</th></tr>
+    <tr><td>Resumen</td><td>Actividad de los últimos 30 días</td></tr>
+    <tr><td>Servicios</td><td>Servicios online y paquetes del estudio, y los textos de sus páginas</td></tr>
+    <tr><td>Productos</td><td>Drumkits, plantillas y otros productos digitales, y los textos de su página</td></tr>
+    <tr><td>Beats</td><td>El catálogo de instrumentales: crear, editar, publicar y retirar</td></tr>
+    <tr><td>Ventas</td><td>Pedidos, reembolsos y reenvíos</td></tr>
+    <tr><td>Licencias</td><td>Tipos de licencia, precios por defecto y condiciones</td></tr>
+    <tr><td>Géneros y etiquetas</td><td>Las listas para clasificar y filtrar</td></tr>
+    <tr><td>Mensajes</td><td>Formulario de contacto y consultas de servicios (con el número de mensajes sin leer)</td></tr>
+    <tr><td>Usuarios</td><td>Clientes registrados y su actividad</td></tr>
+    <tr><td>Correos enviados</td><td>Registro de todos los correos automáticos</td></tr>
+    <tr><td>Ajustes</td><td>Nombre, descripción de la portada, «Sobre nosotros», redes y voice tag</td></tr>
+    <tr><td>Ver la web · Cerrar sesión</td><td>Abrir la web · salir del panel</td></tr>
+  </table>
+
+  <h2>Resumen</h2>
+  <figure><img src="img/20-panel-resumen.png"><figcaption>Resumen del panel.</figcaption></figure>
+  <table>
+    <tr><th style="width:28%">Indicador</th><th>Qué mide</th></tr>
+    <tr><td>Ingresos</td><td>Total cobrado en los últimos 30 días y número de pedidos pagados, con el reparto entre beats y productos.</td></tr>
+    <tr><td>Clientes</td><td>Cuentas de cliente y altas recientes.</td></tr>
+    <tr><td>Beats publicados</td><td>Cuántos hay a la venta, y cuántos en borrador o archivados.</td></tr>
+    <tr><td>Mensajes sin leer</td><td>Con acceso directo a la bandeja.</td></tr>
+    <tr><td>Reproducciones por día</td><td>Gráfico de los últimos 30 días; al pasar el ratón se ve el dato de cada día. «Ver como tabla» muestra los números.</td></tr>
+    <tr><td>Beats más escuchados</td><td>Ranking por reproducciones en el periodo.</td></tr>
+    <tr><td>Productos más vendidos</td><td>Ranking de productos por ventas.</td></tr>
+  </table>
+  <p>El botón <b>Nuevo beat</b> de la esquina es un atajo para empezar a publicar.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">8</span>Primeros pasos</h1>
+  <p class="lead">Antes de vender, deja la web configurada. Se hace una sola vez y lleva unos minutos.</p>
+  <ol class="steps">
+    <li><b>Ajustes → Textos de la web</b>: nombre («MPR Beats»: aparece en la cabecera, en los títulos de las páginas, en los correos y en los contratos), descripción de la portada para buscadores y texto de «Sobre nosotros».</li>
+    <li><b>Ajustes → Redes sociales</b>: los enlaces que quieras mostrar en el pie de página.</li>
+    <li><b>Servicios</b>: revisa precios, contenidos y notas de cada servicio y paquete, y los textos de sus páginas (capítulo 9).</li>
+    <li><b>Productos</b>: crea tus drumkits y plantillas con su portada, demo y archivo, y publícalos (capítulo 10).</li>
+    <li><b>Ajustes → Voice tag</b>: sube tu firma de audio. Sin voice tag no se pueden generar previews de beats.</li>
+    <li><b>Licencias</b>: revisa cada licencia: precio por defecto, archivos, límites y, sobre todo, las condiciones legales. Las condiciones iniciales son una plantilla; conviene que las revise un profesional.</li>
+    <li><b>Géneros y etiquetas</b>: deja solo los géneros que trabajas y crea las etiquetas que usarás.</li>
+    <li><b>Prueba</b>: compra un producto y un beat con una tarjeta de prueba mientras la web esté en modo de pruebas, envía una consulta de servicio y revisa los correos y las descargas.</li>
+  </ol>
+  <div class="tip"><b>Orden importante.</b> Cambiar el precio por defecto de una licencia solo afecta a los beats que crees después. Por eso conviene fijar los precios antes de subir el catálogo.</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">9</span>Servicios</h1>
+  <p>Los servicios se muestran en dos páginas: <b>Servicios online</b> y <b>Estudio</b> (servicios presenciales). La lista del panel los agrupa así, en el orden en que salen en la web.</p>
+  <figure><img src="img/45-panel-servicios.png"><figcaption>Servicios online y presenciales.</figcaption></figure>
+  <ul>
+    <li>Las flechas ↑ ↓ cambian el orden en la web.</li>
+    <li><b>Editar</b> abre el formulario del servicio; <b>Nuevo servicio</b> crea otro.</li>
+    <li>La papelera elimina el servicio. Los mensajes que lo consultaron conservan su nombre. Si solo quieres ocultarlo un tiempo, desmarca «Activo».</li>
+  </ul>
+  <figure><img src="img/45b-panel-servicio-editar.png"><figcaption>Edición de un servicio.</figcaption></figure>
+  <table>
+    <tr><th style="width:28%">Campo</th><th>Qué controla</th></tr>
+    <tr><td>Categoría</td><td>Servicios online o presenciales (Estudio): en qué página aparece.</td></tr>
+    <tr><td>Título · Subtítulo</td><td>El nombre y una línea bajo él (por ejemplo, «2 canciones completas»).</td></tr>
+    <tr><td>Precio (€) · Texto del precio</td><td>El precio y lo que lo acompaña («por canción»). Sin precio fijo, deja el precio vacío y escribe el texto: «Consultar», «Presupuesto personalizado»…</td></tr>
+    <tr><td>Resumen</td><td>Una o dos frases que se ven siempre.</td></tr>
+    <tr><td>Contenido</td><td>Lo que se despliega en «Ver qué incluye».</td></tr>
+    <tr><td>Ideal para · Nota importante</td><td>Para quién es el servicio y una aclaración destacada al final de la tarjeta.</td></tr>
+    <tr><td>Destacado</td><td>Añade la etiqueta «Recomendado» y resalta la tarjeta.</td></tr>
+    <tr><td>Activo (visible en la web)</td><td>Desmarcado, el servicio deja de verse en la web y en el formulario de contacto, sin borrarlo.</td></tr>
+  </table>
+  <div class="tip"><b>Formato de los textos largos.</b> En Contenido y en los textos de las páginas, una línea que empieza por <code>## </code> es un subtítulo, por <code>- </code> un punto de una lista y por <code>1. </code> un paso numerado. Separa los párrafos con una línea en blanco.</div>
+  <h3>Textos de las páginas</h3>
+  <p>El botón <b>Textos de las páginas</b> edita la introducción y la «Información importante» de Servicios online y de Estudio, y el cierre «¿Tienes un proyecto en mente?» (título y texto), que sale también en la portada y en Productos.</p>
+  <figure><img src="img/45c-panel-servicios-textos.png"><figcaption>Textos de las páginas de servicios.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">10</span>Productos</h1>
+  <p>Drumkits, plantillas vocales y otros productos digitales. La lista muestra cada producto con su tipo, estado, precio y ventas; se puede buscar por título y filtrar por estado. <b>Textos de la página</b> edita la introducción de Productos, el texto de cada grupo y la información importante.</p>
+  <figure><img src="img/46-panel-productos.png"><figcaption>Lista de productos.</figcaption></figure>
+  <h2>Crear un producto</h2>
+  <ol class="steps">
+    <li>Productos → <b>Nuevo producto</b>: elige el tipo, escribe título y precio y guarda. Se crea como borrador, invisible en la web.</li>
+    <li>Rellena la información: resumen (se ve en la tarjeta), descripción, qué incluye, formato de entrega, requisitos y condiciones de uso.</li>
+    <li>En «Portada y archivos» sube la <b>portada</b> (imagen), la <b>demo</b> (MP3 de escucha, hasta 30 MB) y el <b>archivo del producto</b> (ZIP, hasta 2 GB), que es lo que se entrega al pagar y nunca es público.</li>
+    <li>Pulsa <b>Publicar</b>. Si falta algo, el panel lo indica: hacen falta la portada, el archivo y un precio mayor que 0.</li>
+  </ol>
+  <figure><img src="img/47c-panel-producto-nuevo.png"><figcaption>Nuevo producto.</figcaption></figure>
+  <figure><img src="img/47-panel-producto-editor.png"><figcaption>Editor de un producto publicado: información, publicación, portada y archivos.</figcaption></figure>
+  <table>
+    <tr><th style="width:28%">Campo</th><th>Qué controla</th></tr>
+    <tr><td>Tipo</td><td>Drumkit, plantilla vocal u otro: el grupo en que aparece en la web.</td></tr>
+    <tr><td>Slug (URL)</td><td>La dirección de su ficha (<code>/productos/drumkit-mpr-vol-1</code>). Se genera del título; cámbialo solo antes de compartir el enlace.</td></tr>
+    <tr><td>Qué incluye · Formato · Requisitos</td><td>Se muestran en la ficha. Los requisitos son importantes en las plantillas (DAW, versión, plugins).</td></tr>
+    <tr><td>Condiciones de uso</td><td>Se muestran en la ficha, se envían en el correo de entrega y quedan guardadas con cada compra: cambiarlas no afecta a lo ya vendido.</td></tr>
+    <tr><td>Destacado</td><td>Los destacados salen primero en la portada y en Productos.</td></tr>
+  </table>
+  <figure><img src="img/47b-panel-producto-editor.png"><figcaption>Parte inferior del editor: qué incluye, formato, requisitos y condiciones.</figcaption></figure>
+  <h2>Actualizar, retirar o eliminar</h2>
+  <ul>
+    <li><b>Reemplazar</b> el archivo del producto: los compradores anteriores descargan desde ese momento la versión nueva.</li>
+    <li><b>Pasar a borrador</b>: deja de verse y venderse; quien ya lo compró lo sigue descargando.</li>
+    <li><b>Archivar</b>: lo retira de forma definitiva, también con las descargas de los compradores intactas.</li>
+    <li><b>Eliminar</b>: lo borra con sus archivos. Solo es posible si nunca se ha vendido.</li>
+  </ul>
+  <div class="tip"><b>Bueno saberlo.</b> Los productos no tienen exclusividad ni reservas: se pueden vender sin límite. Cada cliente puede comprar cada producto una sola vez.</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">11</span>Beats</h1>
+
+  <h2>La lista de beats</h2>
+  <p>Muestra todo el catálogo, también los borradores y los archivados. Puedes buscar por título y filtrar por estado.</p>
+  <figure><img src="img/21-panel-beats.png"><figcaption>Lista de beats.</figcaption></figure>
+  <table>
+    <tr><th style="width:24%">Columna</th><th>Significado</th></tr>
+    <tr><td>Beat</td><td>Portada y título. La estrella indica que es destacado.</td></tr>
+    <tr><td>Estado</td><td><b>Borrador</b> (no visible), <b>Publicado</b> (a la venta) o <b>Archivado</b> (retirado).</td></tr>
+    <tr><td>Preview</td><td><b>Lista</b>, <b>Generando</b>, <b>Error</b> o <b>Sin preview</b>.</td></tr>
+    <tr><td>Disponibilidad</td><td>Vacía si se puede comprar; <b>Reservado</b> si alguien paga su exclusiva; <b>Vendido en exclusiva</b>.</td></tr>
+    <tr><td>BPM · Tono</td><td>Tempo y tonalidad.</td></tr>
+    <tr><td>Escuchas · Ventas</td><td>Reproducciones totales y licencias vendidas.</td></tr>
+    <tr><td>Actualizado</td><td>Fecha del último cambio.</td></tr>
+  </table>
+
+  <h2>Crear un beat</h2>
+  <ol class="steps">
+    <li>Pulsa <b>Nuevo beat</b>.</li>
+    <li>Escribe el <b>título</b> y el <b>BPM</b> (obligatorios). Si quieres, elige género y tonalidad, escribe una descripción y marca etiquetas. Si falta una etiqueta, escríbela en «Nueva etiqueta» y pulsa «Añadir».</li>
+    <li>Marca <b>Destacado en la portada</b> si quieres que aparezca en la página de inicio.</li>
+    <li>Pulsa <b>Crear borrador</b>. El beat se crea sin publicar y con todas las licencias activas ofrecidas a su precio por defecto.</li>
+  </ol>
+  <figure><img src="img/22-panel-beat-nuevo.png"><figcaption>Formulario de nuevo beat.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>El borrador: qué falta para publicar</h2>
+  <p>Al crear el borrador se abre su editor. El recuadro <b>Publicación</b> lista lo que falta para poder publicarlo, por ejemplo:</p>
+  <ul>
+    <li>«Falta la portada»;</li>
+    <li>«Falta generar la preview»;</li>
+    <li>«La licencia "Premium License" necesita: MP3, WAV».</li>
+  </ul>
+  <p>La lista se va vaciando a medida que completas el beat.</p>
+  <figure><img src="img/22b-panel-borrador.png"><figcaption>Beat recién creado con la lista de requisitos pendientes.</figcaption></figure>
+  <table>
+    <tr><th style="width:36%">Requisito para publicar</th><th>Cómo se cumple</th></tr>
+    <tr><td>Portada</td><td>Subir una imagen en «Portada y archivos».</td></tr>
+    <tr><td>Preview generada</td><td>Subir el WAV o el MP3 y pulsar «Generar preview».</td></tr>
+    <tr><td>Al menos una licencia activa</td><td>Dejar marcada alguna en «Licencias y precios».</td></tr>
+    <tr><td>Archivos de cada licencia ofrecida</td><td>Si ofreces Premium, el beat necesita MP3 y WAV; si ofreces Unlimited o Exclusive, también stems.</td></tr>
+  </table>
+</section>
+
+<section class="chapter">
+  <h2>El editor del beat</h2>
+  <figure><img src="img/23-panel-beat-editor.png"><figcaption>Editor: información, publicación y archivos.</figcaption></figure>
+  <h3>Información</h3>
+  <p>Los mismos datos que al crearlo. El <b>slug</b> es la dirección de la ficha (<code>/beats/golden-hour</code>): se genera a partir del título. Se puede cambiar, pero en un beat publicado eso rompe los enlaces ya compartidos. Pulsa <b>Guardar cambios</b> al terminar.</p>
+  <h3>Publicación</h3>
+  <p>Estado, escuchas, ventas y precio «desde». Los botones:</p>
+  <ul>
+    <li><b>Ver en la web</b>: abre la ficha.</li>
+    <li><b>Publicar</b> / <b>Pasar a borrador</b>: poner a la venta u ocultar.</li>
+    <li><b>Archivar</b>: retirar conservando las descargas de los compradores.</li>
+    <li><b>Eliminar</b>: solo aparece si el beat nunca se ha vendido.</li>
+  </ul>
+  <h3>Portada y archivos</h3>
+  <p>Cada archivo tiene su fila, con <b>Subir</b> o <b>Reemplazar</b> y una barra de progreso durante la subida. La papelera quita un archivo, salvo que haya licencias vendidas que lo incluyan: en ese caso solo se puede reemplazar.</p>
+  <table>
+    <tr><th style="width:20%">Archivo</th><th style="width:24%">Formatos y tamaño</th><th>Recomendación</th></tr>
+    <tr><td>Portada</td><td>JPG, PNG, WebP o AVIF · hasta 5 MB</td><td>Cuadrada, de al menos 1400 × 1400 px, sin texto pequeño que no se lea en miniatura.</td></tr>
+    <tr><td>MP3</td><td>MP3 · hasta 300 MB</td><td>320 kbps, ya masterizado.</td></tr>
+    <tr><td>WAV</td><td>WAV · hasta 300 MB</td><td>44,1 o 48 kHz, 24 bits. Es también la fuente preferida para la preview.</td></tr>
+    <tr><td>Stems</td><td>ZIP · hasta 2 GB</td><td>Un WAV por pista, con nombres claros (01-kick.wav, 02-bass.wav…) y todos de la misma duración.</td></tr>
+  </table>
+  <div class="tip"><b>Subidas grandes.</b> Los archivos van directamente del navegador a un almacenamiento privado. No cierres la pestaña hasta que la barra termine. Si la conexión se corta, vuelve a pulsar «Subir».</div>
+</section>
+
+<section class="chapter">
+  <figure><img src="img/23b-panel-beat-editor.png"><figcaption>Editor: licencias y precios, y preview protegida.</figcaption></figure>
+  <h3>Licencias y precios</h3>
+  <p>Una fila por licencia: la casilla <b>Venta</b> decide si se ofrece en este beat y <b>Precio (€)</b> fija su precio para este beat. Al crear el beat se copian los precios por defecto; después son independientes. Pulsa <b>Guardar licencias</b>.</p>
+  <h3>Preview protegida</h3>
+  <p>El servidor genera la preview a partir del WAV (o del MP3 si no hay WAV): un MP3 a 128 kbps con tu voice tag mezclado. Parámetros:</p>
+  <table>
+    <tr><th style="width:28%">Campo</th><th>Qué hace</th></tr>
+    <tr><td>Inicio (s)</td><td>Segundo del beat donde empieza la preview. 0 = desde el principio.</td></tr>
+    <tr><td>Duración (s)</td><td>Vacío = el beat completo. Si pones un número (mínimo 15), la preview se corta: útil para no dar el beat entero.</td></tr>
+    <tr><td>Voice tag cada (s)</td><td>Cada cuántos segundos suena tu firma (de 10 a 120; por defecto, 30).</td></tr>
+  </table>
+  <p>Pulsa <b>Generar preview</b>; tarda unos segundos y el estado pasa a «Preview lista». Puedes escucharla ahí mismo. Si cambias el audio o el voice tag, pulsa <b>Regenerar preview</b>. Si algo falla (por ejemplo, un inicio mayor que la duración del beat), el error aparece en ese recuadro.</p>
+
+  <h2>Publicar</h2>
+  <p>Cuando la lista de «Para publicar falta» esté vacía, pulsa <b>Publicar</b>: el beat aparece al instante en el catálogo, en «Últimos lanzamientos» y en el sitemap para buscadores.</p>
+  <div class="warn"><b>Protección.</b> Con el beat publicado, el panel impide los cambios que lo dejarían incompleto, como quitar el WAV mientras se vende la licencia Premium. Primero desactiva la licencia o reemplaza el archivo.</div>
+</section>
+
+<section class="chapter">
+  <h2>Retirar o eliminar un beat</h2>
+  <table>
+    <tr><th style="width:24%">Acción</th><th style="width:38%">Efecto</th><th>Cuándo usarla</th></tr>
+    <tr><td>Pasar a borrador</td><td>Deja de verse y de venderse.</td><td>Para corregir algo o retirarlo temporalmente.</td></tr>
+    <tr><td>Archivar</td><td>Sale del catálogo; los compradores siguen descargando.</td><td>Para retirar definitivamente un beat con ventas.</td></tr>
+    <tr><td>Eliminar</td><td>Borra el beat y sus archivos para siempre.</td><td>Solo si nunca se ha vendido (por ejemplo, un error o una prueba).</td></tr>
+  </table>
+
+  <h2>Disponibilidad y exclusivas</h2>
+  <p>El recuadro <b>Disponibilidad</b> del editor muestra el estado de venta del beat:</p>
+  <ul>
+    <li><b>Disponible</b>: se vende con normalidad.</li>
+    <li><b>Reservado</b>: un cliente está pagando la exclusiva (máximo 30 minutos). Mientras tanto no se vende ninguna otra licencia del beat. El botón <b>Liberar reserva</b> cancela ese pago en curso y vuelve a ponerlo a la venta.</li>
+    <li><b>Vendido en exclusiva</b>: ya no se vende. Si esa venta se reembolsa, aparece <b>Volver a poner a la venta</b>. No ocurre automáticamente, porque puede haber acuerdos con el comprador fuera de la web.</li>
+  </ul>
+  <figure><img src="img/24-panel-beat-exclusiva.png"><figcaption>Beat vendido en exclusiva, con su recuadro de disponibilidad.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">12</span>Ventas</h1>
+  <p>Todos los pedidos, del más reciente al más antiguo. Puedes buscar por número de pedido, nombre o correo del cliente y filtrar por estado. Por defecto se ocultan los pagos abandonados (caducados y cancelados), que no suponen dinero.</p>
+  <figure><img src="img/25-panel-ventas.png"><figcaption>Lista de ventas. Las exclusivas aparecen marcadas.</figcaption></figure>
+  <table>
+    <tr><th style="width:22%">Estado</th><th>Qué ha pasado</th><th style="width:28%">¿Hay que hacer algo?</th></tr>
+    <tr><td>Pagado</td><td>Cobrado; compras emitidas y correos enviados.</td><td>No.</td></tr>
+    <tr><td>Pendiente</td><td>El cliente está en la página de pago.</td><td>No; se resuelve solo en ≤ 30 min.</td></tr>
+    <tr><td>Caducado</td><td>El cliente no pagó a tiempo.</td><td>No.</td></tr>
+    <tr><td>Cancelado</td><td>El cliente volvió sin pagar, abrió otro pago o liberaste su reserva.</td><td>No.</td></tr>
+    <tr><td>Fallido</td><td>No se pudo iniciar el pago.</td><td>Solo si se repite (revisar Stripe).</td></tr>
+    <tr><td>En revisión</td><td>Se cobró, pero lo comprado ya no se podía entregar. Se ha pedido el reembolso automáticamente.</td><td>Comprobar que el reembolso se completa; quizá escribir al cliente.</td></tr>
+    <tr><td>Reembolsado</td><td>Dinero devuelto; compras anuladas.</td><td>No.</td></tr>
+  </table>
+</section>
+
+<section class="chapter">
+  <h2>Detalle de una venta</h2>
+  <p>Al abrir un pedido verás:</p>
+  <ul>
+    <li><b>Artículos</b>: cada beat con su licencia, o cada producto, con su número y cuántas veces se ha descargado.</li>
+    <li><b>Cliente</b>: nombre y correo.</li>
+    <li><b>Pagos (Stripe)</b>: estado e identificador del pago, para buscarlo en Stripe.</li>
+    <li><b>Correos</b>: confirmación, entrega y aviso de venta, con su estado.</li>
+  </ul>
+  <figure><img src="img/26-panel-venta.png"><figcaption>Detalle de una venta.</figcaption></figure>
+  <h3>Reenviar entrega</h3>
+  <p>Envía de nuevo al cliente el correo con los enlaces de descarga, con enlaces nuevos válidos 7 días. Útil si el correo fue a spam, si el cliente lo borró o si los enlaces caducaron.</p>
+  <h3>Reembolsar</h3>
+  <ol class="steps">
+    <li>Pulsa <b>Reembolsar</b>. El diálogo indica el importe y lo que va a ocurrir.</li>
+    <li>Escribe el motivo (queda registrado para tu control) y confirma.</li>
+    <li>La web pide el reembolso a Stripe. Mientras tanto, el pedido indica «Esperando la confirmación del reembolso por parte de Stripe…».</li>
+    <li>Cuando Stripe lo confirma (normalmente en segundos), el pedido pasa a <b>Reembolsado</b>, las licencias y productos del pedido se anulan, sus descargas dejan de funcionar y el cliente recibe un correo.</li>
+  </ol>
+  <figure><img src="img/27-panel-reembolso.png"><figcaption>Diálogo de reembolso.</figcaption></figure>
+  <ul>
+    <li>El reembolso es siempre del pedido completo. Los reembolsos parciales se hacen desde el panel de Stripe y no anulan licencias.</li>
+    <li>Un reembolso hecho directamente desde Stripe tiene el mismo efecto que uno hecho desde el panel.</li>
+    <li>Si reembolsas una exclusiva, el beat no vuelve solo a la venta (ver «Disponibilidad y exclusivas»).</li>
+  </ul>
+</section>
+
+<section class="chapter">
+  <h2>Avisos de venta y disputas</h2>
+  <p>Cada venta te llega por correo con el asunto <code>[Venta] número · importe</code>, y con «EXCLUSIVA» si lo es. También recibes un aviso cuando un pedido pasa a revisión, se reembolsa o el cliente abre una <b>disputa</b> con su banco. Con una disputa, las compras de ese pedido se anulan de inmediato. Para responder a la disputa, entra en el panel de Stripe (Pagos → Disputas) y aporta las pruebas: el registro de descargas del detalle de la venta te será útil.</p>
+  <figure><img src="img/54-correo-venta-admin.png" style="max-height:72mm"><figcaption>Aviso de nueva venta.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">13</span>Licencias</h1>
+  <p>Las licencias son plantillas: definen qué se vende y en qué condiciones. Cada beat elige cuáles ofrece y a qué precio. La lista muestra precio por defecto, archivos, límites y estado (activa o inactiva).</p>
+  <figure><img src="img/28-panel-licencias.png"><figcaption>Licencias configuradas.</figcaption></figure>
+  <p>Pulsa <b>Editar</b> en una licencia, o <b>Nueva licencia</b> para crear otra:</p>
+  <figure><img src="img/28b-panel-licencia-editar.png"><figcaption>Edición de la licencia Premium.</figcaption></figure>
+  <table>
+    <tr><th style="width:28%">Campo</th><th>Qué controla</th></tr>
+    <tr><td>Nombre</td><td>Cómo se llama en la web, el carrito, los correos y el contrato.</td></tr>
+    <tr><td>Precio por defecto (€)</td><td>El precio que reciben los beats nuevos. No cambia el de los beats ya creados.</td></tr>
+    <tr><td>Orden</td><td>Posición en la web: los números menores aparecen antes.</td></tr>
+    <tr><td>Descripción breve</td><td>Una línea bajo el precio en las tarjetas.</td></tr>
+    <tr><td>Archivos incluidos</td><td>MP3, WAV y/o stems. Determina qué archivos necesita un beat para ofrecerla.</td></tr>
+    <tr><td>Máx. reproducciones · ventas/descargas · videoclips</td><td>Límites de uso que se muestran en la web. Vacío = ilimitado.</td></tr>
+    <tr><td>Permite radio y TV</td><td>Si incluye emisión en radio y televisión.</td></tr>
+    <tr><td>Exclusiva</td><td>Se vende una sola vez y retira el beat. No se puede cambiar una vez vendida.</td></tr>
+    <tr><td>Activa</td><td>Una licencia inactiva deja de ofrecerse en todos los beats, sin borrarla.</td></tr>
+    <tr><td>Condiciones completas</td><td>El texto legal que se muestra en la web y en el contrato. Las líneas que empiezan por «-» se muestran como lista.</td></tr>
+  </table>
+  <div class="tip"><b>Bueno saberlo.</b> Las licencias vendidas conservan las condiciones y el precio del momento de la compra. Una licencia en uso (ofrecida en algún beat o ya vendida) no se puede eliminar: desactívala. Una licencia nueva no se añade sola a los beats existentes: actívala en cada beat, en «Licencias y precios».</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">14</span>Géneros y etiquetas</h1>
+  <p>Dos listas para clasificar los beats y alimentar los filtros del catálogo:</p>
+  <ul>
+    <li><b>Géneros</b>: un beat tiene uno (trap, R&amp;B, reggaetón…).</li>
+    <li><b>Etiquetas</b>: un beat puede tener hasta 15 (oscuro, verano, melódico…).</li>
+  </ul>
+  <p>Escribe un nombre y pulsa <b>Añadir</b>; el identificador para la dirección (por ejemplo, <code>/lo-fi</code>) se genera solo. El lápiz renombra y la papelera elimina. Cada elemento indica cuántos beats lo usan. En el catálogo público solo aparecen los géneros y etiquetas que tienen beats publicados.</p>
+  <figure><img src="img/29-panel-generos.png"><figcaption>Géneros y etiquetas.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">15</span>Mensajes</h1>
+  <p>La bandeja del formulario de contacto: aquí llegan las consultas de servicios y las reservas del estudio. Los mensajes sin leer aparecen resaltados, y su número se ve en el menú lateral. Se pueden filtrar por estado (todos, sin leer, leídos, archivados) y por servicio.</p>
+  <figure><img src="img/30-panel-mensajes.png"><figcaption>Bandeja de mensajes.</figcaption></figure>
+  <p>Al abrir un mensaje se marca como leído. Muestra el servicio consultado y, si lo dejó, el Instagram o teléfono del remitente. Las acciones:</p>
+  <ul>
+    <li><b>Responder por correo</b>: abre tu programa de correo con el remitente y el asunto ya puestos.</li>
+    <li><b>Archivar</b>: lo saca de la bandeja principal.</li>
+    <li><b>Marcar como no leído</b>: para dejarlo pendiente.</li>
+  </ul>
+  <figure><img src="img/30b-panel-mensaje.png"><figcaption>Consulta del paquete Emergente.</figcaption></figure>
+  <figure><img src="img/56-correo-contacto.png" style="max-height:72mm"><figcaption>Aviso por correo de una consulta nueva.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">16</span>Usuarios</h1>
+  <p>Todas las cuentas registradas, con nombre, correo, estado (verificado, sin verificar o bloqueado), número de pedidos, gasto total y fecha de alta. Puedes buscar por nombre o correo y filtrar por rol (clientes o administradores). Es útil para localizar a un cliente que escribe con una duda y ver qué ha comprado.</p>
+  <figure><img src="img/31-panel-usuarios.png"><figcaption>Usuarios registrados.</figcaption></figure>
+
+  <h1 style="margin-top:8mm"><span class="num">17</span>Correos enviados</h1>
+  <p>El registro de todos los correos automáticos de la web. Para cada uno: asunto y tipo, destinatario, estado, intentos y fecha.</p>
+  <figure><img src="img/32-panel-correos.png"><figcaption>Registro de correos.</figcaption></figure>
+  <table>
+    <tr><th style="width:22%">Estado</th><th>Significado</th></tr>
+    <tr><td>Enviado</td><td>El servidor de correo lo aceptó.</td></tr>
+    <tr><td>En cola</td><td>Pendiente de envío o de reintento.</td></tr>
+    <tr><td>Fallido</td><td>No se pudo enviar tras 5 intentos.</td></tr>
+  </table>
+  <p>Si un envío falla, se reintenta solo al cabo de 1, 5, 15 y 60 minutos. Si los 5 intentos fallan, puedes pulsar <b>Reintentar</b> cuando el problema esté resuelto. «Enviado» significa que el correo salió; si el cliente no lo ve, probablemente esté en su carpeta de spam.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">18</span>Ajustes de la web</h1>
+  <figure><img src="img/33-panel-ajustes.png"><figcaption>Textos de la web y voice tag.</figcaption></figure>
+  <table>
+    <tr><th style="width:28%">Ajuste</th><th>Dónde aparece</th></tr>
+    <tr><td>Nombre artístico</td><td>«MPR Beats»: cabecera, pie, títulos de las páginas (y de las pestañas y resultados de Google), correos y contratos.</td></tr>
+    <tr><td>Descripción de la portada</td><td>El texto que muestran Google y las redes sociales al compartir la web. Vacía, se usa una descripción de los servicios.</td></tr>
+    <tr><td>Título y texto de «Sobre nosotros»</td><td>La página «Sobre nosotros». Separa los párrafos con una línea en blanco.</td></tr>
+    <tr><td>Redes sociales</td><td>Pie de página. Solo se muestran las que rellenes; deben empezar por <code>https://</code>.</td></tr>
+    <tr><td>Voice tag</td><td>Se mezcla en las previews que generes a partir de ese momento.</td></tr>
+  </table>
+  <figure><img src="img/33b-panel-ajustes.png"><figcaption>Redes sociales y botón de guardar.</figcaption></figure>
+  <p>Pulsa <b>Guardar ajustes</b>: los cambios se ven en la web al momento.</p>
+  <h3>Recomendaciones para el voice tag</h3>
+  <ul>
+    <li>MP3 o WAV de 1 a 3 segundos, hasta 10 MB.</li>
+    <li>Sin silencio al principio ni al final, y con un volumen parecido al de tus beats.</li>
+    <li>Al cambiarlo, las previews existentes no cambian: regenera las de los beats que quieras actualizar.</li>
+  </ul>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">19</span>Tareas habituales, paso a paso</h1>
+
+  <h2>Publicar un beat nuevo de principio a fin</h2>
+  <ol class="steps">
+    <li>Beats → <b>Nuevo beat</b>: título, BPM, género, tonalidad, etiquetas → <b>Crear borrador</b>.</li>
+    <li>En «Portada y archivos», sube portada, MP3, WAV y stems.</li>
+    <li>En «Licencias y precios», ajusta qué licencias ofreces y sus precios → <b>Guardar licencias</b>.</li>
+    <li>En «Preview protegida», elige inicio, duración y frecuencia del voice tag → <b>Generar preview</b>. Escúchala.</li>
+    <li>Comprueba que «Para publicar falta» está vacío → <b>Publicar</b> → <b>Ver en la web</b>.</li>
+  </ol>
+
+  <h2>Publicar un drumkit o una plantilla</h2>
+  <ol class="steps">
+    <li>Productos → <b>Nuevo producto</b>: tipo, título y precio.</li>
+    <li>Completa resumen, qué incluye, formato, requisitos y condiciones → <b>Guardar</b>.</li>
+    <li>Sube portada, demo y archivo ZIP → <b>Publicar</b> → <b>Ver en la web</b>.</li>
+  </ol>
+
+  <h2>Cambiar el precio de un servicio o añadir un paquete</h2>
+  <ol class="steps">
+    <li>Servicios → <b>Editar</b> en el servicio (o <b>Nuevo servicio</b>).</li>
+    <li>Cambia el precio o el texto del precio → <b>Guardar</b>. Ordénalo con las flechas si hace falta.</li>
+  </ol>
+
+  <h2>Responder a una consulta de servicio</h2>
+  <ol class="steps">
+    <li>Mensajes → abre el mensaje: verás el servicio y el contacto preferido.</li>
+    <li><b>Responder por correo</b> (o por Instagram o teléfono, si lo indicó) y archívalo cuando esté atendido.</li>
+  </ol>
+
+  <h2>Subir el precio de un beat</h2>
+  <ol class="steps">
+    <li>Beats → abre el beat → «Licencias y precios».</li>
+    <li>Cambia el precio de la licencia → <b>Guardar licencias</b>. Las compras anteriores no se ven afectadas.</li>
+  </ol>
+
+  <h2>Cambiar los precios de todo el catálogo</h2>
+  <ol class="steps">
+    <li>Licencias → <b>Editar</b> → cambia el precio por defecto: se aplicará a los beats nuevos.</li>
+    <li>Para los beats ya publicados, cambia el precio en cada uno («Licencias y precios»).</li>
+  </ol>
+
+  <h2>Un cliente pide la devolución</h2>
+  <ol class="steps">
+    <li>Ventas → busca por su correo o número de pedido → abre el pedido.</li>
+    <li>Revisa las descargas de cada licencia para decidir.</li>
+    <li><b>Reembolsar</b> → escribe el motivo → confirma. El cliente recibe el correo de reembolso.</li>
+  </ol>
+
+  <h2>Un cliente no encuentra sus archivos</h2>
+  <ol class="steps">
+    <li>Ventas → abre su pedido → comprueba que está «Pagado» y que el correo de entrega figura como enviado.</li>
+    <li>Pulsa <b>Reenviar entrega</b> y pídele que revise también su carpeta de spam.</li>
+    <li>Recuérdale que siempre puede descargarlos desde Mi cuenta → Compras y descargas.</li>
+  </ol>
+
+  <h2>Retirar un beat</h2>
+  <ol class="steps">
+    <li>Si nunca se vendió: editor → <b>Eliminar</b>.</li>
+    <li>Si tiene ventas: editor → <b>Archivar</b>. Los compradores conservan sus descargas.</li>
+  </ol>
+
+  <h2>Vender de nuevo una exclusiva reembolsada</h2>
+  <ol class="steps">
+    <li>Reembolsa el pedido de la exclusiva (capítulo 12) y espera a que figure como «Reembolsado».</li>
+    <li>Abre el beat → recuadro Disponibilidad → <b>Volver a poner a la venta</b>.</li>
+  </ol>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">20</span>Solución de problemas</h1>
+  <table>
+    <tr><th style="width:34%">Problema</th><th>Causa probable y solución</th></tr>
+    <tr><td>No puedo publicar un beat</td><td>Lee la lista «Para publicar falta» del editor: indica exactamente qué archivo o dato falta.</td></tr>
+    <tr><td>«Configura primero el voice tag»</td><td>No hay voice tag. Súbelo en Ajustes y vuelve a generar la preview.</td></tr>
+    <tr><td>«Sube primero el WAV o el MP3»</td><td>La preview necesita el audio del beat. Súbelo en «Portada y archivos».</td></tr>
+    <tr><td>La preview aparece con error</td><td>Lee el mensaje del recuadro «Preview protegida». Lo habitual: un inicio mayor que la duración del beat o un archivo dañado. Corrige y pulsa «Regenerar preview».</td></tr>
+    <tr><td>La subida de un archivo falla</td><td>Comprueba el formato y el tamaño máximo (capítulo 11) y la conexión. Vuelve a pulsar «Subir».</td></tr>
+    <tr><td>No me deja quitar un archivo</td><td>Hay licencias vendidas o a la venta que lo incluyen. Reemplázalo, o desactiva primero esa licencia en el beat.</td></tr>
+    <tr><td>No me deja eliminar un beat</td><td>Tiene ventas. Archívalo.</td></tr>
+    <tr><td>No puedo publicar un producto</td><td>Faltan la portada o el archivo, o el precio es 0. El panel indica qué falta.</td></tr>
+    <tr><td>No me deja eliminar un producto</td><td>Se ha vendido. Archívalo o pásalo a borrador.</td></tr>
+    <tr><td>Un servicio no aparece en la web ni en el formulario</td><td>Está desmarcado «Activo». Edítalo y márcalo.</td></tr>
+    <tr><td>No me deja eliminar una licencia</td><td>Está en uso. Desactívala.</td></tr>
+    <tr><td>Un beat aparece «Reservado» mucho tiempo</td><td>Las reservas caducan solas a los 30 minutos. Si necesitas liberarla antes: editor → Liberar reserva.</td></tr>
+    <tr><td>Un cambio no se ve en la web</td><td>Recarga la página. Los textos, los servicios, los productos y los precios se actualizan al momento; el catálogo de beats puede tardar hasta 30 segundos.</td></tr>
+    <tr><td>Un correo figura como fallido</td><td>Correos enviados → Reintentar. Si se repite con muchos correos, avisa al responsable técnico.</td></tr>
+  </table>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">A</span>Glosario</h1>
+  <table>
+    <tr><th style="width:26%">Término</th><th>Significado</th></tr>
+    <tr><td>BPM</td><td>Pulsaciones por minuto: el tempo del beat.</td></tr>
+    <tr><td>Drumkit</td><td>Colección de sonidos de batería y percusión (kicks, snares, hi-hats, loops) para producir.</td></tr>
+    <tr><td>Plantilla vocal</td><td>Proyecto de FL Studio con la cadena de procesado de voz lista para usar.</td></tr>
+    <tr><td>Demo</td><td>Fragmento de escucha de un producto digital.</td></tr>
+    <tr><td>Tonalidad</td><td>Nota y modo (mayor o menor) en que está el beat.</td></tr>
+    <tr><td>Preview</td><td>Versión de escucha con voice tag, de calidad reducida.</td></tr>
+    <tr><td>Voice tag</td><td>Firma sonora del estudio que protege las previews.</td></tr>
+    <tr><td>Stems</td><td>Pistas separadas del beat, entregadas en un ZIP.</td></tr>
+    <tr><td>Licencia</td><td>Permiso de uso del beat, con sus archivos y límites.</td></tr>
+    <tr><td>Exclusiva</td><td>Licencia que se vende una sola vez y retira el beat.</td></tr>
+    <tr><td>Reserva</td><td>Bloqueo de una exclusiva durante su pago (máximo 30 minutos).</td></tr>
+    <tr><td>Borrador / Publicado / Archivado</td><td>Estados de un beat: oculto, a la venta o retirado.</td></tr>
+    <tr><td>Slug</td><td>Parte final de la dirección de una página, por ejemplo <code>golden-hour</code>.</td></tr>
+    <tr><td>Stripe</td><td>Plataforma que procesa los pagos, los recibos y los reembolsos.</td></tr>
+    <tr><td>Reembolso</td><td>Devolución del importe de un pedido; anula sus licencias.</td></tr>
+    <tr><td>Disputa</td><td>Reclamación de un pago abierta por el cliente ante su banco.</td></tr>
+    <tr><td>Sitemap</td><td>Lista de páginas que la web ofrece a los buscadores para que las indexen.</td></tr>
+  </table>
+</section>
+</body></html>

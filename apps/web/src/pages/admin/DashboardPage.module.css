@@ -1,24 +1,31 @@
+/* Indicadores unidos en una franja, como los medidores de una mesa: líneas de 1 px, sin huecos. */
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--s-4);
   margin-bottom: var(--s-6);
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-border-strong);
+  border-left: 1px solid var(--c-border);
 }
 
 .tile {
   display: grid;
   gap: var(--s-2);
+  align-content: start;
   padding: var(--s-5);
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-lg);
+  border-right: 1px solid var(--c-border);
+  border-bottom: 1px solid var(--c-border);
+}
+
+a.tile:hover {
+  background: var(--c-surface-2);
 }
 
 .tileValue {
   font-family: var(--font-mono);
   font-size: var(--fs-2xl);
   font-weight: 500;
-  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .tileNote {
@@ -66,8 +73,8 @@
 .bar {
   width: 100%;
   min-height: 0;
-  background: var(--c-accent);
-  border-radius: 4px 4px 0 0;
+  /* Barra segmentada como un vúmetro de LED. */
+  background: repeating-linear-gradient(to top, var(--c-accent) 0 3px, transparent 3px 5px);
   transition: opacity var(--t-fast);
 }
 

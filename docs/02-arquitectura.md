@@ -147,10 +147,11 @@ React 19 para `<title>`/`<meta>` dentro de componentes.
 
 - **CSS Modules + tokens en CSS custom properties** (`tokens.css`): colores, tipografía, espaciado, radios, sombras,
   duraciones. Sin Tailwind ni CSS-in-JS: cero runtime, estilos encapsulados, fácil de mantener. (ADR-0004)
-- **Estética:** fondo casi negro cálido, superficies en grises con ligera elevación, **un único color de acento**
-  (p. ej. ámbar tipo LED de mesa de mezclas) para estado activo/reproducción/CTA. Texto en blanco roto con escala de grises.
-- **Tipografía:** una sans geométrica para UI + una mono para datos técnicos (BPM, tonalidad, tiempos), lo que da
-  el aire de "equipo de estudio". Fuentes autoalojadas (woff2, `font-display: swap`).
+- **Estética (ADR-0015):** panel de estudio: negro con matiz verde, paneles separados por líneas finas y **un único
+  color de acento**, el verde de MPR Beats, que funciona como un LED para estado activo/reproducción/CTA. Texto en
+  blanco roto con escala de grises.
+- **Tipografía:** Archivo (condensada en titulares y rótulos) para la UI + IBM Plex Mono para datos técnicos (BPM,
+  tonalidad, tiempos), lo que da el aire de "equipo de estudio". Fuentes autoalojadas (woff2, `font-display: swap`).
 - **Detalles de estudio, con moderación:** forma de onda en el reproductor, indicadores tipo vúmetro en el beat en
   reproducción, etiquetas técnicas en estilo "display".
 

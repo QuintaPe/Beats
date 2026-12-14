@@ -1,50 +1,69 @@
 /*
- * Design tokens — única fuente de la identidad visual (ADR-0004).
- * Estética de estudio: negro cálido, superficies con poca elevación, un único acento ámbar
- * (el LED de una mesa de mezclas) reservado para reproducción, foco y llamadas a la acción.
+ * Design tokens — única fuente de la identidad visual (ADR-0004, ADR-0015).
+ * Lenguaje de equipo de estudio: negro con matiz verde, paneles separados por líneas finas (no tarjetas flotantes),
+ * radios casi rectos y un único acento: el verde neón de MPR Beats (el de sus flyers y los LED del estudio), que funciona
+ * como un LED y solo se enciende en lo activo (reproducción, selección, foco, disponible y la acción principal).
+ * Contraste comprobado (WCAG AA) sobre --c-bg y --c-surface-2: ver docs/adr/0015-identidad-visual-mpr.md.
  */
 :root {
-  /* Color */
-  --c-bg: #0d0c0b;
-  --c-bg-raised: #121110;
-  --c-surface: #181715;
-  --c-surface-2: #201f1c;
-  --c-surface-3: #2a2825;
-  --c-border: #2a2825;
-  --c-border-strong: #3b3834;
+  /* Color: superficies */
+  --c-bg: #0a0c0a;
+  --c-bg-raised: #0e100e;
+  --c-surface: #111411; /* panel */
+  --c-surface-2: #181c18; /* panel activo, cabeceras de tabla */
+  --c-surface-3: #20251f;
+  --c-inset: #060806; /* displays (BPM, tiempos) y campos de formulario */
+  --c-border: #262b26;
+  --c-border-strong: #363c36;
   /* Contorno de los controles de formulario: 3:1 sobre el fondo (WCAG 1.4.11). */
-  --c-border-control: #68635c;
-  --c-text: #ece9e4;
-  --c-text-muted: #a8a39b;
-  --c-text-faint: #8b857d; /* ≥ 4,5:1 sobre todas las superficies (WCAG AA) */
-  --c-accent: #f2a93b;
-  --c-accent-hover: #f7bd62;
-  --c-accent-ink: #1a1205;
-  --c-accent-soft: rgb(242 169 59 / 0.12);
-  --c-accent-line: rgb(242 169 59 / 0.35);
-  --c-success: #7fd19b;
-  --c-success-soft: rgb(127 209 155 / 0.12);
-  --c-danger: #f07a6a;
-  --c-danger-soft: rgb(240 122 106 / 0.12);
-  --c-info: #9db7e8;
-  --c-info-soft: rgb(157 183 232 / 0.12);
+  --c-border-control: #646b64;
 
-  /* Tipografía */
-  --font-sans: 'Space Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* Color: texto (serigrafía) */
+  --c-text: #eef2ec;
+  --c-text-muted: #a2aaa0;
+  --c-text-faint: #868e84; /* ≥ 4,5:1 sobre todas las superficies (WCAG AA) */
+
+  /* Color: LED de la marca */
+  --c-accent: #33d63a;
+  --c-accent-hover: #5fe465;
+  --c-accent-ink: #04140a; /* texto sobre el verde: 9,8:1 */
+  --c-accent-soft: rgb(51 214 58 / 0.1);
+  --c-accent-line: rgb(51 214 58 / 0.4);
+  --c-accent-dim: #1f7a2a; /* solo decorativo: onda sin reproducir, LED en reposo */
+  --c-accent-glow: 0 0 8px rgb(51 214 58 / 0.55);
+
+  /* Color: estados. «Correcto» es el mismo LED verde; REC (rojo) queda para el estudio presencial y los errores. */
+  --c-success: var(--c-accent);
+  --c-success-soft: var(--c-accent-soft);
+  --c-danger: #f0604c;
+  --c-danger-soft: rgb(240 96 76 / 0.1);
+  --c-danger-line: rgb(240 96 76 / 0.4);
+  --c-rec: var(--c-danger);
+  --c-info: #9db7e8;
+  --c-info-soft: rgb(157 183 232 / 0.1);
+
+  /* Tipografía: Archivo (ancho variable) para todo el texto; condensada para rótulos y titulares. IBM Plex Mono solo
+     para datos (BPM, tiempos, precios, etiquetas técnicas), siempre con cifras tabulares. */
+  --font-sans: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --stretch-display: 68%; /* titulares grandes */
+  --stretch-heading: 75%; /* títulos de sección y de tarjeta */
+  --stretch-label: 85%; /* botones, navegación */
   --fs-2xs: 0.6875rem;
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
   --fs-base: 1rem;
   --fs-lg: 1.125rem;
   --fs-xl: 1.375rem;
-  --fs-2xl: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem);
-  --fs-3xl: clamp(1.875rem, 1.4rem + 2.2vw, 2.75rem);
-  --fs-display: clamp(2.5rem, 1.5rem + 4.6vw, 5rem);
-  --lh-tight: 1.1;
+  --fs-2xl: clamp(1.625rem, 1.35rem + 1.2vw, 2.125rem);
+  --fs-3xl: clamp(2.25rem, 1.6rem + 2.9vw, 3.75rem);
+  --fs-display: clamp(3rem, 1.6rem + 6.4vw, 6.5rem);
+  --lh-tight: 0.95;
   --lh-snug: 1.3;
   --lh-body: 1.6;
   --tracking-label: 0.14em;
+  --tracking-caps: 0.06em;
 
   /* Espaciado (escala de 4px) */
   --s-1: 0.25rem;
@@ -60,20 +79,20 @@
   --s-20: 5rem;
   --s-24: 6rem;
 
-  /* Forma */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
+  /* Forma: casi recta, como el frontal de un equipo. --r-full solo para lo que de verdad es redondo (avatares, LED REC). */
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
   --r-full: 999px;
-  --shadow-pop: 0 12px 40px rgb(0 0 0 / 0.5), 0 0 0 1px var(--c-border);
+  --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.6), 0 0 0 1px var(--c-border-strong);
 
-  /* Movimiento */
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --t-fast: 120ms;
-  --t-base: 200ms;
+  /* Movimiento: seco y mecánico, sin rebotes */
+  --ease: cubic-bezier(0.3, 0, 0.2, 1);
+  --t-fast: 90ms;
+  --t-base: 160ms;
 
   /* Layout */
-  --container: 1200px;
+  --container: 1240px;
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
   --header-h: 64px;
   --player-h: 76px;

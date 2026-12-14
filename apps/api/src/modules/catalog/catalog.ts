@@ -3,6 +3,7 @@ import {
   catalogQuerySchema,
   idSchema,
   slugSchema,
+  summarizePeaks,
   type BeatDetail,
   type BeatLicenseOffer,
   type BeatListItem,
@@ -16,6 +17,7 @@ import { todayUtc } from '../../lib/time.js';
 import { escapeLike, parse } from '../../lib/validation.js';
 import type { Limiters } from '../../middleware/rateLimit.js';
 import { parseFileTypes } from '../licenses/licenses.repository.js';
+import { shareImagePath } from '../seo/shareImage.js';
 
 /**
  * Catálogo público (solo beats `published`). Disponibilidad y precios se calculan aquí, en el servidor:
@@ -30,7 +32,7 @@ const PRICE_FROM = `(SELECT MIN(bl.price_cents) FROM beat_licenses bl JOIN licen
 
 const SELECT_LIST = `
   SELECT b.id, b.slug, b.title, b.bpm, b.key_root, b.key_mode, b.duration_seconds, b.availability,
-         b.is_featured, b.published_at, b.description, b.waveform,
+         b.is_featured, b.published_at, b.description, b.waveform, b.updated_at,
          g.id AS genre_id, g.name AS genre_name, g.slug AS genre_slug,
          cover.storage_key AS cover_key, prev.storage_key AS preview_key,
          ${PRICE_FROM} AS price_from,
@@ -61,6 +63,7 @@ interface ListRow {
   published_at: string | null;
   description: string | null;
   waveform: string | null;
+  updated_at: string;
   genre_id: string | null;
   genre_name: string | null;
   genre_slug: string | null;
@@ -125,6 +128,7 @@ export function createCatalogRouter(ctx: AppContext, limits: Limiters) {
     durationSeconds: b.duration_seconds,
     availability: b.availability,
     priceFromCents: b.availability === 'sold_exclusive' ? null : b.price_from,
+    wavePeaks: b.waveform ? summarizePeaks(JSON.parse(b.waveform) as number[]) : null,
     isFeatured: bool(b.is_featured),
     publishedAt: b.published_at,
   });
@@ -204,6 +208,7 @@ export function createCatalogRouter(ctx: AppContext, limits: Limiters) {
       waveform: b.waveform ? (JSON.parse(b.waveform) as number[]) : null,
       licenses,
       currency: config.commerce.currency,
+      shareImageUrl: `${config.apiUrl}${shareImagePath('beats', b.slug, b.updated_at)}`,
     };
     res.set('Cache-Control', 'no-cache').json({ beat: detail });
   });

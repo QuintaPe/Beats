@@ -4,47 +4,43 @@
   gap: 6px;
   height: 22px;
   padding: 0 var(--s-2);
-  border-radius: var(--r-full);
+  border-radius: var(--r-sm);
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   white-space: nowrap;
-  background: var(--c-surface-2);
+  background: var(--c-bg);
   color: var(--c-text-muted);
-  border: 1px solid var(--c-border);
+  border: 1px solid var(--c-border-strong);
 }
 
+/* Punto de estado: un LED cuadrado. */
 .dot::before {
   content: '';
   width: 6px;
   height: 6px;
-  border-radius: 50%;
   background: currentColor;
 }
 
-.accent {
+.accent,
+.success {
   background: var(--c-accent-soft);
   color: var(--c-accent);
   border-color: var(--c-accent-line);
 }
 
-.success {
-  background: var(--c-success-soft);
-  color: var(--c-success);
-  border-color: rgb(127 209 155 / 0.3);
-}
-
 .danger {
   background: var(--c-danger-soft);
   color: var(--c-danger);
-  border-color: rgb(240 122 106 / 0.3);
+  border-color: var(--c-danger-line);
 }
 
 .info {
   background: var(--c-info-soft);
   color: var(--c-info);
-  border-color: rgb(157 183 232 / 0.3);
+  border-color: rgb(157 183 232 / 0.35);
 }
 
 .spinner {
@@ -99,8 +95,9 @@
   gap: var(--s-3);
   padding: var(--s-16) var(--s-6);
   text-align: center;
-  border: 1px dashed var(--c-border-strong);
-  border-radius: var(--r-lg);
+  background: var(--c-inset);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
 }
 
 .stateIcon {
@@ -108,13 +105,15 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: 50%;
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-sm);
   background: var(--c-surface-2);
   color: var(--c-text-muted);
 }
 
 .stateTitle {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
+  text-transform: uppercase;
 }
 
 .stateText {
@@ -127,7 +126,7 @@
   display: flex;
   gap: var(--s-3);
   padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   font-size: var(--fs-sm);
   border: 1px solid;
 }

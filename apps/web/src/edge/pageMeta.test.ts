@@ -17,11 +17,12 @@ const services = [
 ];
 const product = {
   id: 'p1', type: 'drumkit', slug: 'kit-trap', title: 'Kit Trap', summary: '120 sonidos de trap.', priceCents: 1999, currency: 'eur',
-  coverUrl: 'https://cdn.example/k.webp',
+  coverUrl: 'https://cdn.example/k.webp', shareImageUrl: 'https://api.example/api/v1/og/products/kit-trap.png?v=abc',
 };
 const beat = {
   slug: 'noche', title: 'Noche', bpm: 140, keyRoot: 'A', keyMode: 'minor', description: null, genre: { name: 'Trap' },
-  coverUrl: 'https://cdn.example/c.webp', currency: 'eur', availability: 'available',
+  coverUrl: 'https://cdn.example/c.webp', shareImageUrl: 'https://api.example/api/v1/og/beats/noche.png?v=abc',
+  currency: 'eur', availability: 'available',
   licenses: [{ priceCents: 2999 }, { priceCents: 49900 }],
 } as unknown as BeatDetail;
 
@@ -58,7 +59,11 @@ describe('metadatos en el edge', () => {
     const { status, html: h } = await html('/beats/noche');
     expect(status).toBe(200);
     expect(h).toContain('<title data-head="edge">Noche · 140 BPM · Nova &quot;Beats&quot;</title>');
-    expect(h).toContain('property="og:image" content="https://cdn.example/c.webp"');
+    // La imagen para redes es la que genera la API (1200×630), no la portada cuadrada.
+    expect(h).toContain('property="og:image" content="https://api.example/api/v1/og/beats/noche.png?v=abc"');
+    expect(h).toContain('property="og:image:width" content="1200"');
+    expect(h).toContain('property="og:image:height" content="630"');
+    expect(h).toContain('property="og:image:alt" content="Noche · 140 BPM"');
     expect(h).toContain('rel="canonical" href="https://beats.example/beats/noche"');
     expect(h).toContain('A menor');
     expect(h).toContain('"lowPrice":"29.99"');
@@ -93,7 +98,7 @@ describe('metadatos en el edge', () => {
     const { status, html: h } = await html('/productos/kit-trap');
     expect(status).toBe(200);
     expect(h).toContain('rel="canonical" href="https://beats.example/productos/kit-trap"');
-    expect(h).toContain('property="og:image" content="https://cdn.example/k.webp"');
+    expect(h).toContain('property="og:image" content="https://api.example/api/v1/og/products/kit-trap.png?v=abc"');
     const ld = JSON.parse(/ld\+json">(.*?)<\/script>/.exec(h)![1]!);
     expect(ld).toMatchObject({
       '@type': 'Product',

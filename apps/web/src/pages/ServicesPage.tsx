@@ -18,7 +18,7 @@ const EYEBROW: Record<ServiceCategory, string> = { online: 'A distancia', studio
  * - Estudio: los paquetes (servicios con contenido) en columnas comparables; el resto (p. ej. horas adicionales), aparte.
  */
 export default function ServicesPage({ category }: { category: ServiceCategory }) {
-  const { data: settings } = useSiteSettings();
+  const { data: settings, isPending: settingsPending } = useSiteSettings();
   const services = useServices(category);
   const items = services.data ?? [];
   const intro = settings ? (category === 'online' ? settings.servicesOnlineIntro : settings.servicesStudioIntro) : '';
@@ -32,7 +32,8 @@ export default function ServicesPage({ category }: { category: ServiceCategory }
       <PageHeader eyebrow={EYEBROW[category]} title={servicePageTitle(category)} />
       <div className="container">
         {intro.trim() && <RichText text={intro} className={sections.intro} />}
-        {services.isPending ? (
+        {/* Se espera también a los ajustes: la introducción, si llegara después, empujaría los servicios. */}
+        {services.isPending || settingsPending ? (
           <Skeleton height={480} radius="var(--r-lg)" />
         ) : services.isError ? (
           <ErrorState error={services.error} onRetry={() => void services.refetch()} />

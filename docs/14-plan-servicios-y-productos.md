@@ -203,15 +203,26 @@ Decisiones: logotipo de texto mientras no haya logo (D-48), textos de la portada
 - [x] Pruebas: migración 0006, metadatos de la portada en el edge, E2E de la portada (orden de secciones, título,
       accesos) y de Licencias bajo Beats. Resultado: 113 pruebas de API, 59 de web y 24 E2E en verde.
 
-### Fase 11 — Documentación, pruebas y puesta en producción
+### Fase 11 — Documentación, pruebas y puesta en producción (en curso)
 
-- [ ] Actualizar la documentación técnica (01–13, ADR nuevos) y regenerar los PDF de entrega y el manual de usuario
-      con capturas nuevas.
-- [ ] `npm run ci` completo y despliegue (API y web).
+- [x] Documentación técnica (01–14 y ADR) al día en cada fase.
+- [x] **PDF de entrega regenerados** con capturas nuevas (2026-12-08): «MPR Beats - Manual de usuario.pdf» (67 págs.)
+      y «MPR Beats - Documentación de entrega.pdf» (34 págs.). Sus fuentes estaban en archivos temporales y se
+      perdieron; se reconstruyeron desde el historial y ahora viven en [`docs/entrega/`](entrega/README.md) con
+      `npm run docs:pdf` (D-51), que sintetiza el material de ejemplo, levanta un entorno local, hace las capturas y
+      genera los PDF. Contenido nuevo: servicios online, estudio, productos (web y panel), compra mixta, cuenta con
+      productos, consultas de servicios en Mensajes, marca MPR Beats y anexos de datos y API actualizados.
+- [x] **API desplegada** en producción (2026-12-08, `70ed9c2`): copia previa de la BD; migraciones 0004–0006
+      aplicadas al arrancar; ventas de prueba conservadas (2 pedidos, 1 licencia, 0 errores de claves foráneas);
+      `/health`, `/services` (9), `/products` y `/site/settings` («MPR Beats») responden. La web ya estaba en la
+      misma versión en Vercel.
+- [ ] `npm run ci` completo con `apps/web/middleware.js` incluido en el commit.
 - [ ] En producción: borrar los 5 beats de demostración y el voice tag de prueba, y cargar los productos y textos
-      reales.
-- [ ] Lista de puesta en marcha: Stripe en modo real, alias de correo verificado, páginas legales (D-22) y plan de
-      Vercel apto para uso comercial.
+      reales (los hace el cliente desde el panel).
+- [ ] Lista de puesta en marcha (cap. 11 de la documentación de entrega): Stripe en modo real, alias de correo
+      verificado, páginas legales (D-22), plan de Vercel apto para uso comercial, copia diaria de la BD programada,
+      versiones en B2 y monitor de `/health`. Las condiciones iniciales de las licencias citan «[Productor]»:
+      sustituirlo por «MPR Beats».
 
 ## 4. Decisiones
 

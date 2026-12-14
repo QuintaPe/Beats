@@ -1,6 +1,5 @@
 import type { ServiceDTO } from '@beats/shared';
 import { ButtonLink } from '../../components/Button';
-import { Badge } from '../../components/Feedback';
 import { Icon } from '../../components/Icon';
 import { RichText } from '../../components/RichText';
 import { formatMoney } from '../../lib/format';
@@ -37,7 +36,12 @@ export function ServiceCard({ service, collapsible = false }: { service: Service
           <h3 id={headingId} className={s.title}>
             {service.title}
           </h3>
-          {service.isFeatured && <Badge tone="accent">Recomendado</Badge>}
+          {service.isFeatured && (
+            <span className={s.flag}>
+              <span className="led led-on" aria-hidden="true" />
+              Recomendado
+            </span>
+          )}
         </div>
         {service.subtitle && <p className={s.subtitle}>{service.subtitle}</p>}
         <ServicePrice service={service} />

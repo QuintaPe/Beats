@@ -1,3 +1,4 @@
+/* Tecla de transporte: cuadrada, con contorno; encendida (verde) cuando es el beat en curso. */
 .button {
   position: relative;
   display: grid;
@@ -5,19 +6,20 @@
   flex: none;
   width: var(--size, 44px);
   height: var(--size, 44px);
-  border-radius: 50%;
-  background: var(--c-surface-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--c-border-control);
+  background: var(--c-bg);
   color: var(--c-text);
-  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 
 .button:hover:not(:disabled) {
-  background: var(--c-accent);
-  color: var(--c-accent-ink);
+  border-color: var(--c-accent);
+  color: var(--c-accent);
 }
 
 .button:active:not(:disabled) {
-  transform: scale(0.95);
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.35);
 }
 
 .button:disabled {
@@ -25,27 +27,38 @@
   cursor: not-allowed;
 }
 
-.active {
+.active,
+.active:hover:not(:disabled) {
+  border-color: var(--c-accent);
   background: var(--c-accent);
   color: var(--c-accent-ink);
 }
 
 .overlay {
-  background: rgb(13 12 11 / 0.72);
-  backdrop-filter: blur(6px);
+  border-color: transparent;
+  background: rgb(10 12 10 / 0.78);
 }
 
+/* Cargando: el contorno parpadea (sin giros). */
 .ring {
   position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  border-top-color: var(--c-accent);
-  animation: spin 0.8s linear infinite;
+  inset: -4px;
+  border-radius: var(--r-md);
+  border: 2px solid var(--c-accent);
+  animation: blink 0.8s steps(2, jump-none) infinite;
 }
 
-@keyframes spin {
+@keyframes blink {
+  from {
+    opacity: 1;
+  }
   to {
-    transform: rotate(360deg);
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: none;
   }
 }

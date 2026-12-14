@@ -15,7 +15,8 @@
 .art {
   position: relative;
   aspect-ratio: 1;
-  border-radius: var(--r-md);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-sm);
   overflow: hidden;
   background: var(--c-surface-2);
 }
@@ -24,11 +25,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 400ms var(--ease);
 }
 
-.card:hover .art img {
-  transform: scale(1.04);
+.card:hover .art,
+.current .art {
+  border-color: var(--c-accent);
 }
 
 .play {
@@ -36,23 +37,6 @@
   right: var(--s-3);
   bottom: var(--s-3);
   z-index: 1;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity var(--t-base) var(--ease), transform var(--t-base) var(--ease);
-}
-
-.card:hover .play,
-.card:focus-within .play,
-.current .play {
-  opacity: 1;
-  transform: none;
-}
-
-@media (hover: none) {
-  .play {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 .badge {
@@ -62,7 +46,10 @@
 }
 
 .title {
-  font-weight: 600;
+  font-weight: 700;
+  font-stretch: var(--stretch-heading);
+  font-size: var(--fs-lg);
+  text-transform: uppercase;
   line-height: var(--lh-snug);
 }
 

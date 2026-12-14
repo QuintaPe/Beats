@@ -36,7 +36,7 @@ export function Waveform({ track, peaks, height = 72 }: { track: Track; peaks: n
 
   return (
     <div
-      className={s.wave}
+      className={[s.wave, isCurrent && s.current].filter(Boolean).join(' ')}
       style={{ ['--h' as string]: `${height}px` }}
       role="slider"
       tabIndex={track.previewUrl ? 0 : -1}
@@ -56,6 +56,7 @@ export function Waveform({ track, peaks, height = 72 }: { track: Track; peaks: n
           style={{ height: `${Math.max(4, p * 100)}%` }}
         />
       ))}
+      {isCurrent && <span className={s.head} style={{ left: `${progress * 100}%` }} aria-hidden="true" />}
     </div>
   );
 }

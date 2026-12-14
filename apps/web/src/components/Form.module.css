@@ -78,7 +78,7 @@ textarea.control {
 .select {
   appearance: none;
   padding-right: var(--s-10);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a39b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a2aaa0' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right var(--s-3) center;
   background-size: 16px;
@@ -100,7 +100,7 @@ textarea.control {
   height: 20px;
   margin-top: 1px;
   border: 1px solid var(--c-border-control);
-  border-radius: 5px;
+  border-radius: var(--r-sm);
   background: var(--c-bg-raised);
   display: grid;
   place-content: center;

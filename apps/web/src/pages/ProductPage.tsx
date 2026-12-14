@@ -47,7 +47,7 @@ export default function ProductPage() {
       <Seo {...productMeta(product, siteName, SITE_URL)} siteName={siteName} />
       <div className={`container ${s.top}`}>
         <div className={s.art}>
-          {product.coverUrl && <img src={product.coverUrl} alt={`Portada de ${product.title}`} width={440} height={440} />}
+          {product.coverUrl && <img src={product.coverUrl} alt={`Portada de ${product.title}`} width={440} height={440} fetchPriority="high" decoding="async" />}
         </div>
         <div className={s.info}>
           <nav className={s.crumbs} aria-label="Ruta">

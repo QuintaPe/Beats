@@ -122,7 +122,7 @@ export default function CatalogPage() {
           </div>
 
           <div id="filtros" className={[s.filters, filtersOpen && s.open].filter(Boolean).join(' ')}>
-            <label>
+            <label className={s.cell} data-on={!!params.genre}>
               <span className="label">Género</span>
               <Select value={params.genre ?? ''} onChange={(e) => update({ genre: e.target.value })}>
                 <option value="">Todos</option>
@@ -133,7 +133,7 @@ export default function CatalogPage() {
                 ))}
               </Select>
             </label>
-            <label>
+            <label className={s.cell} data-on={!!keyValue}>
               <span className="label">Tonalidad</span>
               <Select
                 value={keyValue}
@@ -150,7 +150,7 @@ export default function CatalogPage() {
                 ))}
               </Select>
             </label>
-            <fieldset style={{ border: 0, padding: 0, minWidth: 0 }}>
+            <fieldset className={s.cell} data-on={!!(params.bpmMin || params.bpmMax)}>
               <legend className="label">BPM</legend>
               <div className={s.bpm}>
                 <Input
@@ -180,7 +180,7 @@ export default function CatalogPage() {
                 />
               </div>
             </fieldset>
-            <label>
+            <label className={s.cell} data-on={!!params.sort && params.sort !== 'newest'}>
               <span className="label">Ordenar por</span>
               <Select value={params.sort} onChange={(e) => update({ sort: e.target.value === 'newest' ? undefined : e.target.value })}>
                 {CATALOG_SORTS.map((o) => (
@@ -190,7 +190,7 @@ export default function CatalogPage() {
                 ))}
               </Select>
             </label>
-            <div className={s.full} style={{ paddingBottom: 'var(--s-3)' }}>
+            <div className={`${s.cell} ${s.full}`} data-on={!!params.availableOnly}>
               <Checkbox label="Solo disponibles" checked={!!params.availableOnly} onChange={(e) => update({ availableOnly: e.target.checked })} />
             </div>
           </div>

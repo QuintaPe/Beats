@@ -83,7 +83,7 @@ export default function BeatsListPage() {
                   <tr key={b.id}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-3)' }}>
-                        {b.coverUrl ? <img src={b.coverUrl} alt="" className={a.thumb} /> : <span className={a.thumb} />}
+                        {b.coverUrl ? <img src={b.coverUrl} alt="" className={a.thumb} width={40} height={40} loading="lazy" decoding="async" /> : <span className={a.thumb} />}
                         <Link to={`/admin/beats/${b.id}`} className={a.rowLink}>
                           {b.title}
                         </Link>

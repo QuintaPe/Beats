@@ -8,6 +8,7 @@ import { useOrder } from '../features/cart/api';
 import { cart, cartKey } from '../features/cart/cart';
 import { formatMoney } from '../lib/format';
 import { Seo } from '../lib/seo';
+import r from './PurchaseCompletePage.module.css';
 
 /** Tras pagar se consulta el pedido hasta 2 minutos: la venta la confirma el webhook, no esta redirección. */
 const POLL_MS = 120_000;
@@ -56,22 +57,26 @@ export default function PurchaseCompletePage() {
     }
     if (order.status === 'paid') {
       return (
-        <div style={{ display: 'grid', gap: 'var(--s-5)' }}>
-          <Alert tone="success">
-            ¡Gracias por tu compra! Te hemos enviado un correo con la confirmación y los enlaces de descarga.
-          </Alert>
-          <ul style={{ display: 'grid', gap: 'var(--s-2)', margin: 0, padding: 0, listStyle: 'none' }}>
+        <div className={r.receipt}>
+          <p className={r.status}>
+            <span className="led led-on" aria-hidden="true" />
+            Pago confirmado
+          </p>
+          <p className={r.thanks}>¡Gracias por tu compra! Te hemos enviado un correo con la confirmación y los enlaces de descarga.</p>
+          <ul className={r.items}>
             {order.items.map((i) => (
-              <li key={i.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--s-4)' }}>
-                <span>
-                  <strong>{i.title}</strong> · {i.licenseName}
+              <li key={i.id}>
+                <span className={r.item}>
+                  <strong>{i.title}</strong>
+                  <span className={r.license}>{i.licenseName}</span>
                 </span>
                 <span className="mono">{formatMoney(i.priceCents, order.currency)}</span>
               </li>
             ))}
           </ul>
-          <p className="mono" style={{ textAlign: 'right', fontWeight: 700 }}>
-            Total {formatMoney(order.totalCents, order.currency)}
+          <p className={r.total}>
+            <span>Total</span>
+            <span className="mono">{formatMoney(order.totalCents, order.currency)}</span>
           </p>
           <div>
             <ButtonLink to="/cuenta?tab=licencias" variant="primary" icon="download">

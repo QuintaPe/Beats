@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { Icon } from '../../components/Icon';
 import { formatDuration, formatKeyLabel } from '../../lib/format';
+import { MiniWave } from './MiniWave';
 import { PlayButton } from './PlayButton';
 import { usePlayer, usePlayerTime } from './PlayerProvider';
 import s from './PlayerBar.module.css';
@@ -13,8 +14,11 @@ function Progress() {
   return (
     <>
       <div className={s.progress}>
-        <span className={`${s.time} mono`}>{formatDuration(currentTime)}</span>
-        <input
+        <span className={`${s.counter} mono`}>{formatDuration(currentTime)}</span>
+        {/* La onda real del beat (si la hay) se dibuja bajo el deslizador, que queda transparente encima. */}
+        <div className={[s.scrub, track?.wavePeaks?.length && s.hasWave].filter(Boolean).join(' ')}>
+          <MiniWave peaks={track?.wavePeaks} progress={total ? currentTime / total : 0} active className={s.wave} />
+          <input
           type="range"
           className={s.range}
           min={0}
@@ -25,7 +29,8 @@ function Progress() {
           style={{ ['--pct' as string]: `${pct}%` }}
           aria-label="Posición de reproducción"
           aria-valuetext={`${formatDuration(currentTime)} de ${formatDuration(total)}`}
-        />
+          />
+        </div>
         <span className={`${s.time} mono`}>{formatDuration(total)}</span>
       </div>
       <span className={s.mobileProgress} style={{ transform: `scaleX(${pct / 100})` }} aria-hidden="true" />

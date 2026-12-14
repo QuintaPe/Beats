@@ -158,7 +158,7 @@ export default function ProductsAdminPage() {
                   <tr key={p.id}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-3)' }}>
-                        {p.coverUrl ? <img src={p.coverUrl} alt="" className={a.thumb} /> : <span className={a.thumb} />}
+                        {p.coverUrl ? <img src={p.coverUrl} alt="" className={a.thumb} width={40} height={40} loading="lazy" decoding="async" /> : <span className={a.thumb} />}
                         <Link to={`/admin/productos/${p.id}`} className={a.rowLink}>
                           {p.title}
                         </Link>

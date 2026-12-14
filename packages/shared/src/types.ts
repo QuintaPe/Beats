@@ -79,6 +79,11 @@ export interface BeatListItem {
   availability: BeatAvailability;
   /** Precio mínimo entre las licencias comprables; null si no hay ninguna. */
   priceFromCents: number | null;
+  /**
+   * Forma de onda reducida (WAVE_SUMMARY_POINTS picos entre 0 y 1, el máximo de cada tramo) para dibujarla en listas y en
+   * el reproductor. Sale de los picos reales de la preview; null si aún no hay preview procesada.
+   */
+  wavePeaks: number[] | null;
   isFeatured: boolean;
   publishedAt: string | null;
 }
@@ -105,6 +110,8 @@ export interface BeatDetail extends BeatListItem {
   waveform: number[] | null;
   licenses: BeatLicenseOffer[];
   currency: string;
+  /** Imagen para compartir en redes (Open Graph), generada por la API con la identidad de la marca (ADR-0016). */
+  shareImageUrl: string;
 }
 
 export interface AdminBeat {
@@ -311,6 +318,8 @@ export interface ProductDTO {
   priceCents: number;
   currency: string;
   coverUrl: string | null;
+  /** Imagen para compartir en redes (Open Graph), generada por la API (ADR-0016). */
+  shareImageUrl: string;
   demoUrl: string | null;
   /** Tamaño del archivo que se descarga. */
   fileSizeBytes: number | null;

@@ -122,3 +122,23 @@ export function formatKey(root: KeyRoot | null, mode: KeyMode | null): string | 
 
 /** Nombre de la marca mientras no se cambie en Ajustes (Fase 10, D-17). */
 export const DEFAULT_SITE_NAME = 'MPR Beats';
+
+/** Nº de picos de la forma de onda reducida que acompaña a cada beat en las listas y el reproductor. */
+export const WAVE_SUMMARY_POINTS = 48;
+
+/**
+ * Reduce los picos de una forma de onda a `points` valores tomando el máximo de cada tramo (así no se pierden los
+ * golpes). Si ya hay `points` o menos, los devuelve tal cual. Redondea a 2 decimales para aligerar el JSON.
+ */
+export function summarizePeaks(peaks: readonly number[], points: number = WAVE_SUMMARY_POINTS): number[] {
+  if (peaks.length <= points) return peaks.map((p) => Math.round(p * 100) / 100);
+  const out: number[] = [];
+  for (let i = 0; i < points; i++) {
+    const from = Math.floor((i * peaks.length) / points);
+    const to = Math.max(from + 1, Math.floor(((i + 1) * peaks.length) / points));
+    let max = 0;
+    for (let j = from; j < to; j++) max = Math.max(max, peaks[j]!);
+    out.push(Math.round(max * 100) / 100);
+  }
+  return out;
+}

@@ -19,3 +19,5 @@ Estados: **Propuesta** → **Aceptada** / **Rechazada** / **Sustituida por ADR-X
 | [0012](0012-metadatos-seo-en-el-edge.md) | Metadatos SEO inyectados en el edge (middleware de Vercel) | Aceptada |
 | [0013](0013-media-por-redireccion-firmada.md) | Portadas y previews por redirección firmada (sin bucket público) | Aceptada |
 | [0014](0014-pedidos-con-beats-y-productos.md) | Pedidos con licencias de beats y productos digitales | Aceptada |
+| [0015](0015-identidad-visual-mpr.md) | Identidad visual de MPR Beats: panel de estudio con el verde de la marca | Aceptada |
+| [0016](0016-imagenes-para-compartir.md) | Imágenes para compartir en redes generadas por la API | Aceptada |

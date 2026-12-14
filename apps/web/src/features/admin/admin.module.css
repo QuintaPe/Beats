@@ -9,7 +9,9 @@
 }
 
 .title {
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-3xl);
+  text-transform: uppercase;
+  line-height: 1;
 }
 
 .sub {
@@ -33,7 +35,7 @@
 .panel {
   background: var(--c-surface);
   border: 1px solid var(--c-border);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-sm);
   padding: var(--s-6);
   display: grid;
   gap: var(--s-5);
@@ -42,6 +44,7 @@
 
 .panelTitle {
   font-size: var(--fs-lg);
+  text-transform: uppercase;
 }
 
 .panelHead {
@@ -55,7 +58,7 @@
 .tableWrap {
   overflow-x: auto;
   border: 1px solid var(--c-border);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-sm);
 }
 
 .table {

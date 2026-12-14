@@ -1,0 +1,22 @@
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  min-width: 0;
+}
+
+.wave > span {
+  flex: 1;
+  min-width: 1px;
+  background: var(--c-border-strong);
+}
+
+/* Beat en curso: lo pendiente en verde apagado, lo reproducido en verde. */
+.active > span {
+  background: var(--c-accent-dim);
+}
+
+.wave > .played {
+  background: var(--c-accent);
+}

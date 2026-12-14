@@ -19,13 +19,19 @@ export function PageHeader({ eyebrow, title, lead, actions }: { eyebrow?: ReactN
   );
 }
 
+/**
+ * Sección con cabecera tipo canal de mesa. `index` es el rótulo corto que la precede (p. ej. «CH 01»); es decorativo
+ * para lectores de pantalla, que leen solo el título.
+ */
 export function Section({
   title,
+  index,
   link,
   children,
   id,
 }: {
   title?: string;
+  index?: string;
   link?: { to: string; label: string };
   children: ReactNode;
   id?: string;
@@ -35,6 +41,11 @@ export function Section({
     <section className={`container ${s.section}`} aria-labelledby={headingId}>
       {(title || link) && (
         <div className={s.sectionHead}>
+          {index && title && (
+            <span className={s.sectionIndex} aria-hidden="true">
+              {index}
+            </span>
+          )}
           {title && (
             <h2 id={headingId} className={s.sectionTitle}>
               {title}

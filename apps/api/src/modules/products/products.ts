@@ -25,6 +25,7 @@ import { nowIso } from '../../lib/time.js';
 import { uniqueSlug } from '../../lib/uniqueSlug.js';
 import { escapeLike, parse, parsePatch } from '../../lib/validation.js';
 import { deleteAssetsBestEffort, findAsset } from '../uploads/uploads.js';
+import { shareImagePath } from '../seo/shareImage.js';
 
 /**
  * Productos digitales (Fase 9, ADR-0014): drumkits, plantillas vocales… Se compran con el carrito de los beats y se
@@ -93,6 +94,7 @@ export function createProductsRepository(ctx: Pick<AppContext, 'storage' | 'conf
     priceCents: p.price_cents,
     currency: ctx.config.commerce.currency,
     coverUrl: p.cover_key ? ctx.storage.publicUrl(p.cover_key) : null,
+    shareImageUrl: `${ctx.config.apiUrl}${shareImagePath('products', p.slug, p.updated_at)}`,
     demoUrl: p.demo_key ? ctx.storage.publicUrl(p.demo_key) : null,
     fileSizeBytes: p.file_size,
     isFeatured: bool(p.is_featured),

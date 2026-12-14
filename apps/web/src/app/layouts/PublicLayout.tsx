@@ -8,7 +8,7 @@ import { useSession } from '../../features/auth/session';
 import { useCart } from '../../features/cart/cart';
 import { PlayerBar } from '../../features/player/PlayerBar';
 import { usePlayer } from '../../features/player/PlayerProvider';
-import { useSiteSettings } from '../../features/site/useSiteSettings';
+import { useSiteSettings, socialLinks } from '../../features/site/useSiteSettings';
 import s from './PublicLayout.module.css';
 
 /** Navegación (D-41). */
@@ -39,13 +39,9 @@ function NavItem({ item }: { item: (typeof NAV)[number] }) {
 function Logo({ name }: { name: string }) {
   return (
     <Link to="/" className={s.logo} aria-label={`${name}, inicio`}>
-      <span className={s.logoMark} aria-hidden="true">
-        <span style={{ height: '40%' }} />
-        <span style={{ height: '100%' }} />
-        <span style={{ height: '65%' }} />
-        <span style={{ height: '85%' }} />
-      </span>
-      {name}
+      {/* Logotipo de texto (D-48/D-57) con el LED verde de la marca; el nombre sale de Ajustes. */}
+      <span className={`led led-on ${s.logoLed}`} aria-hidden="true" />
+      <span className={s.logoText}>{name}</span>
     </Link>
   );
 }
@@ -94,13 +90,7 @@ export function PublicLayout() {
 
   useEffect(() => setMenuOpen(false), [location.pathname]);
 
-  const socials = [
-    ['Instagram', settings?.instagramUrl],
-    ['YouTube', settings?.youtubeUrl],
-    ['Spotify', settings?.spotifyUrl],
-    ['SoundCloud', settings?.soundcloudUrl],
-    ['TikTok', settings?.tiktokUrl],
-  ].filter((x): x is [string, string] => !!x[1]);
+  const socials = socialLinks(settings);
 
   return (
     <div className={[s.shell, track && s.withPlayer].filter(Boolean).join(' ')}>

@@ -26,10 +26,28 @@
   align-items: center;
   gap: var(--s-2);
   flex: none;
-  font-weight: 700;
-  font-size: var(--fs-xs);
-  letter-spacing: 0.16em;
+}
+
+/* Logotipo como en la web (cursiva negra condensada) y el rótulo «Panel» en mono. */
+.brandName {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: var(--stretch-display);
   text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brandTag {
+  padding: 1px 5px;
+  border: 1px solid var(--c-border-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
 }
 
 .nav {
@@ -42,7 +60,7 @@
   align-items: center;
   gap: var(--s-3);
   padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   font-size: var(--fs-sm);
   color: var(--c-text-muted);
   white-space: nowrap;
@@ -56,6 +74,7 @@
 .link[aria-current='page'] {
   color: var(--c-text);
   background: var(--c-surface-2);
+  box-shadow: inset 2px 0 0 var(--c-accent);
 }
 
 .link[aria-current='page'] svg {
@@ -66,9 +85,10 @@
   margin-left: auto;
   min-width: 20px;
   padding: 0 6px;
-  border-radius: var(--r-full);
+  border-radius: var(--r-sm);
   background: var(--c-accent);
   color: var(--c-accent-ink);
+  font-family: var(--font-mono);
   font-size: var(--fs-2xs);
   font-weight: 700;
   text-align: center;

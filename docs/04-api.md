@@ -62,7 +62,7 @@ Enlaces que generan los correos (rutas que debe implementar el frontend): `/veri
 
 | | Método | Ruta | Descripción |
 |---|---|---|---|
-| ✅ | GET | `/catalog/beats` | Filtros: `q` (título o etiqueta), `genre` (slug), `tag` (slug), `bpmMin`, `bpmMax`, `keyRoot` (`C`…`B`, `C#`), `keyMode` (`major`/`minor`), `availableOnly=true`, `sort=newest\|popular\|price_asc\|price_desc`, paginación |
+| ✅ | GET | `/catalog/beats` | Filtros: `q` (título o etiqueta), `genre` (slug), `tag` (slug), `bpmMin`, `bpmMax`, `keyRoot` (`C`…`B`, `C#`), `keyMode` (`major`/`minor`), `availableOnly=true`, `sort=newest\|popular\|price_asc\|price_desc`, paginación. Cada `BeatListItem` trae `wavePeaks`: 48 picos (máximo de cada tramo de los 200 de la preview) para dibujar la onda en listas y reproductor; `null` sin preview |
 | ✅ | GET | `/catalog/beats/featured` | Hasta 8 destacados disponibles |
 | ✅ | GET | `/catalog/beats/:slug` | `BeatDetail`: licencias ofrecidas con `purchasable` calculado en servidor, forma de onda, moneda |
 | ✅ | POST | `/catalog/beats/:id/play` | Cuenta una reproducción (1 por IP, beat y 10 min; el exceso se ignora con 204) |
@@ -75,6 +75,7 @@ Enlaces que generan los correos (rutas que debe implementar el frontend): `/veri
 | ✅ | GET | `/products/:slug` | Ficha de un producto publicado (404 si no existe, es borrador o está archivado) |
 | ✅ | POST | `/contact` | `{name, email, subject, message, serviceId?, replyContact?, website?}` (`website` = honeypot oculto) → 202. Un `serviceId` que ya no existe no impide el envío: se guarda sin servicio |
 | ✅ | GET | `/sitemap.xml` | Fuera de `/api/v1`. Páginas públicas, beats y productos publicados (`APP_URL` como base). Caché 1 h. ADR-0009 |
+| ✅ | GET | `/og/beats/:slug.png` · `/og/products/:slug.png` | Imagen para compartir en redes (PNG 1200×630) de un beat o producto publicado: portada, marca, título, datos y onda. Sin sesión; caché 1 día (`?v=` cambia al editar). Límite 120 / 5 min / IP. La ficha (`BeatDetail`, `ProductDTO`) trae su URL absoluta en `shareImageUrl`. ADR-0016
 
 **Caché HTTP de las lecturas públicas:** listados del catálogo `max-age` 15–30 s (con `stale-while-revalidate`);
 ajustes del sitio, licencias, géneros, etiquetas y tonalidades `no-cache` (el navegador revalida con ETag y recibe

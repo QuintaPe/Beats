@@ -14,13 +14,13 @@ export interface RenderedEmail {
 }
 
 const C = {
-  bg: '#0f0e0d',
-  card: '#1a1917',
-  border: '#2c2a27',
-  text: '#ece9e4',
-  muted: '#a39f98',
-  accent: '#f2a93b',
-  accentText: '#1a1205',
+  bg: '#0a0c0a',
+  card: '#111411',
+  border: '#262b26',
+  text: '#eef2ec',
+  muted: '#a2aaa0',
+  accent: '#33d63a',
+  accentText: '#04140a',
 };
 
 export function esc(value: unknown): string {

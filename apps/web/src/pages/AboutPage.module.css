@@ -1,0 +1,179 @@
+/* Sobre nosotros: historia a la izquierda y ficha del estudio a la derecha (como la hoja de sesión de la portada). */
+.layout {
+  display: grid;
+  gap: var(--s-10);
+  padding-bottom: var(--s-12);
+}
+
+.story {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+  max-width: 68ch;
+  color: var(--c-text-muted);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-body);
+  white-space: pre-line;
+}
+
+.lead {
+  color: var(--c-text);
+  font-size: var(--fs-xl);
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+  white-space: normal;
+}
+
+.sheet {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  font-stretch: normal;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+
+.sheetList {
+  border: 1px solid var(--c-border-strong);
+  background: var(--c-surface);
+}
+
+.sheetRow {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-3) var(--s-4);
+}
+
+.sheetRow + .sheetRow {
+  border-top: 1px solid var(--c-border);
+}
+
+.sheetRow dd {
+  font-weight: 600;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  list-style: none;
+  padding: 0;
+}
+
+.socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--c-text);
+}
+
+.socials a:hover {
+  color: var(--c-accent);
+}
+
+.socials svg {
+  color: var(--c-text-faint);
+}
+
+/* Qué hacemos: tres canales enlazados, en fila en escritorio. */
+.areasBlock {
+  padding-bottom: var(--s-16);
+}
+
+.areasTitle {
+  margin-bottom: var(--s-4);
+  font-size: var(--fs-xl);
+  text-transform: uppercase;
+}
+
+.areas {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--c-border-strong);
+  border-left: 1px solid var(--c-border);
+}
+
+.area {
+  position: relative;
+  display: grid;
+  gap: var(--s-2);
+  height: 100%;
+  padding: var(--s-5) var(--s-12) var(--s-5) var(--s-5);
+  border-right: 1px solid var(--c-border);
+  border-bottom: 1px solid var(--c-border);
+  color: inherit;
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.area:hover {
+  background: var(--c-bg-raised);
+  color: inherit;
+}
+
+.channel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--c-text-faint);
+}
+
+.area:hover .channel,
+.area:focus-visible .channel {
+  color: var(--c-accent);
+}
+
+.areaTitle {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  font-stretch: var(--stretch-heading);
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+.areaText {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.arrow {
+  position: absolute;
+  right: var(--s-5);
+  top: var(--s-5);
+  color: var(--c-text-faint);
+  transition: color var(--t-fast) var(--ease), translate var(--t-fast) var(--ease);
+}
+
+.area:hover .arrow,
+.area:focus-visible .arrow {
+  color: var(--c-accent);
+  translate: 3px 0;
+}
+
+@media (min-width: 760px) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 7fr) minmax(280px, 4fr);
+    gap: var(--s-16);
+  }
+}

@@ -50,6 +50,12 @@ find "$dir" -name 'beats-*.sql.gz' -mtime +30 -delete
 Restaurar en una BD nueva: `turso db create beats-restore` y `gunzip -c copia.sql.gz | turso db shell beats-restore`;
 después se cambia `TURSO_DATABASE_URL` y `pm2 restart beats`. **Prueba la restauración una vez** antes de necesitarla.
 
+> **Estado (2026-12-08):** la copia diaria **aún no está programada** y el CLI de turso no está instalado en el
+> servidor. Antes de desplegar las fases 7–10 (migraciones 0004–0006) se hizo una copia puntual de todas las
+> tablas con el propio cliente libSQL de la API (`node --env-file=.env` desde `apps/api`, volcado JSON comprimido,
+> permisos 600) en `~/backups/beats/pre-fase11-2026-12-08T13-00-09-475Z.json.gz`. Pendiente en la lista de
+> puesta en marcha (§ final).
+
 Los archivos de audio no están en la BD: viven en los buckets. Activa el versionado o una réplica del bucket privado
 si el proveedor lo ofrece (son los originales que se venden).
 

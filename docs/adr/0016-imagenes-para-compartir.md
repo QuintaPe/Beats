@@ -1,0 +1,46 @@
+# ADR-0016 — Imágenes para compartir en redes generadas por la API
+
+**Estado:** Aceptada · **Fecha:** 2026-12-14 · Relacionada con [ADR-0012](0012-metadatos-seo-en-el-edge.md) (metadatos en
+el edge), [ADR-0013](0013-media-por-redireccion-firmada.md) (portadas) y [ADR-0015](0015-identidad-visual-mpr.md)
+(identidad visual).
+
+## Contexto
+Al pegar el enlace de un beat o de un producto en WhatsApp, Instagram o X, la vista previa usaba la portada tal cual
+(`og:image` = portada cuadrada). Las redes recortan esa imagen a 1,91:1, no se ve la marca y no dice nada del beat. Los
+clientes de MPR Beats llegan sobre todo desde Instagram, así que esa tarjeta es la primera impresión.
+
+## Decisión
+La **API genera una imagen de 1200×630** por beat y por producto publicado, con la identidad de la web: portada a la
+izquierda; marca con su LED, título en cursiva negra condensada, datos como en un display (BPM, tono y género; o precio
+y formato) y, en los beats, su forma de onda (48 picos) y «Licencias desde…».
+
+- **Rutas:** `GET /api/v1/og/beats/:slug.png` y `GET /api/v1/og/products/:slug.png`, solo publicados. Sin sesión ni
+  CSRF (las piden los rastreadores), límite propio de 120 peticiones / 5 min / IP.
+- **Versión en la URL:** la ficha (`BeatDetail`, `ProductDTO`) incluye `shareImageUrl` absoluta con `?v=` derivado de
+  `updated_at`. Si se edita el beat, cambia la URL y las redes piden la imagen nueva. La web la usa como `og:image`
+  (con `og:image:width/height/alt`), tanto en el navegador como en el middleware del edge.
+- **Render:** [satori](https://github.com/vercel/satori) compone el SVG a partir de un árbol de nodos (sin React) y
+  [resvg-js](https://github.com/yisibl/resvg-js) lo rasteriza a PNG. La portada (JPEG, PNG, WebP o AVIF) se descarga del
+  almacenamiento y se convierte a un JPEG cuadrado de 600 px con el **ffmpeg** que la API ya usa para el audio; si falla,
+  la imagen sale con la «M» de la marca en su lugar (nunca un error).
+- **Fuentes:** `apps/api/assets/og/` guarda instancias estáticas de Archivo (negra cursiva y negrita, condensadas) e IBM
+  Plex Mono, generadas con fonttools desde los paquetes de Fontsource (licencia OFL, incluida en la carpeta). satori no
+  admite fuentes variables ni woff2.
+- **Caché:** `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` y, en memoria, los 64 últimos
+  renders (cada uno cuesta unos cientos de ms de CPU).
+
+## Alternativas descartadas
+- **Generarla en el edge de Vercel (`@vercel/og`):** añade una función nueva al despliegue de la web y obliga a que la
+  función pida la portada firmada y los datos a la API; la API ya tiene datos, almacenamiento y ffmpeg.
+- **Generarla al publicar y guardarla en el bucket:** habría que regenerarla al cambiar título, precio, licencias o el
+  nombre de la marca. Con la versión en la URL y la caché, generarla bajo demanda es más simple y siempre está al día.
+- **Componerla solo con ffmpeg (`drawtext`):** sin maquetación (ajuste de líneas, tamaños según el título) y frágil.
+
+## Consecuencias
+- Dos dependencias nuevas en la API: `satori` (JavaScript) y `@resvg/resvg-js` (binario nativo precompilado; npm instala
+  el de linux-x64-gnu en el VPS). El despliegue no cambia (`npm install` + build), pero la carpeta `apps/api/assets/`
+  debe llegar al servidor (está versionada).
+- El ffmpeg del servidor debe leer WebP y AVIF para las portadas en esos formatos (el de RPM Fusion lo hace); si no,
+  esas imágenes salen sin portada.
+- La imagen se cachea en las redes por URL: un cambio de nombre de la marca en Ajustes no se refleja hasta que se
+  edite el beat o el producto (o caduque la caché de la red).
